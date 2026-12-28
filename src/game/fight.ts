@@ -42,7 +42,7 @@ function shout(turn: Doing): void {
           voice('For the *dragon?* Nobody cheers for the dragon.'),
           another('I wouldn’t mind. But I’m not going to be the first.'),
         ],
-        another('I said that I’m not going to be the *first.*'),
+        another('I said I’m not going to be the *first.*'),
       ]);
     return;
   }
@@ -53,7 +53,7 @@ function shout(turn: Doing): void {
         another('So can I! It’s only a hill!'),
         voice('My aunt saw a proper one once. She couldn’t see her own hand.'),
       ],
-      [voice('I can still see everything!'), 'They can see too much. That is a thing that one can help.'],
+      [voice('I can still see everything!'), 'They can see too much. We’ve got something for that.'],
     ]);
   if (round === 2)
     turn.vary('reason', [
@@ -76,7 +76,7 @@ function shout(turn: Doing): void {
       ],
       [
         voice('Now they’re asking each other whether it hurt!'),
-        'It has to look as if it did. They would believe anything, as long as it was red.',
+        'It has to look as if it did. They want to see something *red.*',
       ],
     ]);
 }
@@ -88,7 +88,7 @@ function begin(turn: Doing): void {
   turn.say(
     'Now!',
     happens(
-      'No spark. Out of the cave come a nose and one eye, and the eye goes from one end of the crowd to the other.',
+      'No spark. A nose and one eye come out of the cave. The eye goes from one end of the crowd to the other.',
     ),
     dragon('There are so *many* of them.', { mood: 'afraid' }),
     happens('The nose goes in again.'),
@@ -99,16 +99,16 @@ function begin(turn: Doing): void {
 function smoke(turn: Doing): void {
   turn.set({ round: 2, trouble: false });
   turn.say(
-    dragon('It is only that the straw… the straw does t… does ti…'),
-    happens('He sneezes. There is a spark in it, and it falls just where it should.'),
+    dragon('It is only that the straw… the straw does ti… does tick…'),
+    happens('He sneezes. There’s a spark in it, and it falls just where it should.'),
   );
   turn.cue('smoke');
   turn.say(
     happens('White smoke rolls down the hill, over the rugs, the baskets and the parson.'),
     dragon('I BEG YOUR PARDON!'),
-    'In so much smoke it sounds very like a roar.',
+    'In all that smoke, it sounds very like a roar.',
     everybody('OOOH!'),
-    happens('At that his head comes up. I never knew that there was so much neck.'),
+    happens('At that his head goes up. I never knew he had so much neck.'),
   );
   turn.cue('charge');
   turn.say(
@@ -125,9 +125,9 @@ function unveil(turn: Doing): void {
   turn.set({ trouble: true });
   turn.say(
     'Oh, look! The poor Princess!',
-    happens('Everybody turns round, and sees her at the same moment. My mother gets out her handkerchief.'),
+    happens('Everybody turns round. My mother gets out her handkerchief.'),
     keeper('So *that’s* what he’s after!'),
-    happens('Then the Princess puts up her nose. The wind comes from the pies.'),
+    happens('Then the Princess puts up her nose. The wind’s coming from the pies.'),
   );
   turn.say(
     happens('She climbs down from the stone, and walks off towards them on all fours.'),
@@ -142,7 +142,7 @@ function fallOut(turn: Doing): void {
   turn.drop('pie');
   turn.set({ round: 3, trouble: false });
   turn.say(
-    happens('She turns round at once, climbs up, bends low over the pie, and her shoulders shake.'),
+    happens('She climbs up at once, and bends low over the pie, and her shoulders shake.'),
     another('Look how she *cries!*'),
     george('Release that lady, sir!'),
     dragon('With pleasure.'),
@@ -152,7 +152,9 @@ function fallOut(turn: Doing): void {
   );
   turn.cue('charge');
   turn.say(
-    happens('St George gallops up the hill and down again. Each of them waits for the other to go first.'),
+    happens(
+      'St George gallops up the hill and down again. Then each of them waits for the other to go first.',
+    ),
   );
   shout(turn);
 }
@@ -166,7 +168,7 @@ function chin(turn: Doing): void {
     happens('And gallops past.'),
     george('I can’t *see* it!'),
     happens(
-      'The dragon has his chin on his chest. He is bowing. It is good manners, and it is right on top of the flannel.',
+      'The dragon’s got his chin on his chest. He’s bowing. It’s very good manners, and it’s right on top of the flannel.',
     ),
   );
 }
@@ -178,11 +180,11 @@ function strike(turn: Doing): void {
   turn.cue('strike');
   turn.set({ round: 4, trouble: false });
   turn.say(
-    happens('The spear goes through the flannel, in at one fold and out at the next, like a needle.'),
-    happens('The dragon turns round twice, in order to lie well, and falls down dead.'),
+    happens('The spear goes in at one fold of the flannel and out at the next, like a needle.'),
+    happens('The dragon turns round twice, to get comfortable, and falls down dead.'),
     everybody('OH!'),
     mother('That’s my good *petticoat!*'),
-    happens('One can hear it in all three parishes.'),
+    happens('They can hear her in all three parishes.'),
     keeper('And who did he eat, this monster? My hens! Our bell! And who would he have eaten *next?*'),
     dragon('*Whom,*'),
     happens('says the dragon, dead, without opening his eyes.'),
@@ -191,7 +193,7 @@ function strike(turn: Doing): void {
     george('Not today. It is very well where it is. He is sorry, and he will not do it again.'),
     keeper('Wait! That’s never a Princess! That’s my *badger!*'),
     george(
-      'I have rescued her before four hundred people. Nobody may lay a hand on her now. The rules are narrow about it.',
+      'I have rescued her in front of four hundred people. Nobody may lay a hand on her now. The rules are strict about it.',
     ),
     happens('The Princess finishes her pie, and goes home through the bracken, in lace.'),
     charlotte('Can he come to dinner? Can he sit by me? *Can* he?'),
@@ -211,7 +213,7 @@ export const fight: Hotspot[] = [
     verbs: {
       look: (turn) =>
         turn.say(
-          'Three parishes, on rugs. The parson has brought field glasses. My father’s sheep have the second row.',
+          'Three parishes, on rugs. The parson’s brought field glasses. My father’s sheep have got the second row.',
         ),
     },
   },
@@ -241,11 +243,11 @@ export const fight: Hotspot[] = [
         turn.say(
           mother(
             trouble
-              ? 'That girl hasn’t eaten anything today. One can see it from here.'
+              ? 'That girl’s had nothing to eat today. I can see it from here.'
               : 'They ought not to shout so, in this damp.',
           ),
         );
-      else turn.say(mother('He is holding himself very badly. That’s the throat.'));
+      else turn.say(mother('He’s not holding his head up. That’ll be the throat.'));
     },
   },
   {
@@ -264,9 +266,9 @@ export const fight: Hotspot[] = [
           'Would you begin?',
           charlotte('I’ve wanted to all day!'),
           charlotte('HURRAH FOR THE DRAGON!'),
-          happens('Nobody breathes. Then somebody at the back thinks that it must be allowed.'),
+          happens('Nobody breathes. Then somebody at the back thinks it must be allowed.'),
           everybody('HURRAH FOR THE DRAGON!'),
-          happens('He looks round to see whom they mean. Then his head goes up, and up.'),
+          happens('He looks round to see who they mean. Then his head goes up, and up.'),
         );
         strike(turn);
       } else if (round === 1)
@@ -275,9 +277,14 @@ export const fight: Hotspot[] = [
         turn.say(
           trouble
             ? charlotte('Quick! What does she like?')
-            : charlotte('They like each other. One can see it. Can’t they fall out about something?'),
+            : charlotte('They *like* each other. Can’t they fall out about something?'),
         );
-      else turn.say(charlotte('He’s so *polite!* They’ll want to see something red in a minute. People do.'));
+      else
+        turn.say(
+          charlotte(
+            'He’s so *polite!* Isn’t there going to be anything red? There’s got to be something red!',
+          ),
+        );
     },
   },
   {
@@ -294,14 +301,14 @@ export const fight: Hotspot[] = [
       if (round === 2 && trouble && !turn.has('pie')) {
         turn.say(
           'A pie for the Princess, please.',
-          keeper('For the poor lady? Take it! Take it! …And I’ll put it on your mother’s bill.'),
+          keeper('For the poor lady? Take it! Take it! …I’ll put it on your mother’s bill.'),
         );
         turn.give('pie');
       } else if (turn.has('pie')) turn.say(keeper('She’s coming *here!* Why is she coming *here?*'));
       else
         turn.vary('sells', [
           keeper('Pies! A penny! Twopence, if there’s blood!'),
-          'He has sold eleven. He looks at the dragon as one looks at the weather.',
+          'He’s sold eleven. He keeps looking at the dragon the way a farmer looks at the sky.',
         ]);
     },
   },
@@ -315,19 +322,17 @@ export const fight: Hotspot[] = [
     click: (turn) => {
       const { round, trouble } = turn.state.flags;
       if (round === 1)
-        turn.say(
-          'The Princess? Nobody is looking at her. They are complaining that they can see too much, and I would only show them more.',
-        );
+        turn.say('They’re grumbling that they can see too much. I’d only be showing them more.');
       else if (round === 2 && !trouble) unveil(turn);
       else if (round === 2)
         turn.say(
-          'An empty stone. She is half way to the baskets. If I carried her back, everybody would see her feet.',
+          'The stone’s empty. She’s halfway to the pies. If I carried her back, everybody would see her feet.',
         );
-      else turn.say('She has got to the crust. From behind it breaks one’s heart.');
+      else turn.say('She’s got to the crust. From behind, it breaks your heart.');
     },
     use: {
       pie: (turn) => {
-        turn.say('I put the pie on the stone, up wind.');
+        turn.say('I put the pie on the stone, where the wind will take it to her.');
         fallOut(turn);
       },
     },
@@ -343,8 +348,8 @@ export const fight: Hotspot[] = [
     kind: 'act',
     click: (turn) =>
       turn.vary('runaway', [
-        'I call her. She does not know that she is a Princess, and goes on.',
-        'I can’t carry her. Then everybody would see a boy with a badger. She knows where she wants to go. It is where the pies are.',
+        'I call her. She doesn’t know that she’s a Princess, and goes on.',
+        'I can’t carry her. They’d see a boy with a badger. She’ll go where the pies are, and nowhere else.',
       ]),
     use: {
       pie: (turn) => {
@@ -365,11 +370,9 @@ export const fight: Hotspot[] = [
     click: (turn) => {
       const { round, trouble } = turn.state.flags;
       if (round > 1)
-        turn.say(
-          'It smokes like my mother’s kitchen. The parson has found his hat again, and it is not his.',
-        );
+        turn.say('It smokes like my mother’s kitchen. The parson’s found his hat again. It isn’t his.');
       else if (trouble)
-        turn.say('Everything is there but the spark, and the spark is at the back of the cave, trembling.');
+        turn.say('Everything’s there but the spark. The spark’s at the back of the cave, trembling.');
       else begin(turn);
     },
   },
@@ -397,10 +400,10 @@ export const fight: Hotspot[] = [
           [
             'Chin up!',
             happens(
-              'He does not hear me. He hears nothing now but the people. When they shouted “Oooh”, his head went up by itself.',
+              'He doesn’t hear me. He only hears the people. When *they* shouted “Oooh”, his head went up by itself.',
             ),
           ],
-          'He bows to the left, and he bows to the right. He would hold his head up if they were shouting for *him*.',
+          'He bows to the left, and he bows to the right. He’d hold his head up if they were shouting for *him.*',
         ]);
       else
         turn.say(
@@ -420,25 +423,6 @@ export const fight: Hotspot[] = [
             }),
           );
       },
-    },
-  },
-  {
-    id: 'spare place',
-    view: 'downs',
-    variants: ['fight'],
-    when: ({ flags }) => flags.round > 1,
-    on: 'dragon',
-    area: box(-430, -430, 130, 130),
-    label: 'red flannel',
-    kind: 'act',
-    click: (turn) => {
-      const { round, trouble } = turn.state.flags;
-      if (round === 2) turn.say(george('Already? They have only just opened the baskets.'));
-      else if (trouble)
-        turn.say(
-          'It is there, under the chin. One would have to lift him, and he weighs as much as the church.',
-        );
-      else chin(turn);
     },
   },
   {
@@ -469,13 +453,30 @@ export const fight: Hotspot[] = [
           ),
         );
       else if (trouble)
-        turn.say(george('I see a chin. I won’t aim at a chin. Can’t somebody make him look up?'));
+        turn.say(george('I see nothing but chin. I won’t aim at a chin. Can’t somebody make him look up?'));
       else
         turn.say(
           george(
             'He has said “after you” four times. What shall I *do?* I was brought up like that as well.',
           ),
         );
+    },
+  },
+  {
+    id: 'spare place',
+    view: 'downs',
+    variants: ['fight'],
+    when: ({ flags }) => flags.round > 1,
+    on: 'dragon',
+    area: box(-430, -430, 130, 130),
+    label: 'red flannel',
+    kind: 'act',
+    click: (turn) => {
+      const { round, trouble } = turn.state.flags;
+      if (round === 2) turn.say(george('Already? They have only just opened the baskets.'));
+      else if (trouble)
+        turn.say('It’s there, under the chin. I can’t lift it. He weighs as much as the church.');
+      else chin(turn);
     },
   },
 ];
@@ -489,7 +490,7 @@ function recite(turn: Doing): void {
   turn.say(
     '“The sun goes down, the rooks go over…”',
     dragon('…and I am up to here in clover.'),
-    happens('With every line he comes forward a little. At the moon he is standing in front of the cave.'),
+    happens('With every line he comes a little further out. By the moon he’s standing in front of the cave.'),
   );
   smoke(turn);
 }
@@ -500,7 +501,7 @@ const fright: Talk = {
     'so many': {
       lines: [
         dragon(
-          'I had thought that I should like people. I find that I like *some* people. I had not pictured all of them at once.',
+          'I thought that I should like people. I find that I like *some* people. I had not pictured all of them at once.',
           {
             mood: 'afraid',
           },
@@ -512,7 +513,7 @@ const fright: Talk = {
           lines: [
             'Think of the banquet!',
             dragon('With all of *these?*'),
-            happens('One sees a little less of him.'),
+            happens('There’s a little less of him to be seen.'),
           ],
           stay: true,
         },
@@ -537,10 +538,8 @@ const fright: Talk = {
           run: (turn) => {
             turn.say(
               dragon('Only at you?'),
-              'As if I had brought supper.',
-              happens(
-                'He looks at me. He comes out of the cave, one foot at a time, and doesn’t look anywhere else.',
-              ),
+              'As if I’d brought supper.',
+              happens('He comes out of the cave, one foot at a time, and doesn’t look anywhere else.'),
             );
             smoke(turn);
           },

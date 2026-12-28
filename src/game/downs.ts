@@ -47,11 +47,11 @@ export const downs: Hotspot[] = [
     click: (turn) =>
       finds(
         'moon',
-        'The sun is nearly gone. On the other side the moon is coming up, and has not told anybody.',
+        'The sun’s nearly gone. On the other side the moon’s coming up. Nobody else has noticed.',
         says(
           turn.state.flags.part === 1
-            ? 'The moon is up. It is looking at the sheep, and seems to have got to nine.'
-            : 'Blue, and nothing in it but rooks. They go over in the evening. Now they are only going about.',
+            ? 'The moon’s up. It’s looking at the sheep, and seems to have got to nine.'
+            : 'Blue, with rooks in it. They go over in the evening. Just now they’re only going about.',
         ),
       )(turn),
   },
@@ -64,10 +64,10 @@ export const downs: Hotspot[] = [
     kind: 'look',
     click: finds(
       'chimneys',
-      'Our village, very small. Forty chimneys, and a supper under every one of them.',
+      'Our village, very small. Forty chimneys, and a supper under every one.',
       says(
-        'The village has flags on. From up here it looks like washing.',
-        'One can see everything that they do down there. He says that it is better than a book, but without a plot.',
+        'The village has its flags out. From up here it looks like washing.',
+        'You can see everything they do down there. He says it’s as good as a book, only without a plot.',
       ),
     ),
   },
@@ -80,8 +80,8 @@ export const downs: Hotspot[] = [
     label: 'cave',
     kind: 'look',
     click: says(
-      'It goes in a long way. It smells of stone, and of somebody who has been by himself.',
-      'He says that he has a very good echo in there, but that it never begins.',
+      'It goes in a long way. It smells of stone, and of somebody who’s been on his own.',
+      'He says there’s a very good echo in there, but it never starts.',
     ),
   },
   {
@@ -94,10 +94,10 @@ export const downs: Hotspot[] = [
     kind: 'look',
     click: finds(
       'sheep',
-      'My father’s sheep. They have sat down in a half circle, as if somebody had told them that there will be a reading.',
+      'My father’s sheep. They’ve sat down in a half circle, as if somebody had promised them a reading.',
       says(
-        'They have moved closer to him. At night they sleep along his side, where it is warm.',
-        'All there. He counts them for my father now. He says that it is no trouble, and quite like verse.',
+        'They’ve moved closer to him. At night they sleep along his side, where it’s warm.',
+        'All there. He counts them for my father now. He says it’s no trouble. It scans.',
       ),
     ),
   },
@@ -112,35 +112,35 @@ export const downs: Hotspot[] = [
     click: (turn) => {
       if (turn.state.flags.princess)
         turn.vary('sits', [
-          'White lace, a drooping head, and rather a long nose. From the back row she would break your heart.',
-          'She has not said a word since noon. It suits her.',
+          'From the front she’s a badger in a curtain. From the back row she’ll break your heart.',
+          'She hasn’t said a word since noon. She’s very good at it.',
         ]);
       else
         finds(
           'giants',
-          'A big flat stone. People say that giants put it there, and then went away to look for another.',
-          says('It is as high as a table. If anybody sat on it, one would see them from everywhere.'),
+          'A big flat stone. They say giants put it there, and then went off to look for another.',
+          says('It’s as high as a table. If you put anybody up there, you’d see them from everywhere.'),
         )(turn);
     },
     use: {
       badger: (turn) =>
         turn.say(
-          'A badger on a stone. He looks like a badger on a stone.',
+          'A badger on a stone. He looks exactly like a badger on a stone.',
           george(
-            'He is very like an aunt of mine. But I can’t rescue an aunt. The rules are narrow about it.',
+            'He is very like an aunt of mine. But I can’t rescue an aunt. The rules are strict about it.',
           ),
-          'I take him down again. He has not noticed that he was up.',
+          'I take him down again. He never noticed he was up.',
         ),
       lace: (turn) =>
         turn.say(
           'A stone in lace.',
-          happens('St George takes off his hat to it, comes closer, and puts it on again.'),
+          happens('St George takes off his hat to it. Then he comes closer, and puts it on again.'),
         ),
       princess: (turn) => {
         turn.drop('princess');
         turn.set({ princess: true });
         turn.say(
-          happens('I set her on the stone. Her head goes down at once, as if with sorrow.'),
+          happens('I set her on the stone. Her head goes down at once, as if in sorrow.'),
           george('Madam.', { move: 'bows' }),
           dragon('Is she staying long? What does one give her to eat?'),
         );
@@ -158,10 +158,10 @@ export const downs: Hotspot[] = [
     kind: 'look',
     click: finds(
       'clover',
-      'Clover. He is lying in it up to the elbows, and hasn’t noticed, because of the view.',
+      'Clover. He’s lying in it up to the elbows, and hasn’t noticed, because of the view.',
       says(
-        'Up to here in clover. I shall never be able to see it again without the rest of the poem.',
-        'There is one with four leaves. I leave it where he will find it.',
+        'Up to here in clover. I’ll never see it again without the rest of the poem.',
+        'There’s one with four leaves. I leave it where he’ll find it.',
       ),
     ),
   },
@@ -181,24 +181,26 @@ export const downs: Hotspot[] = [
     click: (turn) => {
       const { heap } = turn.state.flags;
       if (heap === 'bare')
-        turn.say('His fire was here. It is as big as a penny. Nobody ever ran away from a penny.');
+        turn.say(
+          'This is where the spark came down. It’s as big as a penny. Nobody ever ran away from a penny.',
+        );
       else if (heap === 'ready')
-        turn.say('Dry below and wet on top. One spark, and nobody up here will see his own feet.');
+        turn.say('Dry below and wet on top. One spark, and nobody up here will see their own feet.');
       else {
         turn.set({ heap: 'bare' });
         turn.say('Shall we try it?', dragon('Stand back a little. Not that it matters.'));
         turn.cue('flash');
         turn.say(
-          happens('It burns beautifully. It takes about as long as it takes to say so.'),
+          happens('It burns beautifully. It’s all over before I can say so.'),
           george('Very pretty. Was there meant to be any smoke?'),
-          'Now I need new straw, and something that burns worse.',
+          'So I need new straw, and something that burns *worse.*',
         );
       }
     },
     use: {
       straw: (turn) => {
         if (turn.state.flags.heap === 'straw') {
-          turn.say('There is enough straw. More of the same only makes it over sooner.');
+          turn.say('That’s enough straw. More of the same would only be over sooner.');
           return;
         }
         turn.drop('straw');
@@ -220,8 +222,8 @@ export const downs: Hotspot[] = [
     kind: 'look',
     click: (turn) =>
       turn.vary('horse up here', [
-        'He has found the juniper that St George practises on. There is less to aim at every hour.',
-        'He eats, and looks at the dragon, and eats. I think that he takes him for a hedge.',
+        'He’s found the juniper that St George practises on. There’s less to aim at every hour.',
+        'He eats, and looks at the dragon, and eats. I think he takes him for a hedge.',
       ]),
   },
   {
@@ -249,17 +251,12 @@ export const downs: Hotspot[] = [
         const { part, red } = turn.state.flags;
         if (part === 1)
           turn.vary('dragon', [
-            'Four legs, a long tail with spikes to it, and scales as blue as the inside of a shell. No wings. He walked.',
-            'He has crossed his paws. One can see that nobody has ever told him to look dreadful.',
+            'Four legs, a long tail, and scales as blue as the inside of a shell. No wings. He walked.',
+            'He’s crossed his paws. I don’t think he knows that he’s supposed to look dreadful.',
           ]);
         else if (red)
-          turn.say(
-            'My mother’s flannel goes twice round. It makes him look dreadful, and also well cared for.',
-          );
-        else
-          turn.say(
-            'He lies so that he can see the path. When somebody comes up it, his tail knows it first.',
-          );
+          turn.say('My mother’s flannel, twice round. He looks dreadful, and very well looked after.');
+        else turn.say('He’s lying where he can see the path. When somebody comes, his tail knows first.');
       },
     },
     use: {
@@ -268,32 +265,30 @@ export const downs: Hotspot[] = [
         turn.set({ fed: true, met: true });
         turn.note('mutton');
         turn.say(
-          happens('He eats it politely, and very fast, and washes the pot in the dew.'),
+          happens('He eats it very politely, and very fast, and washes the pot in the dew.'),
           happens('Then he opens the other eye.'),
           dragon('*That* was a supper. Now there are two of me.', { mood: 'glad' }),
           dragon(
             'One would like to do something in return. I could read to you. It is called *Lines Written Lying Down.*',
           ),
           'Is it long?',
+          dragon('Four lines. I began it before there was a church. It still has three holes in it.'),
           dragon(
-            'Four lines. I have been at it for about four hundred years. It still has three holes in it.',
-          ),
-          dragon(
-            'I have the rhymes. It is the *things* that I cannot find. If you see one lying about, do tell me.',
+            'I have the rhymes. It is the *things* that I cannot find. If you should see one lying about, do tell me.',
           ),
         );
       },
       flannel: (turn) => {
         if (!turn.state.flags.place) {
-          turn.say('Round what? There is a great deal of him, and most of it is ticklish.');
+          turn.say('Round what? There’s a great deal of him, and most of it’s ticklish.');
           return;
         }
         turn.drop('flannel');
         turn.set({ red: true });
         turn.say(
-          happens('Twice round the neck, and tied at the back. The spare place is as red as a letter box.'),
-          dragon('How warm it is. Is it always like this, to have a mother?', { mood: 'glad' }),
-          george('I can see it from here. I believe that I could see it from Wales.'),
+          happens('Twice round the neck, and tied at the back. The spare place is as red as a pillar box.'),
+          dragon('How warm it is! Is it always like this, having a mother?', { mood: 'glad' }),
+          george('I can see it from here. I could see it from Wales.'),
         );
         settled(turn);
       },
@@ -314,8 +309,8 @@ export const downs: Hotspot[] = [
     verbs: {
       look: (turn) =>
         turn.vary('george', [
-          'He has put his spear down in the grass, a good way off, so as not to be rude.',
-          'He sits very straight, even in clover. Nobody has ever told him that he may lean.',
+          'He’s put his spear down in the grass, a good way off, so as not to be rude.',
+          'He stands very straight, even in clover. I think it’s the armour. He’d be a comfortable person without it.',
         ]),
     },
   },
@@ -348,10 +343,10 @@ function onTop(turn: Doing, what: 'bracken' | 'wetstraw'): void {
   const { heap } = turn.state.flags;
   if (heap === 'bare') {
     turn.say(
-      what === 'bracken' ? 'We try it with the bracken alone.' : 'We try it with the wet straw alone.',
+      what === 'bracken' ? 'We try it with just the bracken.' : 'We try it with just the wet straw.',
       happens('The spark says *tss*.'),
-      dragon('I don’t think that it wants to.'),
-      'I pick it up again. It would need something under it that is in a better mood.',
+      dragon('I don’t think it wants to.'),
+      'I pick it up again. It needs something under it that’s in a better mood.',
     );
     return;
   }
@@ -379,6 +374,7 @@ function zones(): Hotspot[] {
     id,
     view: 'downs',
     when: searching,
+    on: 'dragon',
     area,
     stand: { x: stand[0], y: stand[1], face: 'right' },
     label,
@@ -386,34 +382,34 @@ function zones(): Hotspot[] {
     click,
   });
   return [
-    zone('nose', 'his nose', box(860, 470, 110, 100), [830, 860], (turn) => {
+    zone('nose', 'his nose', box(-520, -330, 130, 130), [830, 860], (turn) => {
       turn.cue('sneeze');
       turn.say(
         happens('He sneezes. Something small and hot goes past my ear.'),
-        dragon('I beg your pardon! That is how I do it, you know. It comes of being tickled.'),
+        dragon('I beg your pardon! That is how it is done, you know. It comes of being tickled.'),
       );
     }),
-    zone('foreleg', 'behind his foreleg', box(1100, 700, 130, 130), [1080, 880], (turn) => {
+    zone('foreleg', 'behind his foreleg', box(-340, -110, 130, 120), [1080, 880], (turn) => {
       turn.cue('giggles');
       turn.say(
-        dragon('…so that a sonnet, properly *speahahahaha!*'),
+        dragon('…so that a rook, properly *speahahahaha!*'),
         happens('He giggles, and the hill giggles with him. Down in the vale somebody takes in the washing.'),
       );
     }),
-    zone('belly', 'his belly', box(1250, 640, 150, 120), [1280, 880], (turn) => {
+    zone('belly', 'his belly', box(-60, -140, 170, 130), [1280, 880], (turn) => {
       turn.cue('giggles');
       turn.say(
-        happens('He stops in the middle of a word, rolls over on his back, and has to be waited for.'),
-        dragon('Not there. *Please* not there. I have a sonnet to finish.'),
+        happens('He stops in the middle of a word, rolls over on his back, and we have to wait for him.'),
+        dragon('Not there. *Please* not there. Where was I? Rooks.'),
       );
     }),
-    zone('tail', 'his tail', box(1450, 560, 180, 130), [1500, 880], (turn) =>
+    zone('tail', 'his tail', box(200, -200, 250, 130), [1500, 880], (turn) =>
       turn.say(
         happens('The tail gets up and goes and lies down somewhere else.'),
-        dragon('Did you startle it? It lives such a long way off. It gets very little news.'),
+        dragon('Did you startle it? It lives such a long way off. It hears so little.'),
       ),
     ),
-    zone('neck', 'the folds of his neck', box(990, 480, 120, 130), [900, 860], (turn) => {
+    zone('neck', 'the folds of his neck', box(-330, -290, 140, 140), [900, 860], (turn) => {
       turn.set({ place: true });
       turn.say(
         dragon(
@@ -421,10 +417,10 @@ function zones(): Hotspot[] {
         ),
         happens('I pinch harder. He has got to the fourth rook.'),
         george('There?'),
-        'There. One could hang a hat on it.',
+        'There. You could hang a hat on it.',
         dragon('Hang what on what?'),
         george(
-          'Splendid. Now I only have to *see* it. At a gallop one sees very little. If it were red, it would do for both.',
+          'Splendid. Now I only have to *see* it. One sees so little at a gallop. If there were something red round it, that would do for both.',
         ),
       );
     }),
@@ -440,7 +436,7 @@ const oneEye: Does = (turn) => {
   else
     turn.say(
       dragon('Forgive me, I keep one eye shut until supper. I am no company before supper.'),
-      dragon('And it has been some time. About four hundred years.'),
+      dragon('It has been some time now. About four hundred years.'),
     );
 };
 
@@ -454,7 +450,7 @@ const first: Talk = {
           text: 'Good evening. I’m the shepherd’s boy.',
           lines: [
             'Good evening. I’m the shepherd’s boy.',
-            dragon('Good evening! There, you see how easy it is. The last gentleman ran.', { mood: 'glad' }),
+            dragon('Good evening! There, you see how easy it is? The last gentleman ran.', { mood: 'glad' }),
             'That was my father.',
             dragon('He has a very good stride.'),
           ],
@@ -464,7 +460,7 @@ const first: Talk = {
           text: 'I haven’t brought anything to throw.',
           lines: [
             'I haven’t brought anything to throw.',
-            dragon('Nothing at all? Well, well. It is a beginning.'),
+            dragon('Nothing at all? Well! That is a beginning.'),
           ],
           run: oneEye,
         },
@@ -481,7 +477,7 @@ const hungry: Talk = {
         dragon(
           items.includes('supper')
             ? 'I don’t want to say anything about the pot. I only mention that there is one.'
-            : 'Do ask me something. I shall answer with half of my mind. The other half is at supper.',
+            : 'Do ask me something. I shall answer with half my mind. The other half is at supper.',
         ),
       ],
       options: [
@@ -489,7 +485,7 @@ const hungry: Talk = {
           text: 'What are you doing up here?',
           lines: [
             'What are you doing up here?',
-            dragon('Looking! Down there one has a great deal of rock, and nobody to remark on it to.'),
+            dragon('Looking! Inside there is a great deal of rock, and nobody to remark on it to.'),
           ],
           stay: true,
         },
@@ -508,7 +504,7 @@ const hungry: Talk = {
         },
         {
           text: 'I’ll see what there is at home.',
-          lines: ['I’ll see what there is at home.', dragon('Would you? Only if they have done with it.')],
+          lines: ['I’ll see what there is at home.', dragon('Would you? Only if nobody wants it.')],
         },
       ],
     },
@@ -520,9 +516,9 @@ const goodnight: Talk = {
   nodes: {
     late: {
       lines: [
-        dragon('But it is late, and you will be wanted. Good night, then.'),
+        dragon('But it is late, and you will be wanted at home. Good night, then.'),
         dragon(
-          'Down there I always said good night. It seemed polite. One gets out of the way of being answered.',
+          'I always said good night, in there. It seemed polite. One gets out of the way of being answered.',
           { mood: 'sad' },
         ),
       ],
@@ -540,8 +536,8 @@ const goodnight: Talk = {
           text: 'Good night, dragon.',
           run: (turn) => {
             turn.say(
-              happens('He looks as if I had given him something, and he did not know where to put it.'),
-              happens('He says it twice more while I am going down the hill. I answer both times.'),
+              happens('He looks as if I’d given him something, and he didn’t know where to put it.'),
+              happens('He says it twice more while I’m going down the hill. I answer both times.'),
             );
             turn.set({ part: 2 });
             turn.go({ view: 'village', variant: 'day' });
@@ -557,7 +553,7 @@ const visitors: Talk = {
   nodes: {
     hello: {
       lines: [
-        dragon('It is you! I said to the sheep that it would be you. What are they hanging out down there?'),
+        dragon('It is you! I told the sheep that it would be you. What are they hanging out down there?'),
       ],
       options: [
         {
@@ -587,7 +583,7 @@ const visitors: Talk = {
           lines: [
             'You could hide.',
             dragon(
-              'From *visitors?* I have hidden for four hundred years. I was very good at it. I don’t recommend it.',
+              'From *visitors?* I have done nothing else for four hundred years. I was very good at it. I don’t recommend it.',
             ),
           ],
           stay: true,
@@ -629,7 +625,7 @@ const persuade: Talk = {
           once: 'talk',
           lines: [
             'Can’t you both just say no?',
-            george('Then they would send for somebody else. And he would not have read the poem.'),
+            george('Then they would send for somebody else. And *he* would not have read the poem.'),
           ],
           stay: true,
         },
@@ -638,10 +634,10 @@ const persuade: Talk = {
           once: 'talk',
           lines: [
             'It needn’t be a real one.',
-            george('Nobody has to be hurt. I have often thought that nobody has to be hurt.'),
-            dragon(
-              'Then why go to the trouble at all? One could sit here, and not be hurt, just as we are now.',
+            george(
+              'I have always thought that nobody need be hurt. It is not a thing one can say in armour.',
             ),
+            dragon('Then why go to the trouble? One could sit here and not be hurt, as we are doing now.'),
           ],
           stay: true,
         },
@@ -651,12 +647,10 @@ const persuade: Talk = {
             turn.say(
               dragon('With people?'),
               'With everybody.',
-              dragon('Everybody. And would they stay for a bit? When they had finished eating?'),
+              dragon('*Everybody.* And would they stay for a bit? When they had finished eating?'),
               'If somebody reads to them.',
               dragon('Where would he like me to stand?', { mood: 'glad' }),
-              george(
-                'But it has to *look* like something. I have done this for years. I know what they come for.',
-              ),
+              george('But it has to *look* like something. I know what they come for.'),
               george('They want smoke. They want to see something red. And there ought to be a Princess.'),
               'Is that all?',
               george('I can bring the spear.'),
@@ -665,7 +659,7 @@ const persuade: Talk = {
             turn.cue('spark');
             turn.say(
               happens(
-                'He holds his breath until his ears go dark. Out comes one spark, and burns a spot in the grass.',
+                'He holds his breath till his ears go dark. Out comes one spark, and burns a spot in the grass.',
               ),
               dragon('There. It was never my best subject.'),
             );
@@ -684,8 +678,8 @@ const plans: Talk = {
         george(
           [
             'Smoke, something red, a Princess. I am sorry to be a trouble.',
-            'That is one of them. You are quick. I usually have to do it with a flag and a drum.',
-            'Only one more. I had not thought that it could be done.',
+            'That is one of them. You are quick! Mostly I have to make do with a flag and a drum.',
+            'Only one more. I never thought that it could be done.',
           ][arranged(flags)] ?? '',
         ),
       ],
@@ -696,7 +690,7 @@ const plans: Talk = {
           lines: [
             'About the smoke.',
             george('People feel cheated without it. One spark is enough, if it falls on the right thing.'),
-            george('Ask somebody who burns the wrong thing every day.'),
+            george('Somebody must know. There is always one house in a village with a chimney that smokes.'),
           ],
           stay: true,
         },
@@ -708,7 +702,7 @@ const plans: Talk = {
               ? [
                   'About something red.',
                   george(
-                    'I practise, but at a gallop one sees very little. This morning I have speared a juniper, twice.',
+                    'I practise, but one sees so little at a gallop. This morning I speared a juniper. It had done nothing.',
                   ),
                   george(
                     'If there were something red round the place, I could aim, and they would have their red.',
@@ -717,10 +711,10 @@ const plans: Talk = {
               : [
                   'About something red.',
                   george(
-                    'First I have to know where to put the spear. It must be somewhere where he would not notice it.',
+                    'First I must know where to put the spear. It has to be somewhere where he would not notice it.',
                   ),
                   george(
-                    'I have asked him. He says that he would notice it everywhere, but that he has not looked.',
+                    'I have asked him. He thinks that he would notice it everywhere, but he has never tried.',
                   ),
                 ],
           stay: true,
@@ -728,14 +722,14 @@ const plans: Talk = {
         {
           text: 'About the Princess.',
           when: ({ flags }) => !flags.princess,
-          lines: ['About the Princess.', george('It is the being captive that counts. The rest is lace.')],
+          lines: ['About the Princess.', george('It is being a captive that counts. The rest is lace.')],
           stay: true,
         },
         {
           text: 'Have you done many of these?',
           lines: [
             'Have you done many of these?',
-            george('Eleven. Nine had gone when I came, and one was a cow.'),
+            george('Eleven. Nine had left before I came, and one was a cow.'),
             'And the last one?',
             george('We write to each other.'),
           ],
@@ -757,9 +751,9 @@ const dragonTalk: Talk = {
       lines: ({ flags }) => [
         dragon(
           [
-            'You find us in the middle of a rhyme for “George”. There is only “gorge”, and he does not.',
-            'How it all comes together! I have asked him to sit nearer. He was sitting very far from the sheep.',
-            'He has asked me to call him George. I have asked him to call me whatever he likes.',
+            'We are looking for a rhyme for “George”. There is only “gorge”, and he never does.',
+            'How it all comes together! I have asked him to stand nearer. He was so far from the sheep.',
+            'He has asked me to call him George. I have asked him to call me anything he likes.',
           ][arranged(flags)] ?? '',
         ),
       ],
@@ -769,7 +763,9 @@ const dragonTalk: Talk = {
           when: ({ flags }) => !flags.place,
           lines: [
             'Where would you notice it least?',
-            dragon('If I had noticed, I should know. You had better try. I shall go on talking.'),
+            dragon(
+              'If I had noticed, I should know. You had better pinch me here and there. I shall go on talking.',
+            ),
             dragon('If I stop, it was the wrong place.'),
           ],
           stay: true,
@@ -779,7 +775,7 @@ const dragonTalk: Talk = {
           when: ({ flags }) => flags.heap !== 'ready',
           lines: [
             'Have you got more than one spark?',
-            dragon('Two, on Sundays. But one can’t have everything on a Sunday.'),
+            dragon('Two, on a good day. I should not like to promise a good day.'),
           ],
           stay: true,
         },
@@ -793,7 +789,7 @@ const dragonTalk: Talk = {
           text: 'Do you like him?',
           lines: [
             'Do you like him?',
-            dragon('He listens to the *end.* Do you know how rare that is?', { mood: 'glad' }),
+            dragon('He listens right to the *end.* Do you know how rare that is?', { mood: 'glad' }),
             dragon('I do hope that he won’t fall off. It is a very high horse.'),
           ],
           stay: true,
@@ -824,11 +820,11 @@ const evening: Talk = {
           run: (turn) => {
             turn.say(
               george('People are so very pleased to see me *come*.', { mood: 'sad' }),
-              george('I don’t believe that anybody has ever asked me to stay.', { mood: 'sad' }),
+              george('I don’t believe anybody has ever asked me to stay.', { mood: 'sad' }),
               happens('The rooks go over. Nobody asks over what.'),
               dragon('It is a large hill.'),
               dragon('I only mention it.'),
-              happens('St George looks at the hill for a long time, as if it had said something.'),
+              happens('St George looks at the hill for a long time.'),
               'I have to go home.',
               dragon('Good night.'),
               'Good night.',

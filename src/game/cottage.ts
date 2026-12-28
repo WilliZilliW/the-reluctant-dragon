@@ -11,12 +11,12 @@ export const cottage: Hotspot[] = [
     kind: 'look',
     click: (turn) =>
       turn.vary('shelf', [
-        'Natural history on the left, fairy tales on the right. After today a few of them will have to move over.',
-        'I have read them all. It is a great help to know what a thing is before one meets it.',
+        'Natural history on the left, fairy tales on the right. After today a few of them will have to change sides.',
+        'I’ve read them all. It’s a great help to know what a thing is before you meet it.',
       ]),
     verbs: {
       look: (turn) =>
-        turn.say('Most of them are borrowed. The parson says that I may bring them back when I am old.'),
+        turn.say('Most of them are borrowed. The parson says I can bring them back when I’m old.'),
     },
   },
   {
@@ -29,25 +29,23 @@ export const cottage: Hotspot[] = [
     click: (turn) => {
       const { part } = turn.state.flags;
       if (part === 1)
-        turn.say(
-          'The hill, with the sun going down behind it. It has a longer outline than it had last week.',
-        );
+        turn.say('The hill, with the sun going down behind it. It’s longer than it was last week.');
       else if (part === 2)
         turn.say(
-          'Flags, all the way down to the inn. I count nine. My father counts none, because he does not look.',
+          'Flags, all the way down to the inn. I make it nine. My father won’t look, so he makes it none.',
         );
       else if (part === 3)
         turn.say(
-          'Two of them are sitting up there now, a long one and a short one. The short one is listening.',
+          'There are two of them up there now, a long one and a short one. The short one is listening.',
         );
-      else turn.say('There is an eye in the window. It is looking at the bookshelf.');
+      else turn.say('There’s an eye in the window. It’s reading the bookshelf.');
     },
     verbs: {
       look: (turn) =>
         turn.say(
           turn.state.flags.part === 6
-            ? 'It fills the window from side to side. It shuts, very slowly, and opens again.'
-            : 'My mother cleans it every Saturday, so that she can see who is late.',
+            ? 'It fills the window from side to side. It winks.'
+            : 'My mother cleans it every Saturday, so that she can see who’s late.',
         ),
     },
   },
@@ -63,23 +61,23 @@ export const cottage: Hotspot[] = [
       if (part === 1)
         turn.say(
           turn.had('supper')
-            ? 'The fire is nearly out. My mother says that it may go to bed, but we may not.'
-            : 'Mutton stew. There is always some left over, and my mother always knows who is to have it.',
+            ? 'The fire’s nearly out. My mother’s waiting up for the pot.'
+            : 'Mutton stew. There’s always some left over, and my mother always knows who for.',
         );
-      else if (part === 6) turn.say('She has put the kettle on again. For five, she says, and a bucket.');
+      else if (part === 6) turn.say('She’s put the kettle on again. For five, she says, and a bucket.');
       else if (heap === 'ready' || turn.had('bracken'))
-        turn.say('Now that the wet bracken is gone, one can see the kettle. It was there all the time.');
+        turn.say('Now that the wet bracken’s gone, you can see the kettle. It was there all the time.');
       else
         turn.vary('hearth', [
-          'She is burning wet bracken. There is no flame at all, only smoke. One cannot see the kettle.',
-          'Wet bracken on a good dry fire. I have lost sight of my mother twice.',
+          'She’s burning wet bracken. There’s no flame at all, only smoke. You can’t see the kettle.',
+          'Wet bracken on a good dry fire. I’ve lost sight of my mother twice.',
         ]);
     },
     verbs: {
       look: (turn) =>
         turn.say(
           turn.state.flags.part === 1 || turn.had('bracken')
-            ? 'There is a hook for the kettle, and a hook for my father’s hat. The hat has a quiet week.'
+            ? 'A hook for the kettle, and a hook for my father’s hat. The hat’s having a quiet week.'
             : 'Somewhere in there my mother is telling the kettle what she thinks of it.',
         ),
     },
@@ -95,12 +93,12 @@ export const cottage: Hotspot[] = [
     click: (turn) => {
       const { part, place } = turn.state.flags;
       if (part === 2) {
-        turn.say('My mother’s red flannel petticoat, hung up to dry. We do not mention it.');
+        turn.say('My mother’s red flannel petticoat, hung up to dry. We don’t mention it.');
         return;
       }
       turn.say(mother('And what do you want with my good flannel?'));
       if (!place) {
-        turn.say('I don’t know yet where it goes.', mother('Then it stays where it is until you do.'));
+        turn.say('I don’t know where it goes yet.', mother('Then it stays where it is till you do.'));
         return;
       }
       turn.say(
@@ -110,13 +108,10 @@ export const cottage: Hotspot[] = [
         }),
       );
       turn.give('flannel');
-      turn.say('I have not told her anything that isn’t true. She did the rest herself.');
+      turn.say('I haven’t told her anything that isn’t true. She did the rest herself.');
     },
     verbs: {
-      look: (turn) =>
-        turn.say(
-          'It is the reddest thing in the village. Nobody in the village knows that, except the three of us.',
-        ),
+      look: (turn) => turn.say('It’s the reddest thing in three parishes, and only three people know.'),
     },
   },
   {
@@ -130,17 +125,20 @@ export const cottage: Hotspot[] = [
     click: (turn) => {
       if (turn.state.flags.part === 2) {
         turn.say(
-          'Bracken for the fire. It came in out of the rain this morning, and brought most of it along.',
+          'Bracken for the fire. It came in out of the rain this morning, and brought most of the rain along.',
         );
         return;
       }
       turn.say(
         'May I have some of the bracken?',
-        mother('Take it, take it! It won’t burn. All that it does is smoke.'),
+        mother('Take it, take it! It won’t burn. All it does is smoke.'),
       );
       turn.give('bracken');
     },
-    verbs: { look: (turn) => turn.say('It drips. A beetle has moved out of it and is waiting by the wall.') },
+    verbs: {
+      look: (turn) =>
+        turn.say('It’s dripping. A beetle has moved out, and is waiting by the wall till it’s over.'),
+    },
   },
   {
     id: 'father',
@@ -154,8 +152,8 @@ export const cottage: Hotspot[] = [
     verbs: {
       look: (turn) =>
         turn.vary('boots', [
-          'A quilt with a pair of boots at the end of it. My father is somewhere in between.',
-          'The boots are his good ones. He says that one never knows.',
+          'A quilt, with a pair of boots at one end. My father’s in there somewhere.',
+          'He’s got his good boots on. He says you never know.',
         ]),
     },
   },
@@ -175,7 +173,7 @@ export const cottage: Hotspot[] = [
           'mother late',
           [
             mother('Sit down, all of you. Those who can.'),
-            mother('Has he eaten? I know that there was a banquet. I asked whether he has *eaten*.'),
+            mother('Has he eaten? I know there was a banquet. I asked if he’s *eaten*.'),
           ],
           'again',
         );
@@ -186,43 +184,41 @@ export const cottage: Hotspot[] = [
         return;
       }
       if (turn.has('supper')) {
-        turn.say(mother('Is that still here? It was hot when I gave it to you.'));
+        turn.say(mother('Is that still here? It was hot when I gave it you.'));
         return;
       }
       if (fed) {
         turn.say(
           mother('Did he eat it all? Well, then.'),
-          mother('I don’t say that he isn’t nice. I say that we don’t know his people.'),
+          mother('I don’t say he isn’t nice. I say we don’t know his people.'),
         );
         return;
       }
       if (!heard && !met) {
         turn.say(
           mother(
-            'Ask your father what he saw. He has been telling it to the pillow all day, and the pillow won’t say.',
+            'Ask your father what he saw. He’s been telling it to the pillow all day, and the pillow won’t say.',
           ),
         );
         return;
       }
-      if (!heard) turn.say('There is a dragon on the hill. He hasn’t had any supper.');
+      if (!heard) turn.say('There’s a dragon on the hill. He hasn’t had any supper.');
       turn.say(
         mother(
-          heard
-            ? 'All alone up there. Has he eaten? Has anybody *asked* him?'
-            : 'And you left him there without?',
+          heard ? 'All alone up there. Has he eaten? Has anybody *asked* him?' : 'And you *left* him there?',
         ),
-        mother('It’s only what we had ourselves. Hold it straight, and don’t let him wait.', {
+        mother('It’s only what we had ourselves. Hold it straight, and don’t keep him waiting.', {
           move: 'gives',
         }),
       );
       turn.give('supper');
-      turn.say(happens('She ties a cloth round the pot. It is hot, and heavy, and it smells of mutton.'));
+      turn.say(happens('She ties a cloth round the pot. It’s hot, and heavy, and smells of mutton.'));
     },
     verbs: {
       look: (turn) =>
         turn.vary('mother', [
-          'My mother. She is not afraid of anything that has not eaten yet.',
-          'She never says dragon. She says “your friend”, and looks at his plate.',
+          'My mother. She isn’t afraid of anybody who hasn’t had his supper.',
+          'She never says dragon. She says “your friend”.',
         ]),
     },
   },
@@ -239,13 +235,10 @@ export const cottage: Hotspot[] = [
     click: (turn) =>
       turn.vary(
         'awake',
-        [
-          father('Nice evening.'),
-          father('I’ve told him about the ewe with the bad foot. He asked how she was.'),
-        ],
+        [father('Nice evening.'), father('Told him about the ewe with the bad foot. He asked how she was.')],
         'again',
       ),
-    verbs: { look: (turn) => turn.say('He is standing up. He is taller than I remembered.') },
+    verbs: { look: (turn) => turn.say('He’s standing up. He’s taller than I remembered.') },
   },
   {
     id: 'guest',
@@ -261,12 +254,12 @@ export const cottage: Hotspot[] = [
       turn.vary(
         'guest',
         [
-          george('She has asked me whether I take one egg or two. Nobody has ever left that to me.'),
-          george('I looked it up. The rules say nothing at all about breakfast.'),
+          george('She has asked me whether I take one egg or two. I had to sit down for a moment.'),
+          george('I have looked it up. There is no rule about breakfast at all.'),
         ],
         'again',
       ),
-    verbs: { look: (turn) => turn.say('He has taken his boots off, and put them beside my father’s.') },
+    verbs: { look: (turn) => turn.say('He’s taken his boots off, and put them next to my father’s.') },
   },
   {
     id: 'up',
@@ -280,7 +273,9 @@ export const cottage: Hotspot[] = [
     click: (turn) => turn.go({ view: 'downs' }),
     verbs: {
       look: (turn) =>
-        turn.say('The door to the hill. My mother has put the bolt on, on the side where we are.'),
+        turn.say(
+          'The door to the hill. There’s a bolt on it. Nobody has shot it, in case somebody wants to come in.',
+        ),
     },
   },
   {
@@ -295,7 +290,7 @@ export const cottage: Hotspot[] = [
     click: (turn) => turn.go({ view: 'village' }),
     verbs: {
       look: (turn) =>
-        turn.say('The door to the road. One can hear the innkeeper from here, if one doesn’t want to.'),
+        turn.say('The door to the road. You can hear the innkeeper from here, whether you want to or not.'),
     },
   },
 ];
@@ -321,11 +316,11 @@ const fatherTalk: Talk = {
             turn.set({ heard: true });
             turn.say(
               father('Scales.'),
-              father('Big as four cart-horses. Sat before the cave, looking at the view.'),
-              father('It wished me a good evening.'),
+              father('Big as the barn. Sat there by the cave, looking at the view.'),
+              father('He wished me a good evening.'),
               'And what did you say?',
               father('I said it on the way down.'),
-              'But that’s only a *dragon*.',
+              'Scales, and good manners? Then he’s a *dragon*. I’ve got him on the shelf.',
               mother('All alone up there? And has he eaten?', { mood: 'sad' }),
             );
           },
@@ -357,9 +352,9 @@ const fatherTalk: Talk = {
           lines: ['I’ll go up and have a look.', father('I don’t hold with it.'), father('Take your scarf.')],
         },
         {
-          text: 'Whom did you tell about him?',
+          text: 'Who did you tell about him?',
           when: ({ flags }) => flags.part === 2,
-          lines: ['Whom did you tell about him?', father('Nobody. Only the baker.'), 'That *is* everybody.'],
+          lines: ['Who did you tell about him?', father('Nobody. Only the baker.'), 'That *is* everybody.'],
           stay: true,
         },
         {

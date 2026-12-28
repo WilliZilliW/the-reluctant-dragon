@@ -23,9 +23,7 @@ export const game: Game = {
   start: () => ({ ...start, flags: { ...start.flags } }),
   over: ({ flags }) => flags.part === 6,
   opening: (turn) =>
-    turn.say(
-      'My father came down from the hill yesterday, ahead of his sheep. He has been in bed ever since.',
-    ),
+    turn.say('My father came down from the hill yesterday, ahead of his sheep. He’s been in bed ever since.'),
   hotspots: [...cottage, ...downs, ...village, ...fight, ...nightStreet],
   places: {
     cottage: {},
@@ -43,8 +41,8 @@ export const game: Game = {
       makes: 'princess',
       run: (turn) =>
         turn.say(
-          'Over the ears, and round, and a bow at the back. He does not wake up.',
-          'And there she is. From the back row she would break your heart.',
+          'Over the ears, and round, and a bow at the back. He doesn’t wake up.',
+          'And there she is. *She’s* asleep, too.',
         ),
     },
   ],

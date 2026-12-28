@@ -17,7 +17,7 @@ async function veil(stage: Show, colour: string, ms: number): Promise<void> {
   window.setTimeout(() => cloth.remove(), ms * 0.3);
 }
 
-const KNIGHT = { x: 1150, y: 815 };
+const KNIGHT = { x: 1040, y: 815 };
 
 /** What moves while the story goes on. The words tell the same, so nothing is lost if a cue is skipped. */
 export const cues: Record<string, Cue<Facts>> = {

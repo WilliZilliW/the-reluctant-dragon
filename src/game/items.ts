@@ -3,8 +3,7 @@ import type { Item } from './state';
 export const items: Record<string, Item> = {
   supper: {
     name: 'hot supper',
-    look: (turn) =>
-      turn.say('Mutton stew, in a cloth. It is still hot. I am not hungry. I have only just looked at it.'),
+    look: (turn) => turn.say('Mutton stew, in a cloth. It’s still hot. I’ve had mine. I’m only looking.'),
   },
   poem: {
     name: 'the poem',
@@ -17,40 +16,40 @@ export const items: Record<string, Item> = {
   garland: {
     name: 'piece of garland',
     look: (turn) =>
-      turn.say('An arm’s length of oak leaves on a string. The horse can see it, wherever I hold it.'),
+      turn.say('An arm’s length of oak leaves on a string. Wherever I hold it, the horse can see it.'),
   },
   straw: {
     name: 'dry straw',
-    look: (turn) => turn.say('It is so dry that one ought not to say anything warm to it.'),
+    look: (turn) => turn.say('Bone dry. I shouldn’t say anything warm to it.'),
   },
   wetstraw: {
     name: 'wet straw',
-    look: (turn) => turn.say('Straw that has been in the trough. It would sulk on any fire.'),
+    look: (turn) => turn.say('Straw that’s been in the trough. It would sulk on any fire.'),
   },
   bracken: {
     name: 'wet bracken',
     look: (turn) =>
       turn.say(
-        'Wet through. On its own it would never burn. On top of something that does, it could spoil a whole day.',
+        'Wet through. It’ll never burn on its own. On top of something that does, it could spoil a whole day.',
       ),
   },
   flannel: {
     name: 'red flannel',
-    look: (turn) => turn.say('My mother’s good flannel. It is as red as a shout.'),
+    look: (turn) => turn.say('My mother’s good flannel. It’s as red as a shout.'),
   },
   lace: {
     name: 'lace curtain',
     look: (turn) =>
       turn.say(
-        'White lace, with ferns in it. St George says that it is only the rest. But one does see the rest first.',
+        'White lace, with ferns on it. St George says it’s only the rest. But you do see the rest first.',
       ),
   },
   badger: {
     name: 'sleeping badger',
     look: (turn) =>
       turn.vary('badger', [
-        'A captive. He knows nothing of it. He dreams, and one foot goes home.',
-        'Grey, with a striped nose. He could be anybody, if one put something over him.',
+        'A captive. He doesn’t know it. He’s dreaming, and one foot is going home.',
+        'Grey, with a striped nose. He could be anybody, if you put something over him.',
       ]),
   },
   princess: {
@@ -62,6 +61,6 @@ export const items: Record<string, Item> = {
   },
   pie: {
     name: 'hot pie',
-    look: (turn) => turn.say('A pie, for a lady. It smells as far as the stone.'),
+    look: (turn) => turn.say('A pie, for a lady. You could smell it from the stone.'),
   },
 };

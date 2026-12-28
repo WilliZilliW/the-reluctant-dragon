@@ -24,7 +24,7 @@ export const nightStreet: Hotspot[] = [
     kind: 'look',
     click: (turn) =>
       turn.say(
-        'Dark, and shut. The innkeeper has gone to bed happy. He has sold forty pies, and tells people that it was sixty.',
+        'Dark, and shut. The innkeeper’s gone to bed happy. He sold forty pies. He says it was sixty.',
       ),
   },
   {
@@ -34,7 +34,7 @@ export const nightStreet: Hotspot[] = [
     area: box(190, 60, 170, 330),
     label: 'church tower',
     kind: 'look',
-    click: (turn) => turn.say('It has struck eleven, and nobody has said that it hasn’t.'),
+    click: (turn) => turn.say('It’s struck eleven. Everybody heard it.'),
   },
   {
     id: 'banner',
@@ -46,7 +46,7 @@ export const nightStreet: Hotspot[] = [
     click: (turn) =>
       turn.say(
         '“HERE LAYS THE DRAGON WHAT WAS SLAYED.”',
-        happens('I have read it aloud. In his sleep the dragon puts one ear flat, as if it hurt.'),
+        happens('I read it aloud. In his sleep, the dragon puts one ear flat, as if it hurt.'),
       ),
   },
   {
@@ -56,10 +56,7 @@ export const nightStreet: Hotspot[] = [
     area: box(560, 620, 260, 140),
     label: 'what is left of the banquet',
     kind: 'look',
-    click: (turn) =>
-      turn.say(
-        'Crumbs, a hat, and one hen, who is not going to be counted tonight. Under the table somebody has left some lace.',
-      ),
+    click: (turn) => turn.say('Crumbs, somebody’s hat, and one hen, who isn’t going to be counted tonight.'),
   },
   {
     id: 'sleeper',
@@ -76,7 +73,7 @@ export const nightStreet: Hotspot[] = [
     verbs: {
       look: (turn) =>
         turn.say(
-          'He sleeps across the whole road, from the pump to the church wall. He is smiling, and has gravy on him.',
+          'He’s asleep right across the road, from the pump to the church wall. He’s smiling. There’s gravy on him.',
         ),
     },
   },
@@ -102,8 +99,8 @@ export const nightStreet: Hotspot[] = [
     kind: 'look',
     click: (turn) =>
       turn.vary('light', [
-        'Up there is one light, in our window. My mother is sitting up.',
-        'I could climb over him and go home. But one doesn’t leave a friend in the road. Not one who says good night.',
+        'There’s one light up there. That’s our window. My mother’s sitting up.',
+        'I could climb over him and go home. But you don’t leave a friend in the road.',
       ]),
   },
 ];
@@ -114,7 +111,7 @@ const watch: Talk = {
     'nobody left': {
       lines: [
         george(
-          'I have never been at one of these to the end before. Three people have asked me whether I had eaten.',
+          'I have never been at one of these to the end before. Three people asked me whether I had eaten.',
         ),
       ],
       options: [
@@ -122,7 +119,7 @@ const watch: Talk = {
           text: 'Can’t you wake him?',
           lines: [
             'Can’t you wake him?',
-            george('I have shaken him by both shoulders. He said “How kind”, and moved up.'),
+            george('I shook him by the shoulder. He said “How kind”, and moved up.'),
           ],
           stay: true,
         },
@@ -131,7 +128,7 @@ const watch: Talk = {
           lines: [
             'Has he said anything at all?',
             george('Once. I had said to myself, “Now there is only him and me.”'),
-            george('“*He and I,*” he said. As clear as anything. And then he was gone again.'),
+            george('“*He and I,*” he said, as clear as anything. And then he was gone again.'),
           ],
           stay: true,
         },
@@ -140,7 +137,7 @@ const watch: Talk = {
           lines: [
             'You were very good today.',
             george(
-              'I was so afraid that I should hit him. Do you know that he thanked me? Lying there. Out of the corner of his mouth.',
+              'I was so afraid that I should hit him. Do you know, he thanked me? Lying there. Out of the corner of his mouth.',
             ),
           ],
           stay: true,
@@ -180,11 +177,7 @@ const asleep: Talk = {
         },
         {
           text: 'Good night.',
-          lines: [
-            'Good night.',
-            dragon('Good night.'),
-            happens('He said that in his sleep. He never leaves one out now.'),
-          ],
+          lines: ['Good night.', dragon('Good night.'), happens('He said that in his sleep.')],
           stay: true,
         },
         {
@@ -207,8 +200,8 @@ const verse: Talk = {
           text: '“…clover.”',
           lines: [
             '“…clover.”',
-            happens('He smiles, and says it after me without a sound, and sleeps deeper than before.'),
-            'That was right. It would have to be something that he can’t bear.',
+            happens('He smiles, and sleeps deeper than before.'),
+            'That was the right word. He could sleep through right words till Christmas.',
           ],
         },
         { text: '“…cabbage.”', lines: ['“…cabbage.”', dragon('*Cabbage?*')], run: (turn) => wakes(turn) },
@@ -227,21 +220,19 @@ function wakes(turn: Doing): void {
   turn.cue('wakes');
   turn.say(
     happens('One eye is open.'),
-    dragon('*Clover.* It is *clover.* Who says a thing like that, in the middle of the… What time is it?'),
+    dragon('*Clover.* It is *clover!* Who says a thing like that in the middle of the… What time is it?'),
     george('Past eleven.'),
-    dragon('And the child is *up?* Because of me? What must his mother think?', { mood: 'sad' }),
-    happens('He gets up, all of him, one end after the other.'),
-    dragon(
-      'We are going to see you home. No, no. *I* have been seen home for four hundred years. By nobody. It is your turn.',
-    ),
+    dragon('And you are still *up?* Because of me? What must your mother think?', { mood: 'sad' }),
+    happens('He gets up, one end after the other.'),
+    dragon('Then we shall see *you* home. No, no. I have always wanted to see somebody home.'),
     dragon('Good night!'),
     happens('He says it to the whole street, quite softly. A window opens.'),
     charlotte('Good night, dragon! Good night!'),
     voice('Good night!'),
     another('Night, then!'),
-    dragon('I have lost count.', { mood: 'glad' }),
+    dragon('I have lost *count.*', { mood: 'glad' }),
     george('I ought to ride on tonight.', { mood: 'sad' }),
-    'My mother says that you’re to stay to breakfast.',
+    'My mother says you’re to stay to breakfast.',
     george('Did she say that?'),
     'She will.',
   );

@@ -31,8 +31,8 @@ export const village: Hotspot[] = [
     kind: 'look',
     click: (turn) =>
       turn.vary('tower', [
-        'The church bell. It hangs where it always hung. One can see it from here, if one looks. Nobody has looked.',
-        'An owl lives behind the bell. She has not been swallowed either.',
+        'The church bell, hanging where it always hung. You can see it from here, if you look. Nobody has looked.',
+        'An owl lives behind the bell. She hasn’t been swallowed either.',
       ]),
   },
   {
@@ -45,31 +45,31 @@ export const village: Hotspot[] = [
     kind: 'act',
     click: (turn) => {
       const { bell, niece } = turn.state.flags;
-      if (bell) turn.say('It is still swinging a little, and has a leaf on it.');
+      if (bell) turn.say('It’s still swinging a little.');
       else if (niece) {
         turn.say(
-          charlotte('Is that where it’s tied up? Stand still. No, stiller. Don’t you ever eat anything?'),
+          charlotte('Is that where it’s tied up? Stand still. No, stiller. Are you always this wobbly?'),
           happens('She climbs on my shoulders.'),
         );
         ring(turn);
       } else
         turn.vary('rope', [
-          'The ringer has tied it up, so that nobody rings it by mistake, and gone to bed like my father. I can nearly reach it.',
-          'I jump. Nearly does not ring. It would take somebody with a longer neck.',
+          'The ringer’s tied it up out of reach, and gone to bed, like my father. I can *nearly* reach it.',
+          'I jump. Nearly doesn’t ring. It wants somebody with a longer neck.',
         ]);
     },
     use: {
       garland: (turn) => {
         if (turn.state.flags.bell) {
-          turn.say('It has been rung. If I do it twice they’ll think that it’s a wedding.');
+          turn.say('It’s been rung. If I do it twice they’ll think it’s a wedding.');
           return;
         }
         turn.drop('garland');
         turn.cue('horse comes');
         turn.say(
-          'I throw it. At the third go it stays up there: a bell rope with leaves on.',
+          'I throw it. At the third go it stays up: a bell rope with leaves on.',
           happens(
-            'St George’s horse has been watching. He comes across the street, and puts up his neck, and pulls.',
+            'St George’s horse has been watching. He comes across the street, puts up his neck, and pulls.',
           ),
         );
         ring(turn);
@@ -87,11 +87,13 @@ export const village: Hotspot[] = [
     click: (turn) => {
       if (turn.state.flags.part === 2) {
         turn.say(
-          'White lace, in the best window of the inn. It is there so that one can see that they have some.',
+          'White lace, in the best window of the inn. It’s there so that everybody can see they’ve got some.',
         );
         return;
       }
-      turn.say(charlotte('Do you want the curtain? You can have it. I’ve looked through it long enough.'));
+      turn.say(
+        charlotte('Do you want the curtain? You can have it. I’ve been looking through it since Tuesday.'),
+      );
       turn.give('lace');
       turn.say(happens('She reaches in through the window and pulls. It comes down with a sigh.'));
     },
@@ -105,11 +107,14 @@ export const village: Hotspot[] = [
     label: 'green garlands',
     kind: 'take',
     click: (turn) => {
-      if (turn.state.flags.bell) turn.say('There is a piece missing from it, and a horse who knows why.');
-      else if (turn.has('garland')) turn.say('I have one. I am not getting married.');
+      if (turn.state.flags.bell)
+        turn.say('There’s a piece missing, and I know a horse who’d like to know where it went.');
+      else if (turn.has('garland')) turn.say('One’s enough. I’m not getting married.');
       else {
         turn.give('garland');
-        turn.say('Oak leaves, all along the front of the inn. I take an arm’s length. The horse saw me.');
+        turn.say(
+          'Oak leaves, all along the front of the inn. I take an arm’s length. The horse is watching my hands.',
+        );
       }
     },
   },
@@ -124,10 +129,10 @@ export const village: Hotspot[] = [
     click: (turn) => {
       turn.vary('pies', [
         [
-          'Forty pies in four rows. It smells so good that the flags have stopped moving.',
-          keeper('Those are for *after!* And they are a penny!'),
+          'Forty pies, in four rows. I count them twice, for the smell.',
+          keeper('Those are for *after!* And they’re a penny!'),
         ],
-        'Thirty-nine. One place in the third row is empty, and has crumbs in it.',
+        'Thirty-nine. There’s a gap in the third row, with crumbs in it.',
       ]);
     },
   },
@@ -135,19 +140,18 @@ export const village: Hotspot[] = [
     id: 'stable',
     view: 'village',
     when: flagged,
-    area: box(1470, 330, 210, 220),
+    area: box(1470, 290, 210, 200),
     stand: { x: 1560, y: 860, face: 'back' },
     label: ({ flags }) => (flags.niece ? 'stable' : 'somebody in the stable'),
     kind: 'act',
     click: (turn) => {
-      if (turn.state.flags.niece)
-        turn.say('Straw, a trough, and a box in the corner with somebody asleep in it.');
+      if (turn.state.flags.niece) turn.say('Straw, and a box in the corner with somebody asleep in it.');
       else turn.talk('eaten');
     },
     use: {
       poem: (turn) => {
         if (turn.state.flags.niece)
-          turn.say('I read it to whoever is in the box. He turns over at the rhyme.');
+          turn.say('I read it to whoever’s in the box. He turns over at the rhyme.');
         else comesOut(turn);
       },
     },
@@ -155,7 +159,7 @@ export const village: Hotspot[] = [
       look: (turn) =>
         turn.say(
           turn.state.flags.niece
-            ? 'It is quiet in there now. Somebody is snoring, but not a person.'
+            ? 'It’s quiet in there now. Somebody’s snoring, but it isn’t a person.'
             : 'I can see a nose, two plaits and a pie.',
         ),
     },
@@ -170,8 +174,8 @@ export const village: Hotspot[] = [
     kind: 'look',
     click: (turn) =>
       turn.vary('box', [
-        'A badger, in a box with a lock on it. He is asleep. It is the middle of the day, so he is quite right.',
-        'On the lid it says: *Second Half.* The innkeeper has the key round his neck.',
+        'A badger, in a box with a lock on it. He’s asleep. It’s the middle of the day, so he’s quite right.',
+        'On the lid it says *SECOND HALF.* The innkeeper’s got the key round his neck.',
       ]),
   },
   {
@@ -183,11 +187,11 @@ export const village: Hotspot[] = [
     label: 'dry straw',
     kind: 'take',
     click: (turn) => {
-      if (!needsStraw(turn.state)) turn.say('Straw, for the stable. It is so dry that it whispers.');
-      else if (turn.has('straw')) turn.say('My arms are full of it already. It is going down my neck.');
+      if (!needsStraw(turn.state)) turn.say('Straw, for the stable. It’s so dry that it whispers.');
+      else if (turn.has('straw')) turn.say('My arms are full of it already. So is my collar.');
       else {
         turn.give('straw');
-        turn.say('An armful of straw, dry as a sermon. It would burn if one only looked at it.');
+        turn.say('An armful of straw, as dry as a sermon. It would burn if you looked at it.');
       }
     },
   },
@@ -201,14 +205,14 @@ export const village: Hotspot[] = [
     kind: 'look',
     click: (turn) =>
       turn.vary('trough', [
-        'Water. The flags are in it as well, upside down, and look better.',
+        'Water. The flags are in it too, upside down. They look better.',
         'A hen is drinking from the other side. We nod.',
       ]),
     use: {
       straw: (turn) => {
         turn.swap('straw', 'wetstraw');
         turn.say(
-          'In, and round, and out again. Now it’s wet straw. My father would say something, but he’s in bed.',
+          'In, and round, and out again. Now it’s wet straw. My father would have something to say, but he’s in bed.',
         );
       },
     },
@@ -222,14 +226,11 @@ export const village: Hotspot[] = [
     label: 'nosebag with oats',
     kind: 'take',
     click: (turn) => {
-      if (turn.state.flags.hens !== 'loose')
-        turn.say('Oats. The hens think so too, and have remembered where they hang.');
-      else if (turn.has('oats')) turn.say('I have a pocketful. More would be stealing.');
+      if (turn.state.flags.hens !== 'loose') turn.say('Oats. The hens have remembered where they hang.');
+      else if (turn.has('oats')) turn.say('I’ve got a pocketful. Two would be stealing.');
       else {
         turn.give('oats');
-        turn.say(
-          'I take a pocketful. The horse does not mind. He has had oats all his life, and is looking at the garlands.',
-        );
+        turn.say('I take a pocketful. The horse doesn’t mind. He’s looking at the garlands.');
       }
     },
   },
@@ -246,18 +247,16 @@ export const village: Hotspot[] = [
       turn.vary('horse', [
         [
           'White, and very tall.',
-          george(
-            'Mind your collar, if it is green. He eats anything that is green. I used to have a laurel wreath.',
-          ),
+          george('Mind your collar, if it’s green. He eats anything green. I used to have a laurel wreath.'),
         ],
-        'He has finished the innkeeper’s window box. Now he looks at the garlands, but they hang too high for his manners.',
+        'He’s finished the innkeeper’s window box. Now he’s looking at the garlands. He could reach them, but he’s been told.',
       ]),
     use: {
       garland: (turn) => {
         turn.drop('garland');
         turn.say(
-          happens('He eats it from one end to the other, like a letter.'),
-          'And he looks at me to see how it goes on. It’s lucky that there is more.',
+          happens('He starts at one end, and goes on till he comes to my hand.'),
+          'Well, he likes it. It’s lucky there’s more.',
         );
       },
     },
@@ -274,23 +273,23 @@ export const village: Hotspot[] = [
       const { hens } = turn.state.flags;
       if (hens === 'loose') {
         turn.vary('helmet', [
-          'It lies on the bench, the wrong way up. There is a hen in it. She looks at me as if I had not knocked.',
-          'She is still in there. She has made herself comfortable. I don’t think that he knows.',
+          'It’s on the bench, the wrong way up. There’s a hen in it. She looks at me as if I hadn’t knocked.',
+          'She’s still in there. I don’t think he knows.',
         ]);
         return;
       }
       if (hens === 'seven') {
         turn.say(
           turn.state.flags.part === 2
-            ? 'She has stayed. St George says that he can do without it until tomorrow.'
-            : 'He has gone up the hill without it. He did not want to ask her to get up.',
+            ? 'She’s stayed. St George says he can do without it till tomorrow.'
+            : 'He’s gone up the hill without it. He didn’t like to ask her to get up.',
         );
         return;
       }
       turn.set({ hens: 'seven' });
       turn.say(
         'Seven.',
-        happens('The hen in the helmet stands up to be counted. There is an egg under her.'),
+        happens('The hen in the helmet stands up to be counted. There’s an egg under her.'),
         george('So *that* is why it was warm.', { move: 'starts' }),
         keeper('She… That one’s only visiting!'),
         george('Seven hens, then. And one to come. Thank you.'),
@@ -310,16 +309,16 @@ export const village: Hotspot[] = [
       const { hens, part } = turn.state.flags;
       if (hens === 'loose')
         turn.vary('hens', [
-          'One, two, three, two again… They won’t stand still. It is like counting soup.',
-          'I get five, and then I get nine. They ought to do something all at the same time. Dinner, for example.',
+          'One, two, three, two again… They won’t stand still. It’s like counting soup.',
+          'I make it five, and then I make it nine. If only they’d all do the same thing at once. Dinner, for instance.',
         ]);
       else if (hens === 'six')
-        turn.say('Six, and not one more. But somebody clucked, and it was none of these.');
+        turn.say('Six, and not one more. But somebody clucked, and it wasn’t any of these.');
       else
         turn.say(
           part === 2
-            ? 'Six here, and one on the bench. Not one of them has been eaten like a pea.'
-            : 'They have gone back to not standing still. One feels that it was a great effort for them.',
+            ? 'Six here, and one on the bench. Nobody’s been eaten like a pea.'
+            : 'They’ve gone back to not standing still.',
         );
     },
     use: {
@@ -327,7 +326,7 @@ export const village: Hotspot[] = [
         turn.drop('oats');
         turn.set({ hens: 'six' });
         turn.say(
-          happens('All at once they are standing in a row, heads down, like people at a counter.'),
+          happens('All at once they’re standing in a row, heads down, like people at a counter.'),
           'One, two, three, four, five, six.',
           keeper('Six! Ha! And the *seventh?* Where’s the seventh? Gone! Like a pea!'),
           george('One hen is still a hen. I am sorry.'),
@@ -351,8 +350,8 @@ export const village: Hotspot[] = [
       look: (turn) =>
         turn.say(
           turn.state.flags.part === 2
-            ? 'He is as round as his pies, and today he is nearly as warm.'
-            : 'He is counting tomorrow’s pennies. There is a small key round his neck.',
+            ? 'He’s as round as his pies, and today he’s nearly as hot.'
+            : 'He’s counting tomorrow’s pennies. There’s a small key round his neck.',
         ),
     },
   },
@@ -370,8 +369,8 @@ export const village: Hotspot[] = [
     verbs: {
       look: (turn) =>
         turn.vary('sits', [
-          'St George. He is quite young, and looks as if he had slept in the armour. He has a list, and a short pencil.',
-          'Everybody walks past him a second time. Nobody has asked him whether he would like to sit in the shade.',
+          'St George. He’s quite young, and he looks as if he’d slept in the armour. He’s got a list, and a very short pencil.',
+          'Everybody walks past him twice, to look. It’s hot in the sun, and nobody’s said so to him.',
         ]),
     },
   },
@@ -386,7 +385,9 @@ export const village: Hotspot[] = [
     kind: 'act',
     person: true,
     click: (turn) => turn.talk('charlotte'),
-    verbs: { look: (turn) => turn.say('Charlotte. She has crumbs on her, and two hundred questions.') },
+    verbs: {
+      look: (turn) => turn.say('Charlotte. She’s got crumbs down her front, and two hundred questions.'),
+    },
   },
   {
     id: 'home from the village',
@@ -434,7 +435,7 @@ const list: Talk = {
         george(
           [
             'Good afternoon. Is there anything that I ought to know?',
-            'Good afternoon. My list has got shorter. I don’t think that this has ever happened before.',
+            'Good afternoon. My list has got shorter. That has never happened before.',
             'Only one left. I hardly dare to turn the page.',
           ][crossed(flags)] ?? '',
         ),
@@ -445,7 +446,7 @@ const list: Talk = {
           lines: [
             'He’s a *good* dragon.',
             george(
-              'I believe you. But I also believed the gentleman with the pies. I can only go by what I see and hear.',
+              'I believe you. But I believed the gentleman with the pies, too. I can only go by what I see and hear.',
             ),
           ],
           stay: true,
@@ -470,7 +471,7 @@ const list: Talk = {
           text: 'Couldn’t you just go away?',
           lines: [
             'Couldn’t you just go away?',
-            george('They would only send for somebody else. I ought to tell you that I am the nice one.'),
+            george('They would only send for somebody else. I am told that I am the nice one.'),
           ],
           stay: true,
         },
@@ -480,7 +481,7 @@ const list: Talk = {
           lines: [
             'Could you reach that bell rope?',
             george(
-              'I could. But if I ring it, it is St George ringing for help. The next village would send two more.',
+              'I could. But then it would be St George ringing for help, and the next village would send two more.',
             ),
           ],
           stay: true,
@@ -568,7 +569,7 @@ const eaten: Talk = {
           lines: [
             'Come out and show St George.',
             charlotte(
-              'And then what? No more pies. And is there a dragon at all? Has anybody *looked*, or did they only run?',
+              'And then what? No more pies. And is there a dragon at all? Did anybody *look*, or did they just run?',
             ),
           ],
           stay: true,
@@ -577,15 +578,13 @@ const eaten: Talk = {
           text: 'I know him. He’s a friend of mine.',
           lines: [
             'I know him. He’s a friend of mine.',
-            charlotte(
-              'Everybody knows somebody. Does he say anything? Have you got anything of his? Can I see it?',
-            ),
+            charlotte('What does he say, then? Have you got anything of his? Can I see it?'),
           ],
           stay: true,
         },
         {
           text: 'I’ll come back.',
-          lines: ['I’ll come back.', charlotte('Bring something to drink. Pies are dry.')],
+          lines: ['I’ll come back.', charlotte('Bring something to drink, will you? Pies are dry.')],
         },
       ],
     },
@@ -600,15 +599,15 @@ function comesOut(turn: Doing): void {
     charlotte('“Up to here in *clover*.” Did he do that with a claw?'),
     'With one.',
     charlotte(
-      'If they’d made him up, it would be bones. Nobody makes up clover. Can I meet him? Does he mind questions?',
+      'If they’d made him up, it’d be bones. Nobody makes up *clover.* Can I meet him? Does he mind questions?',
     ),
-    'Nobody has asked him anything for four hundred years.',
+    'He’s been waiting for some.',
     charlotte('Hold my pie.'),
     happens('She climbs over the half-door and goes straight across the street.'),
     george('Are you the niece?'),
     charlotte('Yes. Is that a real spear? Is it heavy? Do you *have* to do it?'),
     george('I am more pleased to see you than I can say.', { mood: 'glad' }),
-    keeper('That’s another one! I’ve got lots of them!'),
+    keeper('That’s another one! I’ve got dozens!'),
     charlotte('He’s got one.'),
   );
   struck(turn);
@@ -655,9 +654,7 @@ const charlotteTalk: Talk = {
           when: ({ flags }) => flags.part === 3,
           lines: [
             'How does one get round your uncle?',
-            charlotte(
-              'Haven’t you noticed? He’ll believe anything, so long as it’s bad enough. If it’s all right, he goes and looks.',
-            ),
+            charlotte('Haven’t you noticed? He’ll believe anything, as long as it’s *dreadful.*'),
           ],
           stay: true,
         },
@@ -691,7 +688,7 @@ const half: Talk = {
         keeper(
           had.includes('badger')
             ? 'Has he had it? Did he say anything? Did he ask for *me?*'
-            : 'Tomorrow at eleven! They’re coming from three parishes! I’ve told them that it’ll be dreadful!',
+            : 'Tomorrow at eleven! They’re coming from three parishes! I’ve told them it’ll be dreadful!',
         ),
       ],
       options: [
@@ -700,7 +697,7 @@ const half: Talk = {
           when: ({ had }) => !had.includes('badger'),
           lines: [
             'What is that badger for?',
-            keeper('He’s the second half! First the dragon, then the badger and my two dogs!'),
+            keeper('He’s the second half! First the dragon, then the badger against my two dogs!'),
             'What does the badger do?',
             keeper('He loses.'),
           ],
@@ -737,7 +734,7 @@ const half: Talk = {
         {
           text: 'He was very pleased.',
           when: ({ had }) => had.includes('badger'),
-          lines: ['He was very pleased.', keeper('Pleased! Dreadful! Tell him that I’ve gone thin!')],
+          lines: ['He was very pleased.', keeper('Pleased! Dreadful! Tell him I’ve gone thin!')],
         },
         {
           text: 'I have to go.',
@@ -758,23 +755,20 @@ const half: Talk = {
         },
         {
           text: 'For somebody brave.',
-          lines: [
-            'For somebody brave.',
-            keeper('Well, that’s not me! And I’ve got a note for it from the doctor!'),
-          ],
+          lines: ['For somebody brave.', keeper('Well, that’s not me! I’ve got a note from the doctor!')],
           stay: true,
         },
         {
           text: 'He didn’t give a name. He said “round”.',
           run: (turn) => {
             turn.say(
-              happens('The innkeeper looks down at himself. It takes him a while to get to the end.'),
+              happens('The innkeeper looks down at himself. It takes a while.'),
               keeper('There’s rounder than me.', { mood: 'afraid' }),
               keeper('The *badger’s* round! Take him! Here’s the key! Tell him it’s from all of us!'),
             );
             turn.give('badger');
             turn.say(
-              'He is warm, and heavier than he looks, and he goes on sleeping, with his nose in my sleeve.',
+              'He’s warm, and heavier than he looks, and he goes on sleeping, with his nose up my sleeve.',
             );
           },
         },

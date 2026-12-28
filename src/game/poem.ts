@@ -107,14 +107,14 @@ function finished(turn: Doing): void {
   // Nobody needs them any more, and the tools need not try the rest of the story once for every set of them.
   turn.forget(...Object.keys(words ?? {}));
   turn.say(
-    happens('He says nothing at all. For him that is a long time.'),
-    dragon('*Clover*. And I was lying in it.', { mood: 'glad' }),
-    happens('He scratches it on a roof slate with one claw, in very beautiful letters.'),
+    happens('He says nothing at all. I count to nine.'),
+    dragon('*Clover.* And I was lying in it.', { mood: 'glad' }),
+    happens('He scratches it on a slate with one claw, in very beautiful letters.'),
     dragon('You must have it. You were there when it was finished.'),
   );
   turn.give('poem');
   turn.say(
-    'They will come with spears, you know. When they hear of you.',
+    'They’ll come with spears, you know. When they hear about you.',
     dragon('Will they come up here? All of them?', { mood: 'glad' }),
     dragon('Not the spears, naturally.'),
   );

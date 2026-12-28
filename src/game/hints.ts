@@ -15,8 +15,8 @@ export const hints: Game['hints'] = [
     open: ({ flags }) => flags.part === 1 && (flags.heard || flags.met),
     solved: ({ flags }) => flags.fed,
     lines: [
-      'What does one do with somebody who is new, and all by himself?',
-      'My mother always has something left over, if she knows whom it is for.',
+      'What do you do when somebody is new, and all by himself?',
+      'My mother always has something left over, if she knows who it’s for.',
       'Talk to Mother, and give the hot supper to the dragon on the hill.',
     ],
   },
@@ -26,11 +26,18 @@ export const hints: Game['hints'] = [
     open: ({ flags }) => flags.part === 1 && flags.fed,
     solved: ({ flags }) => flags.poem,
     lines: [
-      'He writes about what he sees from where he lies. He has only never looked.',
-      'Look at what he is lying in, at who is sitting round him, and at the sky. Every word that you find can go into the poem.',
-      'The words have to fit the sentence. What is one up to here in? What does a shepherd count? What comes up?',
+      'It’s about what you see from where he’s lying. But he’s never looked.',
+      'Look at what he’s lying in, at who’s sitting round him, and at the sky. Every word that you find can go into the poem.',
+      'The words have to fit. What’s he up to here in? What does a shepherd count? What comes up?',
       'Look at the clover, the sheep and the evening sky. Then talk to him: *clover*, *sheep*, *moon.*',
     ],
+  },
+  {
+    id: 'goodnight',
+    title: 'Good night',
+    open: ({ flags, talk }) => flags.part === 1 && talk?.id === 'goodnight',
+    solved: ({ flags }) => flags.part > 1,
+    lines: ['He has said good night. There’s an answer to that.'],
   },
   {
     id: 'hens',
@@ -40,8 +47,8 @@ export const hints: Game['hints'] = [
     lines: [
       'They could be counted, if only they stood still.',
       'Hens stand still when there is something on the ground. It hangs by the horse.',
-      'Take oats from the nosebag, and use them on the hens. If one is missing after that, listen.',
-      'The seventh sits in St George’s helmet, on the bench. Click on it when the six have been counted.',
+      'Take oats from the nosebag, and use them on the hens. If there’s one missing after that, listen.',
+      'The seventh is in St George’s helmet, on the bench. Click on it when the six have been counted.',
     ],
   },
   {
@@ -51,7 +58,7 @@ export const hints: Game['hints'] = [
     solved: ({ flags }) => flags.bell,
     lines: [
       'The bell is where it was. St George would only have to hear it.',
-      'The rope is tied up too high for me. Somebody here has a much longer neck, and eats everything that is green.',
+      'The rope’s too high for me. Somebody here has a much longer neck, and eats anything green.',
       'Take a piece of the garland, and use it on the bell rope. The horse does the rest. Or let Charlotte climb on your shoulders.',
     ],
   },
@@ -61,8 +68,8 @@ export const hints: Game['hints'] = [
     open: ({ flags }) => flags.part === 2,
     solved: ({ flags }) => flags.niece,
     lines: [
-      'The innkeeper says that one is not to look in the stable.',
-      'Charlotte would come out at once, if she believed that there is a dragon. She wants to see something of his.',
+      'The innkeeper says I’m not to look in the stable.',
+      'Charlotte would come out at once, if she believed in the dragon. She wants to see something of his.',
       'Give the poem to Charlotte in the stable.',
     ],
   },
@@ -71,7 +78,7 @@ export const hints: Game['hints'] = [
     title: 'Two who would rather not',
     open: ({ flags, talk }) => flags.part === 3 && talk?.id === 'persuade',
     solved: ({ flags, talk }) => flags.part > 3 || (flags.part === 3 && talk?.id !== 'persuade'),
-    lines: ['He does not want honour. What did he miss, all those years?', 'Tell him about the banquet.'],
+    lines: ['He doesn’t want honour. What did he miss, all those years?', 'Tell him about the banquet.'],
   },
   {
     id: 'smoke',
@@ -79,8 +86,8 @@ export const hints: Game['hints'] = [
     open: ({ flags, talk }) => flags.part === 3 && talk?.id !== 'persuade',
     solved: ({ flags }) => flags.heap === 'ready',
     lines: [
-      'It takes something that burns, and something that would rather not.',
-      'At home there is something on the fire that only smokes. And my father knows how a shepherd makes a fire that one sees from far away.',
+      'It wants something that burns, and something that would rather not.',
+      'There’s something on the fire at home that does nothing but smoke. And my father knows about fires.',
       'Dry straw from the village first, on the black spot by the cave. Then the wet bracken from home on top of it.',
     ],
   },
@@ -90,7 +97,7 @@ export const hints: Game['hints'] = [
     open: ({ flags, talk }) => flags.part === 3 && talk?.id !== 'persuade',
     solved: ({ flags }) => flags.place,
     lines: [
-      'He doesn’t know it himself. One has to try.',
+      'He doesn’t know it himself. We’ll have to try.',
       'Touch him here and there. When he stops talking, it was the wrong place.',
       'Click on the folds of his neck.',
     ],
@@ -101,8 +108,8 @@ export const hints: Game['hints'] = [
     open: ({ flags }) => flags.part === 3 && flags.place,
     solved: ({ flags }) => flags.red,
     lines: [
-      'It has to go round a neck, and to be seen from a horse.',
-      'There is something very red at home. We do not mention it.',
+      'It has to go round a neck, and be seen from a horse.',
+      'There’s something very red at home. We don’t mention it.',
       'Ask Mother for the red flannel petticoat, by clicking on it, and use it on the dragon.',
     ],
   },
@@ -112,8 +119,8 @@ export const hints: Game['hints'] = [
     open: ({ flags, talk }) => flags.part === 3 && talk?.id !== 'persuade',
     solved: ({ flags }) => flags.princess,
     lines: [
-      'It is the being captive that counts, says St George. The rest is lace. Who is a captive here?',
-      'Somebody sleeps in a box in the stable. Asking for him nicely does not help. The innkeeper only believes what is dreadful enough.',
+      'It’s being a captive that counts, says St George. The rest is lace. Who’s a captive here?',
+      'Somebody’s asleep in a box in the stable. Asking nicely doesn’t help. The innkeeper only believes what’s dreadful.',
       'Tell the innkeeper that the dragon has asked for somebody, and that he said “round”. Charlotte gives you the lace curtain.',
       'Use the lace on the badger, and then the Princess on the big flat stone up on the hill.',
     ],
@@ -123,7 +130,7 @@ export const hints: Game['hints'] = [
     title: 'The last evening',
     open: ({ flags, talk }) => flags.part === 3 && talk?.id === 'evening',
     solved: ({ flags }) => flags.part > 3,
-    lines: ['He says that he rides on. One could ask him about that.'],
+    lines: ['He says that he rides on. I could ask him about that.'],
   },
   {
     id: 'everything',
@@ -131,8 +138,8 @@ export const hints: Game['hints'] = [
     open: ({ flags }) => flags.round === 1,
     solved: ({ flags }) => flags.round > 1 || flags.part > 4,
     lines: [
-      'They complain that they can see too much. What did we lay before the cave against that?',
-      'The heap needs a spark, and the dragon is afraid of so many people. Talk to him. Whom does he like to look at?',
+      'They grumble that they can see too much. What did we put by the cave for that?',
+      'The heap needs a spark, and the dragon is afraid of so many people. Talk to him. Who isn’t he afraid of?',
       'Click on the dragon. Then talk to him again: “Look at me.” Or read him his poem.',
     ],
   },
@@ -153,10 +160,10 @@ export const hints: Game['hints'] = [
     open: ({ flags }) => flags.round === 3,
     solved: ({ flags }) => flags.part > 4,
     lines: [
-      'It must look as if it hurt. That is what the red is for.',
+      'It has to look as if it hurt. That’s what the red’s for.',
       'He has his chin on it. When did he put his head up, the last time? What did he hear?',
-      'He would do it if they were shouting for him. Somebody has to be the first. Somebody who has wanted a dragon all along.',
-      'Click on the red flannel. When St George can’t see it, talk to Charlotte. Or to Mother, who thinks that it is his throat.',
+      'He’d do it if they were shouting for him. Somebody has to be the first. Somebody who’s been wanting to meet him.',
+      'Click on the red flannel. When St George can’t see it, talk to Charlotte. Or to Mother, who thinks it’s his throat.',
     ],
   },
   {
@@ -165,8 +172,8 @@ export const hints: Game['hints'] = [
     open: ({ flags }) => flags.part === 5,
     solved: ({ flags }) => flags.part > 5,
     lines: [
-      'Shouting does not help, and breakfast does not, either. What is there that he can’t bear?',
-      'He can’t let a wrong word stand, not even when he is dead or asleep.',
+      'Shouting doesn’t help. Nor does breakfast. What is it that he can’t bear?',
+      'He can’t let a wrong word stand, not even when he’s dead, or asleep.',
       'Use the poem on him, and read it wrong.',
     ],
   },
