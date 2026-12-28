@@ -65,9 +65,9 @@ export const village: Hotspot[] = [
           return;
         }
         turn.drop('garland');
+        turn.say('I throw it. At the third go it stays up: a bell rope with leaves on.');
         turn.cue('horse comes');
         turn.say(
-          'I throw it. At the third go it stays up: a bell rope with leaves on.',
           happens(
             'St George’s horse has been watching. He comes across the street, puts up his neck, and pulls.',
           ),
@@ -421,7 +421,7 @@ function ring(turn: Doing): void {
     keeper('SWALLOWED, I TELL YOU! NOT A SOUND!'),
     george('WHAT?'),
     keeper('I SAID NOT A SOUND! SINCE TUESDAY!'),
-    happens('It rings four times more. Then one can hear the innkeeper again, but he has stopped.'),
+    happens('It rings four times more. Then you can hear the innkeeper again, but he’s stopped.'),
     george('One bell. In very good health.'),
   );
   struck(turn);
@@ -621,7 +621,7 @@ const charlotteTalk: Talk = {
         charlotte(
           flags.part === 2
             ? 'When can I see him? Is he blue? Somebody said blue. How far does he go on at the back?'
-            : 'Is it true that they’re *talking?* What about? Can’t one go up now?',
+            : 'Is it true that they’re *talking?* What about? Can’t I go up now?',
         ),
       ],
       options: [
@@ -727,7 +727,7 @@ const half: Talk = {
           lines: [
             'The dragon has asked for somebody.',
             keeper('Asked? For who?'),
-            'He wants to have them by him, for tomorrow.',
+            'He’d like the company. Before tomorrow.',
           ],
           next: 'for who',
         },

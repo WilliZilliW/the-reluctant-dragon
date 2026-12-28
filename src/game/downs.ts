@@ -25,8 +25,12 @@ const finds =
     if (turn.state.flags.part === 1) {
       const known = turn.knows(word);
       turn.note(word);
-      if (!known || !turn.state.flags.fed) turn.say(first);
-      else later(turn);
+      if (known && turn.state.flags.fed) later(turn);
+      else {
+        turn.say(first);
+        if (turn.state.flags.fed)
+          turn.vary('kept', ['That’s a *thing.* I’ll keep the word for him.', 'I’ll keep that word, too.']);
+      }
     } else later(turn);
   };
 
@@ -168,7 +172,8 @@ export const downs: Hotspot[] = [
   {
     id: 'heap',
     view: 'downs',
-    when: during(3),
+    // It is not there before he has shown what he can do.
+    when: ({ flags, talk }) => flags.part === 3 && talk?.id !== 'persuade',
     area: box(1640, 810, 220, 120),
     stand: { x: 1580, y: 910, face: 'right' },
     label: ({ flags }) =>
@@ -503,7 +508,13 @@ const hungry: Talk = {
           stay: true,
         },
         {
+          text: 'I was just coming to the pot.',
+          when: ({ items }) => items.includes('supper'),
+          lines: ['I was just coming to the pot.', dragon('There is no hurry. I am hardly looking at it.')],
+        },
+        {
           text: 'I’ll see what there is at home.',
+          when: ({ items }) => !items.includes('supper'),
           lines: ['I’ll see what there is at home.', dragon('Would you? Only if nobody wants it.')],
         },
       ],
@@ -711,7 +722,7 @@ const plans: Talk = {
               : [
                   'About something red.',
                   george(
-                    'First I must know where to put the spear. It has to be somewhere where he would not notice it.',
+                    'First I must know where to put the spear. It has to be somewhere that he wouldn’t notice.',
                   ),
                   george(
                     'I have asked him. He thinks that he would notice it everywhere, but he has never tried.',

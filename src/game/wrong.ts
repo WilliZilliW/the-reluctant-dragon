@@ -318,7 +318,7 @@ const WRONG: Record<string, Record<string, Reply>> = {
     'horse up here': 'He looks like a bride. St George turns away and coughs.',
     clover: 'It looks as if somebody’s dropped a wedding.',
     keeper: keeper('That’s *lace*, that is! That’s from Nottingham! Be careful with it!'),
-    charlotte: charlotte('On *me?* I’ve told you. I’m not a captive. He is.'),
+    charlotte: charlotte('On *me?* No, thank you. It’s the *badger* who’s a captive.'),
     helmet: 'Now you can’t see the hen, and the hen can’t see you. She likes it. I take it away again.',
     hens: 'Six brides. They fall out at once.',
     box: 'I can lay it over the lid, but not over *him.* The key’s round the innkeeper’s neck.',

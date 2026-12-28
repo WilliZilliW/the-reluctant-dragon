@@ -64,7 +64,6 @@ export const presentation: Presentation<Facts> = {
   hero: 'boy',
   cast,
   floor: () => ground,
-  textAt: 'bottom',
   speakers: {
     '': { colour: '#f6ead0' },
     Dragon: { colour: '#9fd0f5' },
