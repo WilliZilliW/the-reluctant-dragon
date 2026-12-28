@@ -186,6 +186,19 @@ export const band = (wave: Wave, low: number, high: number, steep = 1): Wave =>
       1 / sqrt((1 + (low / max(hz, 1e-3)) ** (4 * steep)) * (1 + (max(hz, 1e-3) / high) ** (4 * steep))),
   );
 
+/** The same slower and lower, or faster and higher with a `rate` above 1. */
+export function slowed(wave: Wave, rate: number): Wave {
+  // What would be too high to be heard comes back as a whistle, so it goes first.
+  const from = rate > 1 ? band(wave, 0, RATE / 2.2 / rate, 3) : wave;
+  const at = (i: number) => from[min(max(i, 0), from.length - 1)] as number;
+  return Float64Array.from({ length: max(1, floor(wave.length / rate)) }, (_, i) => {
+    const n = floor(i * rate);
+    const t = i * rate - n;
+    const [a, b, c, d] = [at(n - 1), at(n), at(n + 1), at(n + 2)];
+    return b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+  });
+}
+
 /** Every moment of one wave starts the other one again: a room, or a body that is struck. */
 export function through(wave: Wave, body: Wave, length = wave.length + body.length): Wave {
   const n = power(wave.length + body.length);

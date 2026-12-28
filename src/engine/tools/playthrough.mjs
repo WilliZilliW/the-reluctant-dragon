@@ -1,6 +1,7 @@
-import { mkdirSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { createServer } from 'vite';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { build, createServer, preview } from 'vite';
 import { openGame } from './browser.mjs';
 import { handsOf } from './hands.mjs';
 
@@ -12,7 +13,8 @@ import { handsOf } from './hands.mjs';
  *
  *   node src/engine/tools/playthrough.mjs src/game/game.ts [folder for the pictures] [address of the page]
  *
- * The address is a whole one, such as that of the published game, or the path of a page of this folder.
+ * Without an address the game is built first and that is played, so one can go on working at it meanwhile. An address is a
+ * whole one, such as that of the published game, or the path of a page of this folder, which follows every change.
  * The module exports the game as `game`, or as whatever stands after a `#`. The end of the story is `over` of the game.
  * `BEGIN` is the name of a situation to begin from, `LIMIT` how many states are looked at to find the way, `SIZE` the size
  * of the window, `1024x576` for the smallest, and `LANGUAGE` in which of its languages the game is played. `CHROME` and `SLOW` are as in `browser.mjs`.
@@ -36,7 +38,11 @@ const def = (await load(resolve(file)))[exported];
 if (!def) throw new Error(`${file} exports no ${exported}`);
 if (!def.over) throw new Error('Nobody knows where the story ends: the game needs `over`');
 
-const url = new URL(address ?? '', server.resolvedUrls.local[0]).href;
+/** The game as it is now, in a folder of its own. */
+const built = address === undefined ? mkdtempSync(join(tmpdir(), 'played-')) : undefined;
+if (built) await build({ logLevel: 'error', build: { outDir: built, emptyOutDir: true } });
+const page = built && (await preview({ logLevel: 'error', build: { outDir: built }, preview: { port: 0 } }));
+const url = new URL(address ?? '', (page ?? server).resolvedUrls.local[0]).href;
 const language = process.env.LANGUAGE;
 const stored = language ? { [`${def.id}.settings`]: { language } } : {};
 const game = await openGame(url, { width, height, stored });
@@ -93,7 +99,8 @@ const LOOK = `(() => {
 
 const places = new Set();
 async function look(state) {
-  for (const fault of await game.run(LOOK)) faults.add(`${state.view}: ${fault}`);
+  const where = state.talk ? `${state.view}, talk ${state.talk.id}` : state.view;
+  for (const fault of await game.run(LOOK)) faults.add(`${where}: ${fault}`);
   const place = [state.view, state.variant, state.talk?.id, state.puzzle].filter(Boolean).join('-');
   if (places.has(place)) return;
   places.add(place);
@@ -113,11 +120,13 @@ const wayFrom = (state) => {
 };
 
 let done = 0;
+let covered = true;
 let last = 'the beginning';
 try {
   await game.until('!!document.querySelector(".title-screen .main:not(:disabled)")');
   if (language) await game.until(`document.querySelector('.stage').lang === ${q(language)}`);
   await game.shot(`${folder}/000-title.png`);
+  covered = await game.run('!!running.show.cover');
   await game.begin();
   if (process.env.BEGIN) await game.run(`running.jump(${q(situation(def, process.env.BEGIN))})`);
   await settle();
@@ -169,6 +178,8 @@ try {
 for (const problem of new Set(game.problems)) faults.add(problem);
 const drafts = await game.run('[...(running.drafts ?? [])].sort()').catch(() => []);
 if (drafts.length > 0) console.log(`Drawn by the engine, without a picture of its own: ${drafts.join(', ')}`);
+if (!covered)
+  console.log('The opening screen is dark: `cover` in the presentation puts a place of the game there');
 const never = Object.keys(def.puzzles ?? {}).filter((id) => !solved.has(id));
 if (never.length > 0)
   console.log(`Not solved with the mouse on this way: ${never.join(', ')}. Try them with try.mjs`);
@@ -176,5 +187,7 @@ if (byItself.size > 0)
   console.log(`Not done with the mouse, but by asking the game: ${[...byItself].join(', ')}`);
 for (const fault of faults) console.log(`WRONG  ${fault}`);
 await game.close();
+await page?.close();
 await server.close();
+if (built) rmSync(built, { recursive: true, force: true });
 process.exitCode = faults.size > 0 ? 1 : 0;

@@ -13,11 +13,12 @@ A game needs no sound to begin with, and a game without any has no settings for 
 | Library | What is there | Licences |
 |---|---|---|
 | [Freesound](https://freesound.org/help/faq/), as [FSD50K](https://zenodo.org/records/4060432) | About 43 000 recordings that a game may use, from a third of a second to half a minute: things, people, animals, weather, instruments. A university has collected them, with the maker and the licence of each | CC0 for nearly half of them, CC BY for the others |
-| [Wikimedia Commons](https://commons.wikimedia.org/wiki/Commons:Licensing) | Longer ones: birds, machines, places, old recordings, classical music | Every file its own |
 | [Incompetech](https://incompetech.com/music/royalty-free/faq.html) | Music in every mood, by Kevin MacLeod, with instruments and beats a minute in the list | CC BY: he is named where the player finds it |
 | **The maker's telephone** | A voice, the kettle at home, a real door | Everybody who is heard must have agreed |
 
-Looked up on 28 December 2026. Others ask tools to stay away, and that is respected: OpenGameArt lets none in, Pixabay did not answer one, Freesound itself wants an account, and [BigSoundBank](https://bigsoundbank.com/ai.txt) lets them search but not load. FreePD has closed.
+Looked up on 28 December 2026. FSD50K is thin in cloth that tears, zips, straw and windows of a house, and its words come from the descriptions: "lion roar" can be a man with a microphone. The label "Human voice" beside it tells.
+
+Others ask tools to stay away, and that is respected. Wikimedia Commons has longer recordings, but its [robots.txt](https://commons.wikimedia.org/robots.txt) closes the address by which a tool would search, and its [rules for robots](https://wikitech.wikimedia.org/wiki/Robot_policy) ask to honour every line of that file, although the [rules of the interface itself](https://www.mediawiki.org/wiki/API:Etiquette) welcome tools that say who runs them. So `find-sound` does not ask there. A file from Commons whose page somebody knows can stand in the plan like any other. OpenGameArt lets none in, Pixabay did not answer one, Freesound itself wants an account, and [BigSoundBank](https://bigsoundbank.com/ai.txt) lets them search but not load. FreePD has closed.
 
 **Believe a licence only if it is given by whoever made the recording.** In the [Internet Archive](https://archive.org/developers/metadata-schema/index.html) anybody who uploads something fills in the licence, and the sounds of well-known animated films stand there as free. Take from there only what somebody has clearly recorded themselves. The same goes for every other library: read the description. "From C-Span" or "from the film" means that it was not theirs to give.
 
@@ -48,6 +49,8 @@ export const plan: SoundPlan = {
     door: { is: freesound('dev/12345', 'Old door', 'somebody', 'CC0'), words: 'the door creaks', like: 'a heavy wooden door creaks open' },
     // Single steps out of a walk: grass-1, grass-2, grass-3.
     grass: { is: freesound('eval/23456', 'Walking in grass', 'somebody', 'CC0'), cuts: [[0.4, 0.8], [1.1, 1.5], [1.8, 2.2]] },
+    // A man who snores, slower and lower, and without the hum of the room: a dragon.
+    dragon: { is: freesound('dev/34567', 'Snoring', 'somebody', 'CC0'), rate: 0.7, above: 40, overlap: 0.5, words: 'the dragon snores' },
     // A minute that goes round without a seam.
     street: { is: { page: 'https://...', title: '...', by: '...', licence: 'CC BY 4.0', file: 'https://....ogg' }, cuts: [[10, 72]], overlap: 2 },
   },
@@ -57,7 +60,7 @@ export const plan: SoundPlan = {
 
 ```sh
 npm run sounds                      # loads the recordings, cuts them, and makes them equally loud
-npm run sounds -- --moments grass   # where something is heard in a recording, and every single step: for cuts
+npm run sounds -- --moments grass   # where something is heard in a recording, every single step, and where a tune rests: for cuts
 npm run sounds -- knock             # only this one, again
 npm run sounds -- --hear            # a model listens to all of them, see below
 npm run sounds -- --alone           # the page to listen to as one file, for sending
@@ -65,8 +68,10 @@ npm run sounds -- --alone           # the page to listen to as one file, for sen
 
 - The recordings lie in `art/recordings/` as they came. What the maker has recorded is put there by hand, with its name as `file`. The folder is large and not kept in git, except for the list of sources: the tool can fetch everything in it again, and what the game plays lies in `public/`. Add your own recordings with `git add -f`.
 - `draft` is a calculated sound that is heard as long as the recording is missing. The tool names the drafts every time.
-- Without `cuts` the silence before and after a sound goes by itself.
-- `art/recordings/SOURCES.md` is written by the tool: every page, maker and licence, and where it is heard. `CREDITS.md` of the game points to it. `credits: [{ heading: 'Sounds and music', lines: soundCredits(made) }]` in the presentation names everybody on the last page.
+- Without `cuts` the silence before and after a sound goes by itself. With them the tool tells when one begins with quiet: a foot that is heard later than it comes down looks wrong.
+- Several `cuts` give `grass-1`, `grass-2` and so on, and of a tune several pieces for several moments of the story.
+- `rate` makes a sound slower and lower or faster and higher, and `above` takes away the wind and the hum under it. The model listens to what comes of it.
+- `art/recordings/SOURCES.md` is written by the tool: every page, maker and licence, and where it is heard. `CREDITS.md` of the game points to it. `credits: [{ heading: 'Sounds and music', lines: soundCredits(made) }]` in the presentation names everybody on the last page, with the addresses that CC BY asks for. Who asks for nothing is thanked in one line, whose beginning is the second argument.
 - A library may want to know how the user of a tool can be reached. Nothing is sent about them unless they say so: `CONTACT=... npm run sounds`.
 
 It needs `ffmpeg`, which makes the two kinds of file that all browsers can play between them. In the presentation:
@@ -80,6 +85,18 @@ steps: () => ['grass-1', 'grass-2', 'grass-3'],
 loops: ({ view }) => (view === 'street' ? { street: 1 } : {}),
 music: () => ({ name: 'morning' }),
 ```
+
+How a sound gets from the story to the ear:
+
+```ts
+turn.say({ text: 'It falls into the well.', sound: 'splash' });   // with a line
+turn.cue('splash');                                               // by itself, without a line and without a show
+cues: { storm: async ({ sound, camera, wait }) => { sound.play('thunder', { gain: 0.8, pan: -0.5, delay: 0.2 }); ... } }
+```
+
+`missingOnStage` names every sound that a line or a place asks for and that is not there.
+
+**The words for the sounds are shown from the beginning**, `[a splash]`, until a player turns them off: whoever needs them would not find them in the settings by ear. So they are a part of how the game looks. Write them short, and leave them out for what tells nothing, such as steps. When several background sounds begin together, the words of the last one in `loops` are read.
 
 **What to look for.** Let `--hear` put them in order, see [below](#before-it-is-good), and read the descriptions of the first three. What touches what: what it is made of, how large it is, how hard it is hit. The recording should have nothing else in it: no voices, no cars, no birds in a cellar. All sounds of one place should come from rooms of the same kind, or the door is in a church and the lamp in a cupboard. A recording that is too long can be cut, but one with an echo can not be dried.
 

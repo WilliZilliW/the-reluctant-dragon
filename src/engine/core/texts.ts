@@ -107,6 +107,8 @@ export interface Entry {
   at: string;
   /** Who says it. `an answer` is what the player can choose to say. */
   who?: string;
+  /** What it is about, by the name in the rules: the carried thing that was used, the verb, what was asked about. */
+  about?: string;
 }
 
 export interface Script {
@@ -122,13 +124,18 @@ export interface Script {
 export function scriptOf<F extends Flags>(def: GameDef<F>, show?: Shown<F>, limit?: number): Script {
   const all = new Map<string, Entry>();
   const needed = new Set<string>();
-  const add = (at: string, text: string | undefined, who?: string) => {
+  const add = (at: string, text: string | undefined, who?: string, about?: string) => {
     // Three dots, or a number, are the same everywhere.
     if (!text || !/\p{L}/u.test(text)) return;
     needed.add(text);
     for (const key of keysOf(text))
       if (/\p{L}/u.test(key) && !all.has(key))
-        all.set(key, { text: key, at, ...(who !== undefined && { who }) });
+        all.set(key, {
+          text: key,
+          at,
+          ...(who !== undefined && { who }),
+          ...(about !== undefined && { about }),
+        });
   };
   if (show) {
     const { title, tagline, warnings = [], startLabel, continueLabel } = show;
@@ -137,7 +144,7 @@ export function scriptOf<F extends Flags>(def: GameDef<F>, show?: Shown<F>, limi
   }
 
   // What is said, by the place and the thing with which it began.
-  const said = new Map<string, [text: string, who?: string][]>();
+  const said = new Map<string, [text: string, who?: string, about?: string][]>();
   for (const level of def.levels ? Object.keys(def.levels) : [undefined]) {
     const { effects, others = [] } = newGame(def, level);
     for (const line of [...effects.flatMap((e) => (e.type === 'say' ? [e.line] : [])), ...others])
@@ -150,7 +157,7 @@ export function scriptOf<F extends Flags>(def: GameDef<F>, show?: Shown<F>, limi
       const lines = said.get(at) ?? [];
       said.set(at, lines);
       for (const line of [...effects.flatMap((e) => (e.type === 'say' ? [e.line] : [])), ...others])
-        lines.push([line.text, line.speaker]);
+        lines.push([line.text, line.speaker, aboutOf(action)]);
     },
   });
   const answers = new Set<string>();
@@ -166,7 +173,8 @@ export function scriptOf<F extends Flags>(def: GameDef<F>, show?: Shown<F>, limi
   const views = [...new Set(visited.map(({ view }) => view))];
   const places = [...said.keys()].sort((a, b) => views.indexOf(viewOf(a)) - views.indexOf(viewOf(b)));
   for (const at of places)
-    for (const [text, who] of said.get(at) ?? []) add(at, text, answers.has(text) ? 'an answer' : who);
+    for (const [text, who, about] of said.get(at) ?? [])
+      add(at, text, answers.has(text) ? 'an answer' : who, about);
   // Names and labels come after the lines, so that whoever translates knows by then what they are.
   const speakers = new Set([...said.values()].flat().map(([, who]) => who));
   for (const who of speakers) add('who speaks', who);
@@ -249,6 +257,14 @@ function placeOf<F extends Flags>(
   return `${everywhere ? 'carried' : view}, ${thing}`;
 }
 
+/** What was used, asked about or done there. The thing itself stands in the name of the place already. */
+function aboutOf(action: Action): string | undefined {
+  if (action.type === 'use' || action.type === 'present') return action.item;
+  if (action.type === 'combine') return action.on;
+  if (action.type === 'ask') return action.note;
+  return 'verb' in action ? action.verb : undefined;
+}
+
 const wordsIn = (text: string): Set<string> => new Set(text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []);
 /** How many of the words of two texts are the same, 0 to 1. */
 function alike(one: string, other: string): number {
@@ -258,6 +274,10 @@ function alike(one: string, other: string): number {
 }
 /** From this on, a text is an earlier one that has been changed. */
 const CHANGED = 0.6;
+
+const NOBODY = 'Nobody with a name, or the hero';
+const noteOn = ({ who, about }: Entry): string =>
+  [who, about && `about ${about}`].filter(Boolean).join(', ') || NOBODY;
 
 /**
  * The file with the table of a language, in the order of the script. What `before` has stays as it is, and what is not
@@ -272,15 +292,15 @@ export function tableOf(
   const gone = Object.entries(before).filter(([text, found]) => !now.has(text) && found !== '');
   const quoted = (value: unknown) => JSON.stringify(value);
   const lines: string[] = [];
-  let [place, who] = ['', undefined as string | undefined];
+  let [place, told] = ['', NOBODY];
   for (const entry of script) {
     if (entry.at !== place) {
       lines.push('', `  // ---- ${entry.at}`);
       place = entry.at;
-      who = undefined;
+      told = NOBODY;
     }
-    if (entry.who !== who) lines.push(`  // ${entry.who ?? 'Nobody with a name, or the hero'}:`);
-    who = entry.who;
+    if (noteOn(entry) !== told) lines.push(`  // ${noteOn(entry)}:`);
+    told = noteOn(entry);
     const found = before[entry.text];
     if (!found) {
       const [old] = gone
@@ -307,6 +327,69 @@ export function tableOf(
     '};',
     '',
   ].join('\n');
+}
+
+/** Signs at the beginning of a line that mean something in what `readingOf` writes. */
+const MEANS = /^(## |\/\/ |= |"|\{")/;
+
+/**
+ * Only the translation, to be read without the first language beside it, or to be written: a line for each text, below the
+ * name of its place. What is not translated yet stands there in the first language, after `= `. `filledFrom` takes the same
+ * back. Forms are written as `{"name": "lamppu", "all": "lampulle"}`.
+ */
+export function readingOf(script: Entry[], table: Texts = {}): string {
+  const lines: string[] = [];
+  let [place, told] = ['', NOBODY];
+  for (const entry of script) {
+    if (entry.at !== place) {
+      lines.push(...(place ? [''] : []), `## ${entry.at}`);
+      [place, told] = [entry.at, NOBODY];
+    }
+    if (noteOn(entry) !== told) lines.push(`// ${noteOn(entry)}`);
+    told = noteOn(entry);
+    const found = table[entry.text];
+    const line = typeof found === 'object' ? JSON.stringify(found) : (found ?? '').replaceAll('\n', '\\n');
+    if (!found) lines.push(`= ${entry.text.replaceAll('\n', '\\n')}`);
+    else lines.push(typeof found === 'string' && MEANS.test(found) ? JSON.stringify(found) : line);
+  }
+  return `${lines.join('\n')}\n`;
+}
+
+/**
+ * The table with what stands in `written`, in the way of `readingOf`. It can be a part of the places, but each of them has a
+ * line for every text, so that one that was forgotten does not move all that come after it. A line that begins with `= `
+ * leaves the text as it was.
+ */
+export function filledFrom(script: Entry[], written: string, before: Texts = {}): Texts {
+  const places = new Map<string, string[]>();
+  let at: string[] | undefined;
+  for (const line of written.split(/\r?\n/)) {
+    if (line.startsWith('## ')) {
+      const name = line.slice(3).trim();
+      if (places.has(name)) throw new Error(`"${name}" stands there twice`);
+      at = [];
+      places.set(name, at);
+    } else if (line.trim() && !line.startsWith('// ')) {
+      if (!at) throw new Error(`This stands below no place: ${line}`);
+      at.push(line);
+    }
+  }
+  const table = { ...before };
+  const wrong: string[] = [];
+  for (const [name, lines] of places) {
+    const entries = script.filter((entry) => entry.at === name);
+    if (entries.length === 0) wrong.push(`There is no place "${name}"`);
+    else if (entries.length !== lines.length)
+      wrong.push(`"${name}" has ${entries.length} texts, and here are ${lines.length} lines`);
+    else
+      entries.forEach(({ text }, i) => {
+        const line = lines[i] as string;
+        if (line.startsWith('= ')) return;
+        table[text] = /^("|\{")/.test(line) ? JSON.parse(line) : line.replaceAll('\\n', '\n');
+      });
+  }
+  if (wrong.length > 0) throw new Error(wrong.join('\n'));
+  return table;
 }
 
 /** For tests: what is missing or wrong in the table of a language. Must be empty before it is offered to players. */

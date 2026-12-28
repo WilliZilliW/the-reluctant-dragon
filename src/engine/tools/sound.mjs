@@ -45,9 +45,8 @@ const server = await createServer({
 const load = (path) => server.ssrLoadModule(path);
 const { plan } = await load(resolve(file));
 const { likesIn, soundJobs, madeOf, madeBar, recordingsIn } = await load(join(engine, 'core/sound-plan.ts'));
-const { blowsIn, fileOf, licenceProblem, mayFetch, momentsIn, sourcesIn, trimmed } = await load(
-  join(engine, 'core/recordings.ts'),
-);
+const { blowsIn, fileOf, lateBy, licenceProblem, mayFetch, momentsIn, restsIn, sourcesIn, trimmed } =
+  await load(join(engine, 'core/recordings.ts'));
 const { peakOf } = await load(join(engine, 'core/synth.ts'));
 const kept = join(dirname(file), 'recordings');
 const fetched = () => (existsSync(kept) ? readdirSync(kept) : []);
@@ -101,6 +100,7 @@ async function make(job) {
     of: madeOf(job),
     lufs: Math.round(loudnessOf(heard) * 10) / 10,
     peak: Math.round(peakOf(heard) * 10) / 10,
+    late: job.bus === 'effects' ? lateBy(heard) : 0,
   };
 }
 
@@ -139,6 +139,8 @@ if (rest.includes('--moments')) {
       console.log(`  ${line([Math.max(0, from - 0.01), to + 0.05])}`);
     const blows = blowsIn(whole);
     if (blows.length > 2) console.log(`  one by one:\n${blows.map((one) => `    ${line(one)}`).join('\n')}`);
+    const rests = restsIn(whole);
+    if (rests.length > 0) console.log(`  it rests at ${rests.map((at) => at.toFixed(1)).join(', ')} s`);
   }
   await server.close();
   process.exit(0);
@@ -173,10 +175,11 @@ await Promise.all(
         env: { ...process.env, ONE_SOUND: job.name },
         maxBuffer: 1e7,
       });
-      const { lufs, peak, ...one } = JSON.parse(stdout);
+      const { lufs, peak, late, ...one } = JSON.parse(stdout);
       made[job.name] = one;
       const short =
-        lufs < job.lufs - 1 ? `  softer than ${job.lufs}, because its peaks can not be higher` : '';
+        (lufs < job.lufs - 1 ? `  softer than ${job.lufs}, because its peaks can not be higher` : '') +
+        (late > 0.05 ? `  it begins with ${late.toFixed(2)} s of quiet` : '');
       console.log(
         `${job.name.padEnd(18)} ${String(one.seconds).padStart(5)} s  ${lufs} LUFS  peak ${peak} dB${short}`,
       );
@@ -269,10 +272,13 @@ if (rest.includes('--hear')) {
   const { doubtsAbout, faultsIn, UNWANTED } = await load(join(engine, 'core/hearing.ts'));
   const likes = likesIn(plan, Object.keys(all));
   const names = Object.keys(likes).filter((name) => only.length === 0 || only.includes(name));
-  const heardIn = await hear(
-    names.map((name) => join(plan.out, all[name].files[0])),
-    [...Object.values(likes), ...UNWANTED],
-  );
+  const heardIn =
+    names.length > 0
+      ? await hear(
+          names.map((name) => join(plan.out, all[name].files[0])),
+          [...Object.values(likes), ...UNWANTED],
+        )
+      : [];
   const lines = [];
   const music = (name) => all[name].bus === 'music';
   for (const [i, name] of names.entries()) {
@@ -288,12 +294,15 @@ if (rest.includes('--hear')) {
   }
   const deaf = Object.keys(all).filter((name) => !(name in likes));
   if (deaf.length > 0)
-    console.log(`Not listened to, because nothing says what they should be: ${deaf.join(', ')}`);
-  console.log(
-    lines.length > 0
-      ? `Look at these again, ${lines.length} of ${names.length}:\n${lines.join('\n')}`
-      : `All ${names.length} sound like what they should be`,
-  );
+    console.log(
+      `Not listened to, because neither \`like\` nor \`words\` in the plan says what they should be: ${deaf.join(', ')}`,
+    );
+  if (names.length > 0)
+    console.log(
+      lines.length > 0
+        ? `Look at these again, ${lines.length} of ${names.length}:\n${lines.join('\n')}`
+        : `All ${names.length} sound like what they should be`,
+    );
 }
 await server.close();
 process.exit(0);

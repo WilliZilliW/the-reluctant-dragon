@@ -632,7 +632,7 @@ export const texts: Texts = {
     'Kauraa apilan sekaan. Elokuussa joku ihmettelisi.',
   'He’d lie in it, and say “How fresh”, and have a cold tomorrow.':
     'Hän makaisi niissä, sanoisi ”kuinka raikasta” ja olisi huomenna nuhassa.',
-  'It looks as if somebody’s dropped a wedding.': 'Näyttää siltä, että joltakulta on pudonnut häät.',
+  'It looks as if somebody’s dropped a wedding.': 'Näyttää siltä kuin joku olisi pudottanut tähän häät.',
   'If he was up to here in *straw*, we’d have to begin the poem again.':
     'Jos hän olisi leukaa myöten *oljissa*, runo pitäisi aloittaa alusta.',
   'They’d see it from the village, and it’s meant to be a surprise.':
@@ -1396,7 +1396,7 @@ export const texts: Texts = {
     'Kaikki on valmista paitsi kipinä. Kipinä on luolan perällä ja tärisee.',
   'It smokes like my mother’s kitchen. The parson’s found his hat again. It isn’t his.':
     'Savuaa kuin äidin keittiö. Kirkkoherra on löytänyt hattunsa. Se ei ole hänen.',
-  'Smoked pie. In another year, perhaps.': 'Savupiirakkaa. Ehkä jonain toisena vuonna.',
+  'Smoked pie. In another year, perhaps.': 'Savustettua piirakkaa. Ehkä jonain toisena vuonna.',
 
   // ---- downs, dragon in the cave
   // Dragon:

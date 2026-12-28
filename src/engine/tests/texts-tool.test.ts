@@ -41,6 +41,19 @@ it('collects the texts of a whole game, keeps what is translated, and tells what
   expect(check.said).toContain(`1 of ${empty} texts are translated`);
   expect(readFileSync(file, 'utf8')).toBe(second);
 
+  // What is printed to be read can be filled in, and nothing else is printed with it.
+  const reading = spawnSync(process.execPath, ['../tools/texts.mjs', 'fi', '--read'], {
+    cwd: starter,
+    encoding: 'utf8',
+    env: { ...process.env, OUT: file },
+  }).stdout;
+  expect(reading).toMatch(/^## .+\n/);
+  expect(reading).toContain('\nSuomeksi\n');
+  const [other] = /^= .+$/m.exec(reading) ?? [];
+  writeFileSync(join(at, 'new.txt'), reading.replace(other as string, 'Toinen'));
+  expect(run('fi', '--fill', join(at, 'new.txt')).said).toContain(`2 of ${empty} texts are translated`);
+  expect(readFileSync(file, 'utf8')).toContain(': "Toinen",');
+
   run('fi', '--clean');
   expect(readFileSync(file, 'utf8')).not.toContain('Gone for good');
 }, 60_000);

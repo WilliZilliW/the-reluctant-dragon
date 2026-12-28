@@ -56,6 +56,10 @@ Every position is painted as a whole picture of its own. That gives natural shou
 
 - **The drawing shows every detail.** Whatever is not drawn is invented anew each time. So the body in `figures` is not only a coat and a head: it has each button, each pocket with its flap, the collar, the cuffs, the ears, the parting of the hair and the patch on the knee, in clear colours with a dark line round them. Each hangs on its part, so it is in the right place in every position by itself. Give `dressed` a function of your own that draws what `plain` draws and the details over it. Look at the drawing from every side with `npm run art -- see`: a book in a pocket that the sleeve covers from the side is painted away there. With several looks out of one drawing look at every figure in every one of them, because two parts that lie side by side may have become the same colour.
 - **`details` of the film names them one by one**, with number, place and colour: `three brass buttons down the front of the jacket`. Only what is there belongs in it. `no pocket on the chest` brought a pocket on the chest, `plain smooth wool on the chest` says the same without naming one. `sources` tells when the words of a plan have such a trap in them. Say also of which garment something is, of which colour and how far it goes: `a cuff with one brass button at the end of each sleeve` was the cuff of the jacket as long as the arm hung down, and the white one of the shirt as soon as it was stretched out.
+- **What is not seen from every side is told with its sides**: `{ words: 'one square pocket with a button over the right hip', seen: ['side', 'front'] }`. A painter who only hears of the pocket sews one on the back as well.
+- **Somebody who walks to the left is the same picture turned over.** A pocket on the right hip is then on the left one. All games of this kind do so, and few notice. Where it matters, put the thing in the middle, or on both sides.
+- **`face` of the film names what the face has**, in the same way: `face: ['dark freckles on the cheeks', 'large eyes with a wide white and a big black pupil', 'the smooth plump cheeks of a boy of twelve']`. It is told with the details, and once more with every single expression. Without it a painter who was asked for an angry face, and for everything else as it is, left out the freckles, made the eyes small and green, and the boy looked forty. Give the eyes a line of their own: it is left out where they are shut, because whoever hears of eyes opens them.
+- **What one can ask for is limited.** This painter reads 512 pieces of words, about 2150 letters, and what comes after is cut off without a word: the end, where the sentence about the empty background stands. `sources` tells when a picture asks for more, and `paint.py` does not begin with one. Then shorten the details, those of small things first.
 - **The first sheet decides how somebody looks**: from the side, from the front and from behind. Look at it for a long time, and paint it again until it is right. The figure from it stands on every further sheet, finished, beside the ones that are to be painted.
 - **Only a few figures come on a sheet**, as large as they go. What is only a few pixels large is painted as it comes.
 - **Every face is painted from the same finished head**, and the words ask for nothing but another expression. The calm face is that head itself and is not painted again: a painter who was asked for it once more, "with every wrinkle", made an old man of a boy of twelve. What is told about the whole figure is not told here either: a painter who heard of brown shoes painted them, and the head became as small as the picture of a whole boy needs. Of what comes back only the brows, the eyes, the mouth and the skin round them are taken. The hair, the nose, the ears and the outline are those of the calm one in every mood.
@@ -84,6 +88,10 @@ There are two rounds because a painter paints best what is beside something fini
 A mood that only your game has needs words for the painter: `feelings: { frosty: 'cold and offended, with half-shut eyes and the corners of the mouth down' }` in the plan. The moods of the ready bodies have theirs already.
 
 While you draw somebody, `npm run art -- see hero rest walk-3 rest~cross~a rest/back` shows them in these positions, moods and mouths in `look/see.png`.
+
+While it paints, `paint.py` can be told more: names written into `queue.txt` in the folder of the look, one on a line, are painted when the others are done, and an empty file `stop` there ends the work after the picture that is being painted.
+
+**A graphics card changes much.** On four processor cores a picture takes five to thirteen minutes, and there is room for one try or two. With a card it is seconds, and one can choose the best out of ten. If the maker has such a computer, put the drawings, `jobs.json` and what a good picture has into the repository, and let the pictures be painted there. A larger model fits there too: look at its licence first.
 
 **Look at the sources before you paint.** Painting takes minutes, and a mistake in the drawing is painted too.
 
@@ -122,7 +130,13 @@ arts: [gouache],
 icons: iconsOf(cut as Cut, folder),
 ```
 
-A place, a person or a thing that has no painting yet is still drawn by the engine.
+A place, a person or a thing that has no painting yet is still drawn by the engine. With `drawings` they are seen as you drew them for the painter, so the game can be played and judged long before all is painted:
+
+```ts
+painted({ ..., drawings: async () => (await import('../../art/plan')).plan });
+```
+
+The plan is only ever fetched with `import()` in what the game loads. It draws its figures at once, and the tests and `npm run texts` have nothing to draw on. When `cut` finds everything painted the game does not fetch it any more, and the line can go.
 
 ## Drawn by code
 

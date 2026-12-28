@@ -1,6 +1,6 @@
 import { HEAD, headIn, poseOf, type Shot, shotNamed, shotsOf } from '../../core/film';
 import { type Laid, layOut } from '../../core/puppet';
-import { CLOSE, type Drawn, type FilmPlan, jobsOf, wordsToThinkOf } from '../../view/art-plan';
+import { CLOSE, type Drawn, type FilmPlan, jobsOf, wordsTooLong, wordsToThinkOf } from '../../view/art-plan';
 import type { DrawnPuppet } from '../../view/figures';
 import { type DrawnFilm, drawFilm } from '../../view/films';
 import { stamp } from '../../view/plain';
@@ -106,22 +106,21 @@ async function sources(): Promise<Record<string, string>> {
     made[`sources/film-${name}-face.png`] = png(close.picture);
     heads[name] = faces.map((face) => ({ name: faceName(name, face), face }));
   }
+  const jobs = jobsOf(plan, { sheets: names, looks, films, heads, things, items });
+  notes.push(...wordsTooLong(jobs));
   if (notes.length > 0) made.notes = JSON.stringify(notes);
-  made['jobs.json'] = JSON.stringify(
-    jobsOf(plan, { sheets: names, looks, films, heads, things, items }),
-    null,
-    1,
-  );
+  made['jobs.json'] = JSON.stringify(jobs, null, 1);
   return made;
 }
 
 /** Cuts the paintings, and tells what does not look as it was asked for. */
 async function cut(): Promise<Record<string, string>> {
-  const out: Out = { made: {}, cut: { sheets: {}, places: {} }, notes: [] };
+  const out: Out = { made: {}, cut: { sheets: {}, places: {}, open: [] }, notes: [] };
   await cutSheets(out);
   await cutFilms(out);
   await cutItems(out);
   await cutPlaces(out);
+  if (out.cut.open?.length === 0) delete out.cut.open;
   return { ...out.made, cut: `${JSON.stringify(out.cut)}\n`, notes: JSON.stringify(out.notes) };
 }
 

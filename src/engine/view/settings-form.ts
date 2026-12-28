@@ -87,17 +87,21 @@ export function settingsForm({
       'fieldset',
       { class: 'sizes' },
       el('legend', {}, word(name)),
-      ...STEPS[name].map((value, i) =>
-        el(
-          'label',
-          {},
-          el('input', {
-            type: 'radio',
-            name,
-            checked: settings[name] === value,
-            change: () => change({ [name]: value }),
-          }),
-          el('span', {}, word((NAMES[name] as readonly (keyof Words)[])[i] ?? name)),
+      el(
+        'div',
+        {},
+        ...STEPS[name].map((value, i) =>
+          el(
+            'label',
+            {},
+            el('input', {
+              type: 'radio',
+              name,
+              checked: settings[name] === value,
+              change: () => change({ [name]: value }),
+            }),
+            el('span', {}, word((NAMES[name] as readonly (keyof Words)[])[i] ?? name)),
+          ),
         ),
       ),
     );
@@ -107,19 +111,23 @@ export function settingsForm({
       'fieldset',
       { class: 'sizes languages' },
       el('legend', {}, word('language')),
-      ...tongue.all.map(({ id, name }) =>
-        el(
-          'label',
-          {},
-          el('input', {
-            type: 'radio',
-            name: 'language',
-            value: id,
-            checked: tongue.id === id,
-            change: () => change({ language: id }),
-          }),
-          // Everybody has to find their own language, whatever is spoken now.
-          el('span', { lang: id }, name),
+      el(
+        'div',
+        {},
+        ...tongue.all.map(({ id, name }) =>
+          el(
+            'label',
+            {},
+            el('input', {
+              type: 'radio',
+              name: 'language',
+              value: id,
+              checked: tongue.id === id,
+              change: () => change({ language: id }),
+            }),
+            // Everybody has to find their own language, whatever is spoken now.
+            el('span', { lang: id }, name),
+          ),
         ),
       ),
     );

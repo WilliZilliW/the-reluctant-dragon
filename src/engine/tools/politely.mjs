@@ -1,13 +1,13 @@
 /**
  * Loads something from a library as its rules ask: one at a time, with a name, and it waits as long as it is told to. Some,
- * such as Wikimedia, let a tool do more if it says how its user can be reached: an address of a page or a mail in `CONTACT`.
+ * such as Wikimedia, want to know how its user can be reached: an address of a page or a mail in `CONTACT`.
  * Nothing about the user is sent without that.
  */
-export async function politely(address, tries = 6) {
+export async function politely(address, { tries = 6, ...how } = {}) {
   const { CONTACT } = process.env;
-  const headers = { 'User-Agent': `sound-finder/0.1${CONTACT ? ` (${CONTACT})` : ''}` };
+  const headers = { ...how.headers, 'User-Agent': `sound-finder/0.1${CONTACT ? ` (${CONTACT})` : ''}` };
   for (let left = tries; ; left--) {
-    const answer = await fetch(address, { headers });
+    const answer = await fetch(address, { ...how, headers });
     if (answer.ok) return answer;
     if (![429, 503].includes(answer.status) || left <= 1) throw new Error(`${answer.status} from ${address}`);
     const seconds = Number(answer.headers.get('retry-after')) || 10;

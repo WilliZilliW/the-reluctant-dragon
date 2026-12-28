@@ -6,9 +6,13 @@ const curved = (c: number): number => (c <= 0.0031308 ? c * 12.92 : 1.055 * c **
 const root = (t: number): number => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
 const cube = (t: number): number => (t ** 3 > 0.008856 ? t ** 3 : (t - 16 / 116) / 7.787);
 
+/** The 256 steps of a screen, worked out once: a painting has a million points, and each of them is asked for its colour. */
+const STRAIGHT = Float64Array.from({ length: 256 }, (_, c) => straight(c / 255));
+const straightOf = (c: number): number => STRAIGHT[c] ?? straight(c / 255);
+
 /** Out of red, green and blue, 0 to 255. The formulas are those of CIE 1976 with the white of a screen, D65. */
 export function toLab(r: number, g: number, b: number): Lab {
-  const [x, y, z] = [r / 255, g / 255, b / 255].map(straight) as [number, number, number];
+  const [x, y, z] = [straightOf(r), straightOf(g), straightOf(b)];
   const fx = root((0.4124564 * x + 0.3575761 * y + 0.1804375 * z) / 0.95047);
   const fy = root(0.2126729 * x + 0.7151522 * y + 0.072175 * z);
   const fz = root((0.0193339 * x + 0.119192 * y + 0.9503041 * z) / 1.08883);
@@ -30,4 +34,8 @@ export function fromLab([light, red, yellow]: Lab): [r: number, g: number, b: nu
 }
 
 /** How different two colours look. About 2 is just seen side by side, 10 at a glance, and 50 is another colour. */
-export const apartFrom = (a: Lab, b: Lab): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+export function apartFrom(a: Lab, b: Lab): number {
+  // Much faster than Math.hypot, which looks out for numbers that no colour has.
+  const [x, y, z] = [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  return Math.sqrt(x * x + y * y + z * z);
+}

@@ -96,6 +96,7 @@ export class Cursor {
 
   private move(x: number, y: number): void {
     this.root.style.transform = `translate(${x}px, ${y}px)`;
+    this.root.style.setProperty('--y', `${y}px`);
     this.root.classList.toggle('near-right', x > window.innerWidth * 0.75);
     this.root.classList.toggle('near-left', x < window.innerWidth * 0.25);
     this.root.classList.toggle('near-top', y < 90);

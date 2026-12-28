@@ -247,7 +247,9 @@ export function filledIn<F extends Flags>(
       paint: (state, changes, spoken) => {
         // Somebody may join the others without anything being loaded.
         met = state;
-        return art.paint(state, changes, spoken) ?? place(state, pass, spoken.say);
+        const picture = art.paint(state, changes, spoken) ?? place(state, pass, spoken.say);
+        if (picture.unpainted) drafts.add(`place ${state.view}`);
+        return picture;
       },
       puppets: () => {
         const drawn = art.puppets?.();
@@ -270,6 +272,10 @@ export function filledIn<F extends Flags>(
     if (icons[id]) return;
     icons[id] = (state) => {
       drafts.add(`${kind} ${id}`);
+      for (const art of own) {
+        const drawn = art.icon?.(id);
+        if (drawn) return drawn;
+      }
       return draftIcon(id, said(name, state));
     };
   };

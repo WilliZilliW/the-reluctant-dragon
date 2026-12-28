@@ -15,6 +15,8 @@ export interface Picture {
   layers?: Layer[];
   /** A place that is wider or higher than the stage. The camera follows the hero, or the pointer if there is none. */
   size?: { w: number; h: number };
+  /** Only a drawing for whoever paints, or with one in it. The play-through tells about these. */
+  unpainted?: boolean;
 }
 
 export type UniformValue = number | number[];

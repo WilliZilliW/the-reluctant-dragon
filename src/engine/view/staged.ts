@@ -14,7 +14,7 @@ import type { Presentation } from '../play';
 export function missingOnStage<F extends Flags>(
   def: GameDef<F>,
   show: Presentation<F>,
-  found: Pick<Exploration<F>, 'visited' | 'cues'>,
+  found: Pick<Exploration<F>, 'visited' | 'cues'> & Partial<Pick<Exploration<F>, 'sounds'>>,
 ): string[] {
   const problems = new Set<string>();
   /** By the name of the puppet, the moves that somebody asks it for. */
@@ -53,11 +53,14 @@ export function missingOnStage<F extends Flags>(
     heard(typeof music === 'string' ? music : music?.name, `the music of ${state.view}`);
   }
 
-  const { view } = show.cover ?? {};
+  const { view, cast = [] } = show.cover ?? {};
   if (view !== undefined && ![...found.visited].some((state) => state.view === view))
     problems.add(`the cover shows ${view}, where nobody ever comes`);
+  for (const { id, puppet = id, move } of cast) asks(puppet, move);
 
-  for (const cue of found.cues) if (!show.cues?.[cue]) problems.add(`nobody has made the cue ${cue}`);
+  for (const name of found.sounds ?? []) heard(name, 'a line');
+  for (const cue of found.cues)
+    if (!show.cues?.[cue] && !sounds[cue]) problems.add(`nobody has made the cue ${cue}`);
   for (const cue of Object.keys(show.cues ?? {}))
     if (!found.cues.has(cue)) problems.add(`the cue ${cue} is never seen`);
   // Whoever has drawings of their own may have a body of their own as well, and only that knows its moves.

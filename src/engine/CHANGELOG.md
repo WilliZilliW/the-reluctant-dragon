@@ -4,7 +4,29 @@ What each version means for a game that uses the engine. Newest first.
 
 ## Not yet a version
 
-Nearly all of [docs/roadmap.md](docs/roadmap.md): what players know from other adventures, and the way from a book to a game with its tools. A game that uses none of it has to change nothing but the calls of `canCombine`, and its own tests if they read the texts of answers: those can now be functions.
+What the first game that was made with the guide has shown. Nothing has to be changed in a game.
+
+- New: `drawings` of `painted` shows a place, its things and the carried things as they were drawn for the painter until they are painted, and not as the areas of what can be clicked. `cut` writes down what is still open, and the plan is not fetched any more when nothing is. `Art` has `icon` for the same in a look of its own, and `unpainted` of a `Picture` tells the play-through about it.
+- New: `details` of a film can tell from which sides they are seen, `{ words, seen: ['side', 'front'] }`. What is told to the painter no longer asks for the same pockets on every side.
+- New: `face` of a film names what the face has. It is told with every single expression, so that freckles stay and nobody grows old by being angry.
+- Mended: whoever nods has no gap in the collar any more. A painted collar can stand higher than the drawn one, so the head is told from the clothes by its colours, and it goes on a little under them. Cut the paintings again for it.
+- New: what was drawn in one colour has the same one in every position. Each sheet is painted by itself, and a coat came out grey-blue on one and bright blue on the next. `cut` gives every position the colours of the first painting, and leaves light, folds and brushwork as they are. It tells when something was very different, and when something else was painted there.
+- Changed: `art.mjs cut` takes about a third of the time.
+- New: `sound` of a line names what is heard with it, and `turn.cue` takes the name of a sound for which nobody has made a show. `missingOnStage` tells when there is no such sound.
+- New: `cast` of `cover`, for somebody who stands elsewhere on the opening screen than in the game. `playthrough.mjs` tells when a game has no `cover`.
+- New: `rate` and `above` in the plan of the sounds make one slower and lower, and take the wind and the hum out of it. Several `cuts` of a tune give several pieces of music. `sound.mjs` tells when a sound begins with quiet, and `--moments` where a tune rests.
+- Changed: `soundCredits` gives the addresses of the works and of the licences, as CC BY asks, and one line for all who ask for nothing. A game with other languages has to translate its lines again.
+- Changed: `find-sound.mjs` no longer asks Wikimedia Commons, whose robots.txt closes the address for it.
+- Mended: `sound.mjs --hear` says what is missing when nothing in the plan tells what one should hear.
+- New: `art.mjs sources` tells when a picture asks for more words than the painter reads. `paint.py` does not begin with such a one, takes more names out of `queue.txt` while it works, and stops after a picture when there is a file `stop`.
+- New: `texts.mjs fi --read` prints only the translation, and `--fill` takes a file of the same kind in. In the table stands which thing was used, or what was asked about, beside who says it.
+- Changed: `playthrough.mjs` builds the game and plays that, so that one can go on working at it. With an address it is as before. It tells in which talk a text lay over a face.
+- Mended: the name beside the pointer is whole at the upper edge of the window too.
+- Mended: the choices of a setting stand together beside its name when they take two rows, and the languages stand as far from the next row as the others.
+
+## v0.5.0 (28 December 2026)
+
+Nearly all of [docs/roadmap.md](docs/roadmap.md): what players know from other adventures, and the way from a book to a game with its tools. A game that uses none of it has to change nothing but the calls of `canCombine`, and its own tests: the texts of answers can now be functions, and `paint` of a look is called with three arguments.
 
 What a player of an older game can notice: a click on nothing is answered with a small ring, a hero who is told to go somewhere else on the way does not stop first, and the name beside the cursor tells about the right button in a game that has `look`. The settings have more rows and stand in groups, the keys can be changed, a scene of more than three lines has a button that skips all of it, and Escape pressed twice does the same.
 

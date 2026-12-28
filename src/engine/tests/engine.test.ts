@@ -372,6 +372,15 @@ describe('the stage and the rules', () => {
     );
   });
 
+  it('tell of a line without its sound, and take a sound for a cue', () => {
+    const found = { visited, cues: new Set(['thunder']), sounds: new Set(['splash', 'thunder']) };
+    const cover = { view: 'room', cast: [{ id: 'hero', x: 100, y: 900, move: 'flies' }] };
+    const told = missingOnStage(def, { ...show, sounds: { thunder: { urls: [] } }, cover }, found);
+    expect(told).toContain('there is no sound splash, for a line');
+    expect(told).toContain('hero: no move flies');
+    expect(told.filter((one) => one.includes('thunder'))).toEqual([]);
+  });
+
   it('may be partly outside the picture with somebody who is, if enough of them is left', () => {
     const at = (x: number): typeof show => ({ ...show, cast: () => [{ id: 'friend', x, y: 900 }] });
     expect(hardToHit(def, visited, at(0))).toEqual([]);

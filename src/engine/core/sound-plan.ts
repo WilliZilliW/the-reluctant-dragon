@@ -97,7 +97,7 @@ export function soundJobs(plan: SoundPlan, there: (one: Recording) => boolean = 
       sound.bus ?? (background(is) || background(sound.draft) || sound.overlap ? 'ambience' : 'effects');
     const lufs = sound.lufs ?? LOUD[bus];
     if (isRecording(is) && there(is)) {
-      const { cuts, fade, overlap } = sound;
+      const { cuts, fade, overlap, rate, above } = sound;
       const count = cuts?.length || 1;
       for (let which = 0; which < count; which++)
         jobs.push({
@@ -106,7 +106,7 @@ export function soundJobs(plan: SoundPlan, there: (one: Recording) => boolean = 
           lufs,
           words,
           from: is,
-          trim: { cuts, fade, overlap },
+          trim: { cuts, fade, overlap, rate, above },
           which,
         });
       continue;
@@ -126,18 +126,26 @@ export function soundJobs(plan: SoundPlan, there: (one: Recording) => boolean = 
       });
   }
   for (const [name, one] of Object.entries(plan.music ?? {})) {
-    const music = { name, bus: 'music', lufs: one.lufs ?? LOUD.music, words: one.words } as const;
-    if (!('is' in one)) jobs.push({ ...music, tune: one });
-    else if (there(one.is)) {
-      const { cuts, fade, overlap, beat, bar = 4 } = one;
-      jobs.push({
-        ...music,
-        from: one.is,
-        trim: { cuts, fade, overlap },
-        which: 0,
-        ...(beat && { bar: (bar * 60) / beat }),
-      });
-    } else if (one.draft) jobs.push({ ...music, tune: one.draft });
+    const music = { bus: 'music', lufs: one.lufs ?? LOUD.music, words: one.words } as const;
+    if (!('is' in one)) {
+      jobs.push({ name, ...music, tune: one });
+      continue;
+    }
+    const { is, draft, cuts, fade, overlap, rate, above, beat, bar = 4 } = one;
+    // Several pieces of the same tune, for several moments of the story.
+    const count = cuts?.length || 1;
+    for (let which = 0; which < count; which++) {
+      const piece = { name: count > 1 ? `${name}-${which + 1}` : name, ...music };
+      if (there(is))
+        jobs.push({
+          ...piece,
+          from: is,
+          trim: { cuts, fade, overlap, rate, above },
+          which,
+          ...(beat && { bar: (bar * 60) / beat / (rate ?? 1) }),
+        });
+      else if (draft) jobs.push({ ...piece, tune: draft });
+    }
   }
   return jobs;
 }

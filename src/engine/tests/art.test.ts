@@ -6,7 +6,7 @@ import { facesOf, filmed, headIn, headOf, poseOf, shotNamed, shotsOf } from '../
 import { person } from '../core/person';
 import { layOut, missingIn, mouthsOf, type Puppet, poseAt, together } from '../core/puppet';
 import { largestScale, layOutSheets, spread } from '../core/sheet';
-import { jobsOf, wordsToThinkOf } from '../view/art-plan';
+import { type Detail, jobsOf, wordsTooLong, wordsToThinkOf } from '../view/art-plan';
 
 describe('colours', () => {
   it('come back as they were', () => {
@@ -353,6 +353,64 @@ describe('what is asked of whoever paints', () => {
     for (const one of all) expect(one).toMatch(/details.*: three brass buttons; plain wool on the chest\./);
     // Whoever has nothing to say about them says nothing.
     for (const one of ask()) expect(one).not.toMatch(/details/);
+  });
+
+  it('tells from which side a detail is seen, and leaves it out where that side is not', () => {
+    const ask = (sides: ('front' | 'back' | undefined)[], details: Detail[]) =>
+      jobsOf(
+        {
+          folder: 'a',
+          out: 'o',
+          cut: 'c',
+          style: 'an ink drawing',
+          films: { ann: { words: 'Ann.', details } },
+        },
+        {
+          looks: { ann: sides.map((side) => ({ name: 'rest', move: 'rest', at: 0, ...(side && { side }) })) },
+        },
+      )[0]?.prompt;
+    const pocket: Detail = { words: 'one pocket on the chest', seen: ['side', 'front'] };
+    const bow: Detail = { words: 'a bow', seen: ['back'] };
+    expect(ask([undefined, 'front', 'back'], [pocket, bow, 'brown shoes'])).toContain(
+      'one pocket on the chest, which is seen only from the side and from the front; a bow, which is seen only from behind; brown shoes.',
+    );
+    // What is named is painted, so nobody hears of a bow that no figure on the picture shows.
+    expect(ask([undefined], [pocket, bow])).not.toContain('a bow');
+    expect(ask([undefined], [bow])).not.toContain('details');
+  });
+
+  it('tells what the face has with every expression', () => {
+    const eyes = 'large round eyes with black pupils';
+    const faces = [
+      { name: 'a-face-sad', face: { name: 'sad', move: 'rest', at: 0, mood: 'sad' } },
+      { name: 'a-face-blink', face: { name: 'blink', move: 'rest', at: 0, shut: true } },
+    ];
+    const ask = (face?: string[]) =>
+      jobsOf(
+        {
+          folder: 'a',
+          out: 'o',
+          cut: 'c',
+          style: 'an ink drawing',
+          films: { ann: { words: 'Ann.', face, details: ['a red belt'] } },
+        },
+        { looks: { ann: [{ name: 'rest', move: 'rest', at: 0 }] }, heads: { ann: faces } },
+      ).map(({ prompt }) => prompt);
+    const [look, sad, blink] = ask(['freckles on both cheeks', eyes]);
+    expect(look).toContain(`looks the same: freckles on both cheeks; ${eyes}; a red belt.`);
+    expect(sad).toContain(`just as clear: freckles on both cheeks; ${eyes}.`);
+    // Whoever hears of eyes opens them, and whoever hears of a belt paints the whole of Ann.
+    expect(blink).toContain('just as clear: freckles on both cheeks.');
+    expect(sad).not.toContain('belt');
+    for (const one of ask()) expect(one).not.toContain('what this face has');
+  });
+
+  it('are told when they are longer than a painter reads', () => {
+    const job = { out: 'paintings/a.webp', images: [], w: 16, h: 16, seed: 1 };
+    expect(wordsTooLong([{ ...job, prompt: 'word '.repeat(400) }])).toEqual([]);
+    expect(wordsTooLong([{ ...job, prompt: 'word '.repeat(500) }])).toEqual([
+      expect.stringContaining('paintings/a.webp: 2500 letters'),
+    ]);
   });
 
   it('tells what somebody is made of who is not of flesh and blood', () => {

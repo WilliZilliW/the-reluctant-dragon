@@ -142,6 +142,8 @@ export interface Art<F extends Flags> {
    * same object again if nothing has changed.
    */
   puppets?: () => Record<string, DrawnPuppet>;
+  /** The address of a drawing of a carried thing that has no picture in `icons` yet. The engine draws one without this. */
+  icon?: (id: string) => string | undefined;
 }
 
 /** How somebody who speaks is shown. */
@@ -169,6 +171,8 @@ export interface Cover<F extends Flags> {
   variant?: string;
   /** What is different there from the beginning of the game. */
   flags?: Partial<F>;
+  /** Who is there and what they do, if it is not what `cast` gives for this place. */
+  cast?: Cast[];
   /** Where the words stand, so that they leave free what is worth seeing. On the left if nothing is said. */
   words?: 'left' | 'right';
 }
@@ -209,6 +213,7 @@ export interface Presentation<F extends Flags> {
   underVoices?: number;
   /** The sounds of a foot that comes down here, by their names. One of them is taken by lot. */
   steps?: (state: Readonly<GameState<F>>, at: Spot, figure: string) => string | string[] | undefined;
+  /** The shows. One that is only a sound needs none: `turn.cue` takes the name of the sound as well. */
   cues?: Record<string, Cue<F>>;
   /** Called whenever a state is about to be shown. */
   follow?: (state: Readonly<GameState<F>>) => void;
@@ -1342,13 +1347,14 @@ class Player<F extends Flags> implements Running<F> {
   }
 
   /** Puts everybody in the places that a state gives them. */
-  private async arrange(state: GameState<F>, ms: number, cut: boolean): Promise<void> {
+  private async arrange(state: GameState<F>, ms: number, cut: boolean, others?: Cast[]): Promise<void> {
     const { figures, camera } = this.picture;
     camera.wish = this.show.camera?.(state);
-    if (this.show.cast) {
+    const cast = others ?? this.show.cast?.(state, this.from);
+    if (cast) {
       this.dress(this.art);
       figures.floor = this.show.floor?.(state);
-      const all = figures.cast(this.show.cast(state, this.from), ms, cut);
+      const all = figures.cast(cast, ms, cut);
       const { hero } = this;
       const left = hero === undefined ? undefined : this.left.get(hero);
       if (hero !== undefined && left) {
@@ -1434,6 +1440,7 @@ class Player<F extends Flags> implements Running<F> {
     }
     const speaker = this.express(line);
     const shown = this.shownAs(line, speaker);
+    if (line.sound !== undefined && !this.skipsAll) this.sound.play(line.sound);
     if (last) {
       this.captions.leave(shown);
       if (line.apart) this.stays = performance.now() + SEEN;
@@ -1461,6 +1468,10 @@ class Player<F extends Flags> implements Running<F> {
       return;
     }
     const cue = this.show.cues?.[name];
+    if (!cue && this.show.sounds?.[name]) {
+      if (!this.skipsAll) this.sound.play(name);
+      return;
+    }
     if (!cue) {
       console.warn(`No such cue: ${name}`);
       return;
@@ -2591,7 +2602,7 @@ class Player<F extends Flags> implements Running<F> {
   }
 
   /** Shows a place of the game behind the opening screen. Whoever is faster than it begins without it. */
-  private async showCover({ view = '', variant, flags }: Cover<F>): Promise<void> {
+  private async showCover({ view = '', variant, flags, cast }: Cover<F>): Promise<void> {
     const { state } = newGame(this.def, this.level);
     const there: GameState<F> = {
       ...state,
@@ -2602,7 +2613,7 @@ class Player<F extends Flags> implements Running<F> {
     await this.art.load(there, () => {});
     if (this.started) return;
     this.shown = there;
-    this.arrange(there, 0, true);
+    this.arrange(there, 0, true, cast);
     await this.picture.show(this.paint(there), 0);
   }
 

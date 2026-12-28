@@ -7,7 +7,10 @@ card, and takes about five minutes for a picture on four processor cores and 16 
     hf download black-forest-labs/FLUX.2-klein-4B --local-dir model
 
 Every picture that is asked for is in `jobs.json`: the words, the drawings that are looked at, the size and the seed. A
-painting that is there already is not made again. `art.mjs again <name>` puts it aside, and then it comes with another seed."""
+painting that is there already is not made again. `art.mjs again <name>` puts it aside, and then it comes with another seed.
+
+While it paints, names can be written into `queue.txt` in the folder of the plan, one on a line: they come when the others
+are done. An empty file `stop` there ends the work after the picture that is being painted."""
 import gc
 import glob
 import json
@@ -20,6 +23,7 @@ from diffusers import Flux2KleinPipeline
 from PIL import Image
 
 MODEL = os.path.abspath(sys.argv[1])
+SELF = os.path.abspath(__file__)
 os.chdir(sys.argv[2])
 only = sys.argv[3:]
 os.makedirs("paintings", exist_ok=True)
@@ -40,6 +44,11 @@ torch.set_num_threads(int(os.environ.get("THREADS", os.cpu_count() or 4)))
 
 # The words and the picture are done one after the other, because the whole model does not fit in the memory at once.
 words = Flux2KleinPipeline.from_pretrained(MODEL, transformer=None, vae=None, torch_dtype=kind).to(card)
+for job in jobs:
+    size = len(words.tokenizer(job["prompt"])["input_ids"])
+    # The model puts some of its own around them, and what is too much is cut off at the end without a word.
+    if size > 495:
+        sys.exit(f"The words for {job['out']} are too long: {size} pieces, and 495 are read. Shorten them")
 with torch.no_grad():
     asked = {job["prompt"]: words.encode_prompt(job["prompt"], device=card)[0].clone() for job in jobs}
 del words
@@ -62,3 +71,12 @@ for job in jobs:
     painting.save(job["out"] + ".part", "WEBP", quality=95, method=6)
     os.replace(job["out"] + ".part", job["out"])
     print(job["out"], round(time.time() - start), "s", flush=True)
+    if os.path.exists("stop"):
+        os.remove("stop")
+        sys.exit("Stopped, as asked")
+if os.path.exists("queue.txt"):
+    names = open("queue.txt").read().split()
+    os.remove("queue.txt")
+    if names:
+        # Anew from the beginning, because the words need the memory that the brush has now.
+        os.execv(sys.executable, [sys.executable, SELF, MODEL, os.getcwd(), *names])

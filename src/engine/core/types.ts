@@ -343,6 +343,8 @@ export interface Line {
   move?: string;
   /** How others look while this is said, by the names of the figures. */
   others?: Record<string, string>;
+  /** What is heard with it: the name of one of the `sounds`. */
+  sound?: string;
   /**
    * A picture that says the same: the name of one of the `icons`. In a game without words the text is only for those who
    * can not see it.

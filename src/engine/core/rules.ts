@@ -908,6 +908,13 @@ function run<F extends Flags>(
   return turn.finish();
 }
 
+/** Most games have none of these, and `explore` copies millions of states. */
+function eachCopied<T>(all: Readonly<Record<string, T>>, copy: (one: T) => T): Record<string, T> {
+  const copies: Record<string, T> = {};
+  for (const id in all) copies[id] = copy(all[id] as T);
+  return copies;
+}
+
 function clone<F extends Flags>(state: Readonly<GameState<F>>): GameState<F> {
   return {
     ...state,
@@ -915,19 +922,18 @@ function clone<F extends Flags>(state: Readonly<GameState<F>>): GameState<F> {
     items: [...state.items],
     amounts: { ...state.amounts },
     had: [...state.had],
-    boxes: Object.fromEntries(Object.entries(state.boxes).map(([id, inside]) => [id, { ...inside }])),
+    boxes: eachCopied(state.boxes, (inside) => ({ ...inside })),
     seen: [...state.seen],
-    others: Object.fromEntries(
-      Object.entries(state.others).map(([id, one]) => [
-        id,
-        { ...one, items: [...one.items], amounts: { ...one.amounts } },
-      ]),
-    ),
+    others: eachCopied(state.others, (one) => ({
+      ...one,
+      items: [...one.items],
+      amounts: { ...one.amounts },
+    })),
     talk: state.talk && structuredClone(state.talk),
     puzzles: { ...state.puzzles },
     given: [...state.given],
     notes: [...state.notes],
-    signs: Object.fromEntries(Object.entries(state.signs).map(([id, sign]) => [id, { ...sign }])),
+    signs: eachCopied(state.signs, (sign) => ({ ...sign })),
     // Never changed, only made anew.
     mark: state.mark,
     counts: { ...state.counts },

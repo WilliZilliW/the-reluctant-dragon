@@ -73,6 +73,8 @@ const running = await play(
       fast: { urls: [tune([12, 7, 9, 7, 12, 14, 16, 14].map(note), 0.2)], bus: 'music', words: 'fast music' },
       crowd: { urls: [tone(2, () => (Math.random() - 0.5) * 0.1)], bus: 'ambience' },
       thunder: { urls: [tone(1, (t) => (Math.random() - 0.5) * Math.exp(-t * 4))], words: 'thunder' },
+      clink: { urls: [tune([24, 28].map(note), 0.1)] },
+      rustle: { urls: [tone(0.3, () => (Math.random() - 0.5) * 0.2)] },
       wood1: { urls: [thud(120)] },
       wood2: { urls: [thud(105)] },
     },
@@ -131,7 +133,7 @@ const running = await play(
       tagline: 'Somebody can not sleep',
       cover:
         query.get('cover') === 'place'
-          ? { view: 'loft', variant: 'evening' }
+          ? { view: 'loft', variant: 'evening', cast: [{ id: 'ada', x: 1260, y: 960, scale: 1 }] }
           : { picture: COVER, words: 'right' as const },
     }),
     ...(query.has('ending') && {

@@ -33,7 +33,8 @@ import {
 import { figures } from '../src/show/figures';
 
 /**
- * Everything that is painted for this game. The words are chosen with what the first paintings taught: `docs/style.md`.
+ * Everything that is painted for this game. The words are chosen with what the first paintings taught.
+ * `face` is told with every expression as well: what is not told there gets lost there.
  */
 const HILL =
   'On the left, far below, a small village with a church tower in a wide vale, thin smoke rising straight up from every chimney, white roads, orchards. A thatched cottage. A big old flat slab of grey sarsen stone, rough and crooked, with lichen on it. On the left one narrow path of white chalk comes down from the cottage and joins another one from the lower left corner, beside a signpost of bare smooth wood, and both lose themselves in the grass in the middle. On the right a natural dark cave in a broken bank of white chalk with grass hanging over it, and pointed dark junipers. In front of the cave and in the whole lower right corner is unbroken short grass. In front white clover grows wild in loose clumps in the short grass and thins out to all sides. The top of the hill is bare grass against the sky, quiet and deserted.';
@@ -223,7 +224,6 @@ export const plan: ArtPlan = {
         'It is a boy of ten years, a shepherd’s son of long ago: slim, with a friendly thoughtful face, rosy cheeks and brown eyes. His thick tousled straw-coloured hair stands up at the crown.',
       details: [
         'straw-yellow tousled hair that stands up in three tufts at the crown, and covers the upper half of the ears',
-        'brown freckles over the nose and the cheeks',
         'a loose smock of ochre-brown linen that reaches to the knees',
         'rows of fine brown zigzag stitches across the chest of the smock, and two short rows between his shoulders behind',
         'one broad round cream collar on the smock',
@@ -233,6 +233,12 @@ export const plan: ArtPlan = {
         'dark brown breeches that end under the knee',
         'thick grey ribbed stockings',
         'heavy brown leather boots with laces',
+      ],
+      face: [
+        'brown freckles over the nose and the cheeks',
+        'brown eyes',
+        'the smooth rosy cheeks of a boy of ten',
+        'a small round nose',
       ],
       moves: { walk: 8, sits: 1 },
       mouths: ['a', 'o'],
@@ -246,10 +252,14 @@ export const plan: ArtPlan = {
         'scales from the snout to the tail, deep blue on the back, the sides, the legs and the head, turning into tender green on the throat and the belly',
         'two long pointed ears of thin skin stretched between three ribs, blue outside and pale pink inside, laid back over the neck',
         'one row of ochre-yellow pointed plates from the forehead over the back of the head, the neck and the back to the end of the tail',
-        'one small white tooth that looks out of the shut mouth',
-        'big amber eyes',
         'a tail that ends in one yellow spike',
         'big soft paws with four pale claws',
+      ],
+      face: [
+        'big amber eyes',
+        'a broad round snout with two nostrils and a smooth forehead',
+        'one small white tooth at the edge of the upper lip',
+        'deep blue scales that turn into tender green under the chin',
       ],
       // His nods, his fright and his laughter are the painted head, held in other ways (see src/show/looks.ts).
       moves: { 'red-rest': 1, 'red-stands': 1, 'red-rears': 1, 'red-sleeps': 1 },
@@ -271,6 +281,7 @@ export const plan: ArtPlan = {
         'a small folded paper with writing that sticks up behind the belt',
         'a brown leather cuff at each wrist, and bare hands',
       ],
+      face: ['blue eyes', 'the clean-shaven, a little tired face of a man of twenty-five', 'a straight nose'],
       moves: { bows: 1, starts: 1, sits: 1 },
       moods: ['afraid', 'glad', 'sad'],
       mouths: ['a', 'e'],
@@ -281,10 +292,15 @@ export const plan: ArtPlan = {
         'It is an innkeeper of about fifty, short and very round, with a big belly, a double chin, a round nose and brown eyes.',
       details: [
         'a bald smooth head with one ring of brown curls round the back of it',
-        'round red cheeks',
         'a rust-brown shirt with sleeves rolled up over the elbows, and bare forearms',
         'a clean white apron over the belly down to the hem of the shirt, tied with a cream ribbon',
         'grey-brown breeches and dark boots',
+      ],
+      face: [
+        'round red cheeks and a double chin',
+        'brown eyes',
+        'a round nose',
+        'the clean-shaven face of a man of fifty',
       ],
       moods: ['afraid', 'cross'],
       mouths: ['a'],
@@ -299,6 +315,7 @@ export const plan: ArtPlan = {
         'a small round white collar',
         'brown leather shoes',
       ],
+      face: ['big green eyes', 'the round face and the rosy cheeks of a girl of nine', 'a small nose'],
       moves: { walk: 4 },
       mouths: ['a', 'e'],
       sheets: 1,
@@ -313,6 +330,7 @@ export const plan: ArtPlan = {
         'a cream band round the waist',
         'a white collar',
       ],
+      face: ['brown eyes', 'the firm warm face of a woman of forty'],
       moves: { starts: 1, gives: 1 },
       moods: ['glad', 'sad'],
       mouths: ['a'],
@@ -326,6 +344,7 @@ export const plan: ArtPlan = {
         'a brown leather belt with a square brass buckle',
         'brown breeches and brown leather boots',
       ],
+      face: ['dark eyes', 'the lined brown face of a man of sixty'],
       mouths: ['a'],
       sheets: 1,
     },

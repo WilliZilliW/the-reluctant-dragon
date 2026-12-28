@@ -25,7 +25,7 @@ The engine is source code, not a package. A game takes it in as a git submodule 
 
 ```bash
 git submodule add ../adventure-engine.git src/engine
-git -C src/engine checkout v0.4.0
+git -C src/engine checkout v0.5.0
 ```
 
 The smallest game there is:
@@ -173,6 +173,7 @@ The test theatre, `tests/room/theatre.ts` and `theatre-main.ts`, has a small exa
 | Something to read, with pages                                 | `papers` of the game, and `turn.read`                                                              |
 | Rewards                                                       | `rewards` of the game                                                                              |
 | Music, voices and steps                                       | `music`, `voices` and `steps` in `Presentation`                                                    |
+| A sound with a line, or by itself                             | `sound` of a line, and `turn.cue` with the name of a sound                                         |
 | Other languages                                               | `languages` in `Presentation`. `phrase` in `core/phrase.ts` puts names and numbers into a sentence |
 | A dialect, plain words, or the same language in two countries | `like` of a language: it needs only what is different                                              |
 | A word that is drawn into a picture                           | `paint` of a look gets `language` and `say`. `inPictures` in `Presentation` has the words          |
@@ -254,7 +255,7 @@ A game can use these in its own tests:
 - `tools/try.mjs` does single things in a game with the mouse, from the command line. Its beginning lists the steps.
 - `tools/art.mjs` draws what is painted over for a game in any style, and cuts the paintings out again. [docs/art.md](docs/art.md) tells how.
 - `tools/sound.mjs` cuts the sounds and the music of a game out of recordings, refuses licences that do not fit, and writes down where everything is from. As long as a recording is missing it calculates a draft. [docs/sound.md](docs/sound.md) tells how.
-- `tools/find-sound.mjs` looks for recordings that a game may use, in Freesound (as FSD50K), Wikimedia Commons and Incompetech. With `--hear` both listen, by `tools/hear.py` and a free model: which recording fits the words best, and which sound of the game does not sound like what it should be.
+- `tools/find-sound.mjs` looks for recordings that a game may use, in Freesound (as FSD50K) and Incompetech. With `--hear` both listen, by `tools/hear.py` and a free model: which recording fits the words best, and which sound of the game does not sound like what it should be.
 - `tools/record.mjs` tells from the files of players who have tried a test version out where they got stuck and what they tried.
 - `tools/browser.mjs` opens the game in Chrome, also in the middle, and clicks, reads and photographs it.
 - `tools/publish.mjs` builds a game, looks that nothing private is in it, and puts it on GitHub Pages.

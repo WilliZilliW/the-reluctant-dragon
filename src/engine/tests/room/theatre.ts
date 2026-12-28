@@ -68,6 +68,7 @@ export const theatre: GameDef<TheatreFlags> = {
       label: 'book',
       kind: 'look',
       click: (t) => {
+        t.cue('rustle');
         t.read('book');
         t.set({ read: true });
         t.say('The last page is missing.');
@@ -82,7 +83,7 @@ export const theatre: GameDef<TheatreFlags> = {
       kind: 'act',
       click: (t) => {
         t.set({ coins: Math.min(t.state.flags.coins + 1, 3) });
-        t.say(coins(t.state.flags.coins));
+        t.say({ text: coins(t.state.flags.coins), sound: 'clink' });
       },
     },
     {

@@ -1,4 +1,4 @@
-import { both, faded, looped, RATE, type Stereo } from './synth';
+import { band, both, faded, looped, RATE, type Stereo, slowed } from './synth';
 
 /**
  * Real recordings in the plan of the sounds. A recording is known by the page it is from, and nothing goes into a game
@@ -27,6 +27,10 @@ export interface Trimmed {
   fade?: [start: number, end: number];
   /** How much of its end is mixed into its beginning, so that it goes round without a seam. For the background. */
   overlap?: number;
+  /** How fast it goes. At 0.7 it is slower and lower: a man who snores is a dragon. */
+  rate?: number;
+  /** Nothing below so many hertz, against the wind in a recording and the hum of a road. 80 is careful, 200 is for birds. */
+  above?: number;
 }
 
 export const isRecording = (is: unknown): is is Recording =>
@@ -169,10 +173,32 @@ export function blowsIn(whole: Stereo, apart = 0.35): [from: number, to: number]
   });
 }
 
+/** How long nothing is heard at the beginning, in seconds. A step that is late looks wrong. */
+export const lateBy = (whole: Stereo): number => momentsIn(whole)[0]?.[0] ?? 0;
+
+/** Where a tune rests, in seconds: the middle of every half second or more that is far softer than most of it. */
+export function restsIn(whole: Stereo, softer = 12): number[] {
+  const all = levels(whole);
+  const halves = Array.from({ length: Math.floor(all.length / 50) }, (_, n) => {
+    const power = all.slice(n * 50, n * 50 + 50).reduce((sum, level) => sum + 10 ** (level / 10), 0) / 50;
+    return 10 * Math.log10(power);
+  });
+  const most = halves.toSorted((a, b) => a - b)[Math.floor(halves.length / 2)] ?? 0;
+  const found: [number, number][] = [];
+  halves.forEach((level, n) => {
+    if (level > most - softer) return;
+    const last = found.at(-1);
+    if (last && last[1] === n) last[1] = n + 1;
+    else found.push([n, n + 1]);
+  });
+  // The beginning and the end are no rests.
+  return found.filter(([from, to]) => from > 0 && to < halves.length).map(([from, to]) => (from + to) / 4);
+}
+
 /** What the game gets out of a recording. Without `cuts` the silence before and after it goes. */
 export function trimmed(
   whole: Stereo,
-  { cuts, fade = [0.004, 0.06], overlap = 0 }: Trimmed,
+  { cuts, fade = [0.004, 0.06], overlap = 0, rate = 1, above = 0 }: Trimmed,
   which = 0,
 ): Stereo {
   const cut = cuts?.[which];
@@ -182,8 +208,12 @@ export function trimmed(
   // A little air, so that the very beginning is not cut off.
   const [before, after] = cut ? [0, 0] : [0.005, 0.03];
   const [from, to] = [first[0] - before, last[1] + after].map((s) => Math.max(0, Math.round(s * RATE)));
-  const taken = both(whole, (side) => side.slice(from, to));
-  if (taken[0].length === 0) throw new Error(`There is nothing from ${first[0]} to ${last[1]} s`);
+  const cutOut = both(whole, (side) => side.slice(from, to));
+  if (cutOut[0].length === 0) throw new Error(`There is nothing from ${first[0]} to ${last[1]} s`);
+  const taken = both(cutOut, (side) => {
+    const clear = above > 0 ? band(side, above, RATE, 2) : side;
+    return rate === 1 ? clear : slowed(clear, rate);
+  });
   if (overlap === 0) return both(taken, (side) => faded(side, ...fade));
   if (overlap * 3 * RATE > taken[0].length)
     throw new Error('It is too short to go round with so much overlap');
@@ -200,11 +230,27 @@ export const sourcesIn = (made: Record<string, { from?: Recording }>): Recording
     .sort((a, b) => Number(/^cc by/i.test(b.licence)) - Number(/^cc by/i.test(a.licence)));
 };
 
-/** Lines for `credits` of the presentation: what CC BY asks for, and thanks to the others. */
-export const soundCredits = (made: Record<string, { from?: Recording }>): string[] => [
-  ...new Set(
-    sourcesIn(made).map(({ title, by, licence }) =>
-      /^cc by/i.test(licence) ? `“${title}” by ${by}, ${licence}, shortened` : by,
+/**
+ * Lines for `credits` of the presentation. CC BY asks for the title, the maker, the address of both the work and the licence,
+ * and that a change is told. Those who ask for nothing are thanked in one line, that begins with `others`.
+ */
+export function soundCredits(
+  made: Record<string, { from?: Recording }>,
+  others = 'Given away by those who recorded it:',
+): string[] {
+  const all = sourcesIn(made);
+  const named = all.filter(({ licence }) => /^cc by/i.test(licence));
+  const free = new Set(all.filter((one) => !named.includes(one)).flatMap(({ by }) => by.trim() || []));
+  const short = (address: string) => address.replace(/^https:\/\/|\/$/g, '');
+  return [
+    ...new Set(
+      named.map(
+        ({ title, by, licence, page }) => `“${title}” by ${by}, ${licence}, shortened. ${short(page)}`,
+      ),
     ),
-  ),
-];
+    ...[...new Set(named.map(({ licence }) => licence.replace(/^\D*/, '')))]
+      .sort()
+      .map((version) => `CC BY ${version}: creativecommons.org/licenses/by/${version}`),
+    ...(free.size > 0 ? [`${others} ${[...free].join(', ')}`] : []),
+  ];
+}

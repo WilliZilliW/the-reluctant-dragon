@@ -16,8 +16,8 @@ import { politely } from './politely.mjs';
  * With `--hear` it loads those that it has found, listens to them, and puts first what sounds most like these words. It needs
  * a model for that, see `ears.mjs`.
  *
- * The libraries: FSD50K, which has fifty thousand recordings from Freesound, Wikimedia Commons, and for music Incompetech.
- * Their lists are loaded once and kept in `node_modules/.cache`. Commons counts how often one asks, so it can take a minute.
+ * The libraries: FSD50K, which has fifty thousand recordings from Freesound, and for music Incompetech. Their lists are loaded
+ * once and kept in `node_modules/.cache`. Which others ask tools to stay away is in `docs/sound.md`.
  */
 const rest = process.argv.slice(2);
 const numberAfter = (name, other) => (rest.includes(name) ? Number(rest[rest.indexOf(name) + 1]) : other);
@@ -105,12 +105,11 @@ async function fsd50k() {
   // How long they are is seen from the size of the files.
   const sizes = new Map();
   if (found.length > 0) {
-    const answer = await fetch('https://huggingface.co/api/datasets/Fhrozen/FSD50k/paths-info/main', {
+    const answer = await politely('https://huggingface.co/api/datasets/Fhrozen/FSD50k/paths-info/main', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ paths: found.map(({ part, id }) => `clips/${part}/${id}.wav`) }),
     });
-    if (!answer.ok) throw new Error(`${answer.status} from huggingface.co, asked how long the sounds are`);
     for (const { path, size } of await answer.json()) sizes.set(path, size);
   }
   return found.map(({ id, part, title, description, licence, uploader, heard }) => ({
@@ -143,46 +142,6 @@ async function incompetech() {
     file: `https://incompetech.com/music/royalty-free/mp3-royaltyfree/${encodeURIComponent(title)}.mp3`,
     as: `incompetech(${said(title)})`,
   }));
-}
-
-async function commons() {
-  const ask = new URLSearchParams({
-    action: 'query',
-    format: 'json',
-    generator: 'search',
-    gsrsearch: `filetype:audio ${words.join(' ')}`,
-    gsrnamespace: '6',
-    gsrlimit: '20',
-    prop: 'imageinfo',
-    iiprop: 'url|extmetadata|size',
-  });
-  const { query } = await (await politely(`https://commons.wikimedia.org/w/api.php?${ask}`)).json();
-  return Object.values(query?.pages ?? {})
-    .sort((a, b) => a.index - b.index)
-    .flatMap(({ title, imageinfo: [info] }) => {
-      const { LicenseShortName, Artist, ImageDescription } = info.extmetadata ?? {};
-      const licence = plain(LicenseShortName?.value).replace(/^CC0.*/, 'CC0');
-      // Somebody who says the word is not the sound of the thing.
-      if (/^File:(LL-|[A-Z][a-z]-.*-)/.test(title)) return [];
-      if (!/^(CC0|Public domain|CC BY \d\.\d)$/i.test(licence)) return [];
-      const one = {
-        page: info.descriptionurl,
-        title: title.replace(/^File:|\.\w+$/g, ''),
-        by: plain(Artist?.value),
-        licence: licence.replace(/^Public/, 'public'),
-        file: info.url.split('?')[0],
-      };
-      return [
-        {
-          ...one,
-          about: plain(ImageDescription?.value).slice(0, 120),
-          seconds: Math.round(info.duration ?? 0),
-          as: `{ ${Object.entries(one)
-            .map(([key, value]) => `${key}: ${said(value)}`)
-            .join(', ')} }`,
-        },
-      ];
-    });
 }
 
 const like = rest.includes('--hear') ? rest[rest.indexOf('--hear') + 1] : undefined;
@@ -232,8 +191,8 @@ async function heard(all) {
 }
 
 const libraries = rest.includes('--music')
-  ? { Incompetech: incompetech, 'Wikimedia Commons': commons }
-  : { 'Freesound, in FSD50K': fsd50k, 'Wikimedia Commons': commons };
+  ? { Incompetech: incompetech }
+  : { 'Freesound, in FSD50K': fsd50k };
 for (const [library, search] of Object.entries(libraries)) {
   console.log(`\n${library}`);
   const found = await search().catch((error) => {

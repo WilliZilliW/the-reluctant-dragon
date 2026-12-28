@@ -6,9 +6,11 @@ import {
   blowsIn,
   fileOf,
   freesound,
+  lateBy,
   licenceProblem,
   mayFetch,
   momentsIn,
+  restsIn,
   soundCredits,
   trimmed,
 } from '../core/recordings';
@@ -291,6 +293,52 @@ describe('recordings', () => {
     expect(() => trimmed([new Float64Array(99), new Float64Array(99)], {})).toThrow(/silent/);
   });
 
+  it('go slower and lower, and lose what hums under them', () => {
+    const crossings = ([left]: Stereo) =>
+      left.filter((x, i) => i > 0 && x >= 0 && (left[i - 1] as number) < 0).length;
+    const seconds = ([left]: Stereo) => left.length / RATE;
+    const sung = shaped(2, (t) => Math.sin(2 * Math.PI * 400 * t) * 0.5);
+    const cuts: [number, number][] = [[0.5, 1.5]];
+    const slow = trimmed([sung, sung], { cuts, rate: 0.5 });
+    expect(seconds(slow)).toBeCloseTo(2, 3);
+    expect(crossings(slow) / seconds(slow)).toBeCloseTo(200, -1);
+    const fast = trimmed([sung, sung], { cuts, rate: 2 });
+    expect(seconds(fast)).toBeCloseTo(0.5, 3);
+    expect(crossings(fast) / seconds(fast)).toBeCloseTo(800, -1);
+    const humming = shaped(2, (t) => Math.sin(2 * Math.PI * 30 * t) * 0.5);
+    const loud = ([left]: Stereo) => Math.hypot(...left.slice(RATE / 4, RATE / 2));
+    expect(loud(trimmed([humming, humming], { cuts, above: 150 }))).toBeLessThan(
+      loud(trimmed([humming, humming], { cuts })) / 100,
+    );
+    expect(loud(trimmed([sung, sung], { cuts, above: 80 }))).toBeGreaterThan(
+      loud(trimmed([sung, sung], { cuts })) * 0.98,
+    );
+  });
+
+  it('tell where they begin, and a tune where it rests', () => {
+    expect(lateBy(twoKnocks())).toBeGreaterThan(0.5);
+    expect(lateBy(trimmed(twoKnocks(), {}))).toBeLessThan(0.02);
+    const tune = shaped(8, (t) => Math.sin(2 * Math.PI * 300 * t) * (t > 4 && t < 5 ? 0.01 : 0.5));
+    expect(restsIn([tune, tune])).toEqual([4.5]);
+  });
+
+  it('are cut into several pieces of the same tune', () => {
+    const cuts: [number, number][] = [
+      [0, 20],
+      [20, 44],
+    ];
+    const plan = {
+      out: '',
+      made: '',
+      music: { tale: { is: birds, beat: 120, cuts, rate: 0.5, words: 'a harp' } },
+    };
+    const jobs = soundJobs(plan);
+    expect(jobs.map(({ name }) => name)).toEqual(['tale-1', 'tale-2']);
+    // Slower, so a bar of four beats takes four seconds.
+    expect(jobs.map(madeBar)).toEqual([4, 4]);
+    expect(likesIn(plan, ['tale-1', 'tale-2'])).toEqual({ 'tale-1': 'a harp', 'tale-2': 'a harp' });
+  });
+
   it('are heard where something happens, and not where the room only hisses', () => {
     const by = chance(3);
     const [left, right] = twoKnocks();
@@ -408,7 +456,12 @@ describe('recordings', () => {
 
   it('name those first who have to be named, and everybody once', () => {
     const made = { a: { from: door }, b: { from: birds }, c: { from: door }, d: {} };
-    expect(soundCredits(made)).toEqual(['“Birds in May” by Ann, CC BY 4.0, shortened', 'Joe']);
+    expect(soundCredits(made)).toEqual([
+      `“Birds in May” by Ann, CC BY 4.0, shortened. ${birds.page.slice(8)}`,
+      'CC BY 4.0: creativecommons.org/licenses/by/4.0',
+      'Given away by those who recorded it: Joe',
+    ]);
+    expect(soundCredits({ a: { from: door } }, 'Thanks to')).toEqual(['Thanks to Joe']);
   });
 });
 

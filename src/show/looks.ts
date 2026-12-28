@@ -8,7 +8,6 @@ import type { Facts, State } from '../game/state';
 import { figures } from './figures';
 import full from './full.json';
 import { letters } from './sign';
-import { drawingOf, drawnIcon, fetchDrawings } from './unpainted';
 
 const cut = full as unknown as Cut;
 const folder = `${import.meta.env.BASE_URL}art/full/`;
@@ -97,6 +96,7 @@ const watercolour = painted<Facts>({
   game,
   picture: pictureOf,
   shows: isSeen,
+  drawings: async () => (await import('../../art/plan')).plan,
 });
 
 /** Whether something is there now that comes and goes. It follows what can be clicked there and what is said about it. */
@@ -169,12 +169,8 @@ let people: Record<string, DrawnPuppet> | undefined;
 export const arts: Art<Facts>[] = [
   {
     ...watercolour,
-    load: async (state, progress) => {
-      await fetchDrawings();
-      await watercolour.load(state, progress);
-    },
     paint: (state, changes, spoken) => {
-      const picture = watercolour.paint(state, changes, spoken) ?? drawingOf(pictureOf(state), state, isSeen);
+      const picture = watercolour.paint(state, changes, spoken);
       if (!picture || !isSeen(state, 'banner')) return picture;
       const key = `${picture.key} ${spoken.language}`;
       const known = signed.get(key);
@@ -201,7 +197,4 @@ export const arts: Art<Facts>[] = [
   },
 ];
 
-export const icons = {
-  ...Object.fromEntries(Object.keys(game.items).map((id) => [id, () => drawnIcon(id)])),
-  ...iconsOf(cut, folder),
-};
+export const icons = iconsOf(cut, folder);

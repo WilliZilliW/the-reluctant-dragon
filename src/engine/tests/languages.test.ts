@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { formsOf, gapsIn, type Texts, wordsOf } from '../core/phrase';
 import { review } from '../core/review';
 import { newGame } from '../core/rules';
-import { scriptOf, tableOf, untranslated } from '../core/texts';
+import { type Entry, filledFrom, readingOf, scriptOf, tableOf, untranslated } from '../core/texts';
 import { understand } from '../core/typed';
 import type { GameDef } from '../core/types';
 import { type Language, Tongue } from '../view/tongue';
@@ -279,6 +279,48 @@ describe('the script of a game', () => {
         .filter((l) => !l.includes('// It was')),
     ).toEqual(table.split('\n').filter((l) => !l.includes('// It was')));
     expect(untranslated(read, needed)).toContain('missing: Do you want to hear a story?');
+  });
+});
+
+describe('a table that is written and read by itself', () => {
+  const script: Entry[] = [
+    { text: 'A lamp.', at: 'yard, lamp' },
+    { text: 'No.\nNever.', at: 'yard, lamp', who: 'Ann', about: 'stone' },
+    { text: '= is a sign', at: 'yard, lamp', about: 'stone' },
+    { text: 'the lamp', at: 'names' },
+  ];
+  const table: Texts = {
+    'A lamp.': '"Lamppu", sanoo hän.',
+    'No.\nNever.': 'Ei.\nEi ikinä.',
+    'the lamp': { name: 'lamppu', all: 'lampulle' },
+  };
+
+  it('has a line for each text, with who says it and about what', () => {
+    expect(readingOf(script, table)).toBe(
+      [
+        '## yard, lamp',
+        JSON.stringify('"Lamppu", sanoo hän.'),
+        '// Ann, about stone',
+        'Ei.\\nEi ikinä.',
+        '// about stone',
+        '= = is a sign',
+        '',
+        '## names',
+        '{"name":"lamppu","all":"lampulle"}',
+        '',
+      ].join('\n'),
+    );
+  });
+
+  it('comes back the same', () => {
+    expect(filledFrom(script, readingOf(script, table))).toEqual(table);
+    expect(filledFrom(script, '## names\nlyhty', table)).toEqual({ ...table, 'the lamp': 'lyhty' });
+  });
+
+  it('does not take lines that would move everything after them', () => {
+    expect(() => filledFrom(script, '## yard, lamp\nLamppu.\n')).toThrow('has 3 texts, and here are 1 lines');
+    expect(() => filledFrom(script, '## gate\nPortti.\n')).toThrow('no place "gate"');
+    expect(() => filledFrom(script, 'Lamppu.')).toThrow('below no place');
   });
 });
 

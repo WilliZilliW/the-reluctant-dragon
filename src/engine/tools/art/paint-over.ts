@@ -193,7 +193,12 @@ function paperRound(pixels: Uint8ClampedArray, mask: Uint8ClampedArray): Lab {
 }
 
 /** All pixels that hang together with one of `from` and are `like` it. */
-function flood(w: number, h: number, from: Iterable<number>, like: (i: number) => boolean): Uint8Array {
+export function flood(
+  w: number,
+  h: number,
+  from: Iterable<number>,
+  like: (i: number) => boolean,
+): Uint8Array {
   const reached = new Uint8Array(w * h);
   const next: number[] = [];
   const visit = (i: number) => {
@@ -210,6 +215,36 @@ function flood(w: number, h: number, from: Iterable<number>, like: (i: number) =
     if (i < w * (h - 1)) visit(i + w);
   }
   return reached;
+}
+
+/**
+ * One spot: the pixels that hang together with this one and are `like` it. They are marked in `seen`, and what is marked
+ * there already does not belong to it. There are thousands of small ones in a painting, so nothing here may look at the
+ * whole picture.
+ */
+function spotAt(
+  w: number,
+  h: number,
+  from: number,
+  seen: Uint8Array,
+  like: (i: number) => boolean,
+): number[] {
+  const spot: number[] = [];
+  const visit = (i: number) => {
+    if (seen[i] || !like(i)) return;
+    seen[i] = 1;
+    spot.push(i);
+  };
+  visit(from);
+  for (let n = 0; n < spot.length; n++) {
+    const i = spot[n] as number;
+    const x = i % w;
+    if (x > 0) visit(i - 1);
+    if (x < w - 1) visit(i + 1);
+    if (i >= w) visit(i - w);
+    if (i < w * (h - 1)) visit(i + w);
+  }
+  return spot;
 }
 
 export interface CutOut {
@@ -312,12 +347,7 @@ function leaks(w: number, h: number, outside: Uint8Array, drawn: (i: number) => 
   const found: number[] = [];
   for (let i = 0; i < room.length; i++) {
     if (!room[i] || seen[i]) continue;
-    const pocket: number[] = [];
-    flood(w, h, [i], (n) => room[n] === 1 && !seen[n]).forEach((is, n) => {
-      if (!is) return;
-      seen[n] = 1;
-      pocket.push(n);
-    });
+    const pocket = spotAt(w, h, i, seen, (n) => room[n] === 1);
     // A window between an arm and the body has a narrow way in too, but there nothing was drawn.
     if (pocket.filter(drawn).length < pocket.length * 0.8) continue;
     const whole = new Set<number>();
@@ -373,18 +403,9 @@ export function cutOut(
   const seen = new Uint8Array(outside);
   for (let i = 0; i < seen.length; i++) {
     if (seen[i] || distance(i) >= 6) continue;
-    const hole = flood(w, h, [i], (n) => !seen[n] && isPaper(n));
-    let [size, covered] = [0, 0];
-    hole.forEach((is, n) => {
-      if (!is) return;
-      size++;
-      if ((drawing[n * 4 + 3] as number) > 128) covered++;
-      seen[n] = 1;
-    });
-    if (size > 40 && covered < size * 0.5)
-      hole.forEach((is, n) => {
-        if (is) outside[n] = 1;
-      });
+    const hole = spotAt(w, h, i, seen, isPaper);
+    const covered = hole.filter((n) => (drawing[n * 4 + 3] as number) > 128).length;
+    if (hole.length > 40 && covered < hole.length * 0.5) for (const n of hole) outside[n] = 1;
   }
   if (stands) {
     let [top, bottom] = [h, 0];

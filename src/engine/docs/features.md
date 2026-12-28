@@ -211,6 +211,7 @@ Everything in the first two groups is built. What is still missing has a ✗ or 
 | Music that goes on, changes softly, and has a volume of its own | All | ✓ `music`. It can wait for the end of a bar, and go on on other instruments | |
 | Volumes for speech | All | ✓ | |
 | Steps, with a sound for each ground | A, C | ✓ `steps` | |
+| A sound that belongs to a line | Not looked up | ✓ `sound` of a line | |
 | Recordings found in free libraries, cut, brought to the same loudness, and listened to by a model, with their licences written down | Not looked up | ✓ `tools/sound.mjs`, `tools/find-sound.mjs`, `tools/hear.py` | |
 | Other languages: every word of the game and of the buttons | All: a table to translate, changed while playing | ✓ `languages`, changed while playing. `tools/texts.mjs` collects the table. Nobody who reads from right to left has looked at such a language yet | |
 | Variants of a language: a dialect, plain words, the same language in two countries | Not looked up | ✓ `like` of a language | |

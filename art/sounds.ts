@@ -50,6 +50,8 @@ export const plan: SoundPlan = {
       is: freesound('dev/216368', 'Snoring.wav', 'RSilveira_88', 'CC BY 3.0'),
       cuts: [[0, 17.2]],
       overlap: 0.3,
+      // A man snores here. Slower and lower he is as big as a barn.
+      rate: 0.65,
       words: 'the dragon snores',
       like: 'slow deep snoring',
     },

@@ -267,8 +267,8 @@ Not heard: the hens' feet, the dragon's feet, the puzzle with the poem.
 
 ## Not done yet, not tested, not good enough
 
-- Played by people: 0. The maker has read the Finnish. Nobody has played it but the one who wrote it, and the tools.
-- **The pictures are drawings that are to be painted over** (`src/show/unpainted.ts`, a placeholder). The look is chosen: the rich watercolour. Painted so far: the dragon lying down with and without the flannel, and the Boy from three sides, who has to be painted again because he had a pocket on his back. None of it is in the game yet. No place, no other figure, no thing is painted. The opening screen shows the hill, so it is a drawing as well.
+- Played by people: 0. Another session has read the Finnish. Nobody has played it but the one who wrote it, and the tools.
+- **The pictures are drawings that are to be painted over** (`drawings` of the look, a placeholder). The look is chosen: the rich watercolour. Painted so far: the dragon lying down with and without the flannel, and the Boy from three sides, who has to be painted again because he had a pocket on his back. None of it is in the game yet. No place, no other figure, no thing is painted. The opening screen shows the hill, so it is a drawing as well.
 - **No person has heard the sounds.** A model has listened to each of them alone (`npm run sounds -- --hear`), and a script has looked that each is played where it belongs. How they are together, whether something is too loud, comes too often or is not beautiful, nobody knows. The model is least sure of the snort, the dry leaves (which stand in for straw and bracken), the cloth (a quilt) and the shutter (which is a door).
 - When the dragon wakes on the last night he has a position of his own, `one eye`, and then the ones of the rest and of standing with the flannel. All three have to be among his paintings.
 - The time is not measured (see "How large it is").

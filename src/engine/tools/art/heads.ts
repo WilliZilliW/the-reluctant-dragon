@@ -2,7 +2,7 @@ import { apartFrom, type Lab } from '../../core/colour';
 import { headIn, headParts, poseOf, type Shot } from '../../core/film';
 import type { DrawnPuppet } from '../../view/figures';
 import { stamp } from '../../view/plain';
-import { blurred, boundsOf, canvasOf, labAt, pixelsOf } from './paint-over';
+import { blurred, boundsOf, canvasOf, flood, labAt, pixelsOf } from './paint-over';
 
 /**
  * A painted figure is cut in two at the neck, so that every one of its faces can be put on every one of its positions. The
@@ -22,19 +22,141 @@ export function farFrom(canvas: HTMLCanvasElement): Float32Array {
   const { width: w, height: h } = canvas;
   const pixels = pixelsOf(canvas);
   const far = Float32Array.from({ length: w * h }, (_, i) => ((pixels[i * 4 + 3] as number) > 128 ? 0 : 1e6));
-  const look = (i: number, x: number, y: number, way: 1 | -1) => {
-    const from = (dx: number, dy: number, more: number) => {
-      if (x + dx < 0 || x + dx >= w || y + dy < 0 || y + dy >= h) return;
-      far[i] = Math.min(far[i] as number, (far[i + dy * w + dx] as number) + more);
-    };
-    from(-way, 0, 1);
-    from(0, -way, 1);
-    from(-way, -way, Math.SQRT2);
-    from(way, -way, Math.SQRT2);
+  // Once down and once up. This runs over millions of points, so it is written out.
+  const nearer = (i: number, from: number, more: number) => {
+    const one = (far[from] as number) + more;
+    if (one < (far[i] as number)) far[i] = one;
   };
-  for (let i = 0; i < far.length; i++) look(i, i % w, Math.floor(i / w), 1);
-  for (let i = far.length - 1; i >= 0; i--) look(i, i % w, Math.floor(i / w), -1);
+  for (let y = 0, i = 0; y < h; y++)
+    for (let x = 0; x < w; x++, i++) {
+      if (far[i] === 0) continue;
+      if (x > 0) nearer(i, i - 1, 1);
+      if (y === 0) continue;
+      nearer(i, i - w, 1);
+      if (x > 0) nearer(i, i - w - 1, Math.SQRT2);
+      if (x < w - 1) nearer(i, i - w + 1, Math.SQRT2);
+    }
+  for (let y = h - 1, i = w * h - 1; y >= 0; y--)
+    for (let x = w - 1; x >= 0; x--, i--) {
+      if (far[i] === 0) continue;
+      if (x < w - 1) nearer(i, i + 1, 1);
+      if (y === h - 1) continue;
+      nearer(i, i + w, 1);
+      if (x < w - 1) nearer(i, i + w + 1, Math.SQRT2);
+      if (x > 0) nearer(i, i + w - 1, Math.SQRT2);
+    }
   return far;
+}
+
+/** A painted collar can stand this much higher than the drawn one, as a part of the height of the figure. */
+const COLLAR = 0.05;
+/** As far as this from the neck it is looked up which colours the head has there, and which the clothes. */
+const ROUND_NECK = 0.1;
+
+/**
+ * Which points round the neck belong to the head. The drawing alone does not tell: a painter lets the collar stand higher,
+ * and a piece of it would nod with the head and leave a gap in the coat. So where both are near, the colour decides: that of
+ * what is surely head, or that of what is surely not. Where both have the same one, as a tree has, the drawing decides.
+ */
+function byColour(
+  pixels: Uint8ClampedArray,
+  [w, h]: [number, number],
+  [head, rest]: [Float32Array, Float32Array],
+  above: (i: number) => number,
+  toNeck: (i: number) => number,
+  tall: number,
+): Uint8Array {
+  const [room, round] = [COLLAR * tall, ROUND_NECK * tall];
+  const full = (i: number) => (pixels[i * 4 + 3] as number) > 128;
+  const isUnsure = (i: number) =>
+    above(i) > 0 && (head[i] as number) < room && (rest[i] as number) < room && full(i);
+  const counts = [new Map<string, number>(), new Map<string, number>()] as const;
+  const all = [0, 0] as [number, number];
+  const cellOf = (i: number) => labAt(pixels, i * 4).map((c) => Math.round(c / 7));
+  const near: number[] = [];
+  for (let i = 0; i < w * h; i++) {
+    if (!full(i) || toNeck(i) > round) continue;
+    if (isUnsure(i)) {
+      near.push(i);
+      continue;
+    }
+    const which = above(i) > 0 && (head[i] as number) < (rest[i] as number) ? 0 : 1;
+    // Only what the drawing has there as well is certain.
+    if (((which === 0 ? head : rest)[i] as number) > 0) continue;
+    const cell = cellOf(i).join();
+    counts[which].set(cell, (counts[which].get(cell) ?? 0) + 1);
+    all[which]++;
+  }
+  const belongs = Uint8Array.from({ length: w * h }, (_, i) =>
+    Number(above(i) > 0 && (head[i] as number) < (rest[i] as number)),
+  );
+  if (all[0] < 50 || all[1] < 50) return belongs;
+  /** How much of the head, or of the rest, has about this colour. */
+  const partOf = (which: 0 | 1, [a, b, c]: number[]) => {
+    let sum = 0;
+    for (const x of [-1, 0, 1])
+      for (const y of [-1, 0, 1])
+        for (const z of [-1, 0, 1])
+          sum += counts[which].get(`${(a as number) + x},${(b as number) + y},${(c as number) + z}`) ?? 0;
+    return sum / all[which] + 0.002;
+  };
+  const says = new Float32Array(w * h);
+  for (const i of near) {
+    const cell = cellOf(i);
+    const colour = Math.log(partOf(0, cell) / partOf(1, cell));
+    says[i] = colour + (((rest[i] as number) - (head[i] as number)) / room) * 1.2;
+  }
+  // One point alone can be anything. So those round it are asked too.
+  const wide = Math.max(Math.round(tall * 0.006), 1);
+  const isNear = new Set(near);
+  const ofHead = new Uint8Array(belongs);
+  for (const i of near) {
+    let sum = 0;
+    for (let y = -wide; y <= wide; y++)
+      for (let x = -wide; x <= wide; x++) if (isNear.has(i + y * w + x)) sum += says[i + y * w + x] as number;
+    ofHead[i] = Number(sum > 0);
+  }
+  // Whatever does not hang together with its own side is a light on the cloth, or a shadow on the skin.
+  const sure = (which: number) =>
+    (function* () {
+      for (let i = 0; i < w * h; i++) if (full(i) && !isNear.has(i) && belongs[i] === which) yield i;
+    })();
+  const [mine, others] = [1, 0].map((which) =>
+    flood(w, h, sure(which), (i) => full(i) && ofHead[i] === which),
+  ) as [Uint8Array, Uint8Array];
+  for (const i of near) {
+    if (ofHead[i] && !mine[i]) ofHead[i] = 0;
+    else if (!ofHead[i] && !others[i]) ofHead[i] = 1;
+  }
+  return ofHead;
+}
+
+/** So far a head goes on under the clothes, as a part of the height of the figure. Whoever nods shows no gap then. */
+const UNDER = 0.015;
+
+/** A head that goes on under the rest of the figure, with the colours that it has at its edge. */
+function reaching(head: HTMLCanvasElement, whole: HTMLCanvasElement, far: number): HTMLCanvasElement {
+  const { width: w, height: h } = head;
+  const covered = pixelsOf(whole);
+  return canvasOf(w, h, (ctx) => {
+    ctx.drawImage(head, 0, 0);
+    const data = ctx.getImageData(0, 0, w, h);
+    const to = data.data;
+    const has = (i: number) => (to[i * 4 + 3] as number) > 200;
+    let edge = Array.from({ length: w * h }, (_, i) => i).filter(has);
+    for (let step = 0; step < far && edge.length > 0; step++) {
+      const next: number[] = [];
+      for (const i of edge)
+        for (const n of [i % w > 0 ? i - 1 : -1, i % w < w - 1 ? i + 1 : -1, i - w, i + w]) {
+          if (n < 0 || n >= w * h || has(n) || (covered[n * 4 + 3] as number) < 250) continue;
+          to.set(to.subarray(i * 4, i * 4 + 4), n * 4);
+          to[n * 4 + 3] = 255;
+          next.push(n);
+        }
+      edge = next;
+    }
+    ctx.putImageData(data, 0, 0);
+  });
 }
 
 /** The head and the rest of a painted figure. A hand before the face stays with the rest. Nothing for whoever has no head. */
@@ -59,14 +181,17 @@ export function inTwo(
   ) as [Float32Array, Float32Array];
   const neck: [number, number] = [joint[0] + held.at[0] * density, joint[1] + held.at[1] * density];
   const angle = (held.turn * Math.PI) / 180;
+  const from = (i: number): [number, number] => [(i % w) - neck[0], Math.floor(i / w) - neck[1]];
+  // Whatever is below the joint is the collar, also where the drawing has the neck in front of it.
+  const above = (i: number) => {
+    const [dx, dy] = from(i);
+    return dx * Math.sin(angle) - dy * Math.cos(angle);
+  };
+  const toNeck = (i: number) => Math.hypot(...from(i));
+  const mineOf = byColour(pixelsOf(source), [w, h], [head, rest], above, toNeck, puppet.tall * density);
   const belongs = canvasOf(w, h, (ctx) => {
     const data = ctx.createImageData(w, h);
-    for (let i = 0; i < w * h; i++) {
-      // Whatever is below the joint is the collar, also where the drawing has the neck in front of it.
-      const [dx, dy] = [(i % w) - neck[0], Math.floor(i / w) - neck[1]];
-      const above = dx * Math.sin(angle) - dy * Math.cos(angle);
-      data.data[i * 4 + 3] = above > 0 && (head[i] as number) < (rest[i] as number) ? 255 : 0;
-    }
+    for (let i = 0; i < w * h; i++) data.data[i * 4 + 3] = mineOf[i] ? 255 : 0;
     ctx.putImageData(data, 0, 0);
   });
   const soft = pixelsOf(blurred(belongs, 1));
@@ -80,8 +205,17 @@ export function inTwo(
     });
   return {
     // It lies behind the rest, and reaches a little under it.
-    head: { source: share((part) => (part > 0.02 ? 1 : 0)), joint: neck, density },
-    body: share((part) => 1 - part),
+    head: {
+      source: reaching(
+        share((part) => (part > 0.5 ? 1 : 0)),
+        source,
+        UNDER * puppet.tall * density,
+      ),
+      joint: neck,
+      density,
+    },
+    // Solid up to the edge, or one looks through both of them there.
+    body: share((part) => Math.min((1 - part) * 2, 1)),
     ...held,
   };
 }

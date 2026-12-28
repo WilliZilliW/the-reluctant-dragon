@@ -23,6 +23,8 @@ const repository = (name: string, origin: string) => {
     'commit.gpgsign': 'false',
     'tag.gpgsign': 'false',
     'push.recurseSubmodules': 'no',
+    // Where this is on, git tells of a failure that is none.
+    'push.negotiate': 'false',
   }))
     git(at, 'config', key, value);
   git(at, 'remote', 'add', 'origin', join(folder, origin));

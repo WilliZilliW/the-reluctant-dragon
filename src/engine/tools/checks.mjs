@@ -184,6 +184,20 @@ const checks = {
     );
     await game.point(...(await middleOf(game, '.hud-journal')));
     await game.until('document.querySelector(".cursor .label").textContent === "Notes and hints (J)"');
+    // At the upper edge of the window the name is still whole, and so it is beside something in the hand.
+    for (const held of [false, true]) {
+      const top = await game.run(`(() => {
+        const cursor = document.querySelector('.cursor');
+        const [item, name] = [cursor.querySelector('.held'), cursor.querySelector('.label')];
+        const before = [item.hidden, name.hidden, name.textContent];
+        [item.hidden, name.hidden, name.textContent] = [${!held}, false, 'a name'];
+        window.dispatchEvent(new PointerEvent('pointermove', { clientX: 600, clientY: 2, bubbles: true }));
+        const { top } = name.getBoundingClientRect();
+        [item.hidden, name.hidden, name.textContent] = before;
+        return top;
+      })()`);
+      assert.ok(top >= 0, `The name is cut at the upper edge: ${top}`);
+    }
     await game.press('j');
     await game.until('document.querySelector(".journal-panel")?.getAttribute("aria-label") === "Notes"');
     assert.equal(await game.run('document.querySelector(".book .page h2").textContent'), 'What is here');
@@ -927,6 +941,58 @@ const artChecks = {
       [255, 255, 0, 0],
       [255, 255, 255, 0],
     ]);
+  },
+  async 'a coat keeps its colour, and its collar does not nod with the head'(game) {
+    const seen = await game.run(`(async () => {
+      const { dressed, stamp } = await import('/view/plain.ts');
+      const { canvasOf } = await import('/tools/art/paint-over.ts');
+      const { evened, stuffsOf } = await import('/tools/art/even.ts');
+      const { inTwo } = await import('/tools/art/heads.ts');
+      const bones = [
+        { id: 'head', at: [0, -120], box: { w: 60, h: 80, joint: [30, 80] }, shows: ['plain'] },
+        { id: 'body', at: [0, 0], box: { w: 80, h: 120, joint: [40, 120] }, shows: ['plain'] },
+      ];
+      const doll = dressed({ tall: 200, moves: { rest: { ms: 1000, frames: [[0, {}]] } }, bones }, (ctx, { id, box }) => {
+        ctx.fillStyle = id === 'head' ? '#e0a880' : '#3c5a8c';
+        ctx.fillRect(0, 0, box.w, box.h);
+      });
+      const shot = { name: 'rest', move: 'rest', at: 0 };
+      // The painter lets the collar stand higher than it was drawn, and puts a brass button on the coat.
+      const painted = (coat) => ({
+        source: canvasOf(240, 440, (ctx) => {
+          stamp(ctx, doll, {}, 120, 420, 2);
+          ctx.fillStyle = coat;
+          ctx.fillRect(40, 180, 160, 240);
+          ctx.fillRect(60, 166, 120, 16);
+          ctx.fillStyle = '#d0a030';
+          ctx.fillRect(110, 300, 16, 16);
+        }),
+        joint: [120, 420],
+        density: 2,
+      });
+      const [first, bright] = [painted('#3c5a8c'), painted('#2a5cc0')];
+      const at = (canvas, x, y) => [...canvas.getContext('2d').getImageData(x, y, 1, 1).data];
+      const { canvas } = evened(doll, shot, bright, stuffsOf(doll, shot, first));
+      const { head, body } = inTwo(doll, shot, first);
+      return {
+        coat: at(canvas, 70, 340),
+        button: at(canvas, 118, 308),
+        skin: at(canvas, 120, 80),
+        collar: at(body, 120, 172),
+        chin: at(body, 120, 150),
+        face: at(head.source, 120, 150),
+        // Under the collar the head goes on in its own colour.
+        neck: at(head.source, 120, 168),
+      };
+    })()`);
+    const near = (is, wanted) => is.every((one, i) => Math.abs(one - wanted[i]) < 26);
+    assert.ok(near(seen.coat, [0x3c, 0x5a, 0x8c, 255]), `the coat is ${seen.coat}`);
+    assert.ok(near(seen.button, [0xd0, 0xa0, 0x30, 255]), `the button is ${seen.button}`);
+    assert.ok(near(seen.skin, [0xe0, 0xa8, 0x80, 255]), `the skin is ${seen.skin}`);
+    assert.ok(near(seen.collar, [0x3c, 0x5a, 0x8c, 255]), `the collar is ${seen.collar}`);
+    assert.equal(seen.chin[3], 0, 'the chin stayed on the body');
+    assert.ok(near(seen.face, [0xe0, 0xa8, 0x80, 255]), `the face is ${seen.face}`);
+    assert.ok(near(seen.neck, [0xe0, 0xa8, 0x80, 255]), `under the collar is ${seen.neck}`);
   },
   async 'a shining forehead stays on the head, and one sees through under an arm'(game) {
     const seen = await game.run(`(async () => {

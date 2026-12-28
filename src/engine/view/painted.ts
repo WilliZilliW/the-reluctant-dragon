@@ -1,6 +1,8 @@
 import { hotspotsFor } from '../core/rules';
 import type { Flags, GameDef, GameState } from '../core/types';
 import type { Art } from '../play';
+import type { ArtPlan } from './art-plan';
+import { drawingsOf } from './drawings';
 import type { DrawnPuppet } from './figures';
 import { type Film, fromFilm } from './films';
 import type { Layer } from './layers';
@@ -23,6 +25,8 @@ export interface Cut {
   items?: string[];
   /** The sheets of every figure that is painted whole. */
   films?: Record<string, { name: string; film: Film }[]>;
+  /** What is in the plan and has no painting yet: `place-yard`, `thing-yard-key`, `item-key`. */
+  open?: string[];
 }
 type Box = [x: number, y: number, w: number, h: number];
 
@@ -43,6 +47,13 @@ export interface Painted<F extends Flags> {
    */
   shows?: (state: Readonly<GameState<F>>, thing: string) => boolean;
   game?: GameDef<F>;
+  /**
+   * Fetches the plan of the paintings, with an `import` that happens only then. Places, things and carried things that
+   * are not painted yet are then seen as they were drawn for the painter. The engine draws them from what can be clicked
+   * without this. It is not fetched any more when everything is painted. A game may only `import()` its plan and never
+   * import it at the top of a file, because a plan draws its figures at once, and tests have nothing to draw on.
+   */
+  drawings?: () => Promise<ArtPlan>;
   look?: Partial<Look>;
 }
 
@@ -87,6 +98,7 @@ export function painted<F extends Flags>(of: Painted<F>): Art<F> {
     ...Object.keys(cut.places[place]?.things ?? {}).map((id) => `thing-${place}-${id}`),
   ];
   const image = (name: string) => here.get(name) as HTMLImageElement;
+  const drawings = of.drawings && drawingsOf(of.drawings);
   const shows =
     of.shows ??
     ((state: Readonly<GameState<F>>, thing: string) =>
@@ -125,14 +137,18 @@ export function painted<F extends Flags>(of: Painted<F>): Art<F> {
   });
   const pictures = new Map<string, Picture>();
   const make = (place: string, state: Readonly<GameState<F>>): Picture => {
-    const seen = Object.entries(cut.places[place]?.things ?? {}).filter(([id]) => shows(state, id));
-    const name = [place, ...seen.map(([id]) => id)].join(' ');
+    const { size, layers, things = {} } = cut.places[place] as Cut['places'][string];
+    const seen = Object.entries(things).filter(([id]) => shows(state, id));
+    // The place is painted, and something that comes and goes in it is not yet.
+    const drawn = (drawings?.things(place) ?? []).filter((id) => !things[id] && shows(state, id));
+    const name = [place, ...seen.map(([id]) => id), ...drawn].join(' ');
     const known = pictures.get(name);
     if (known) return known;
-    const { size, layers } = cut.places[place] as Cut['places'][string];
     const [w, h] = size;
+    const more = drawn.flatMap((id) => drawings?.thing(place, id) ?? []);
     const made: Picture = {
       key: `${of.id} ${name}`,
+      ...(drawn.length > 0 && { unpainted: true }),
       size: { w, h },
       passes: {
         picture: [
@@ -142,6 +158,7 @@ export function painted<F extends Flags>(of: Painted<F>): Art<F> {
               ? []
               : [(ctx: CanvasRenderingContext2D) => ctx.drawImage(image(`thing-${place}-${id}`), ...box)],
           ),
+          ...more.flatMap(({ paint }) => paint),
         ],
       },
       layers: [
@@ -149,8 +166,19 @@ export function painted<F extends Flags>(of: Painted<F>): Art<F> {
         ...seen.flatMap(([id, thing]) =>
           thing.foot > 0 ? [layerOf(place, `thing-${place}-${id}`, thing)] : [],
         ),
+        ...more.flatMap(({ layer }) => (layer ? [layer] : [])),
       ],
     };
+    pictures.set(name, made);
+    return made;
+  };
+  /** The drawing for the painter. */
+  const drawing = (place: string, state: Readonly<GameState<F>>): Picture | undefined => {
+    if (!drawings?.has(place)) return undefined;
+    const { name, ...picture } = drawings.place(place, (thing) => shows(state, thing));
+    const known = pictures.get(name);
+    if (known) return known;
+    const made = { ...picture, key: `${of.id} ${name}`, unpainted: true };
     pictures.set(name, made);
     return made;
   };
@@ -172,12 +200,13 @@ export function painted<F extends Flags>(of: Painted<F>): Art<F> {
       const place = picture(state);
       const wanted = [...(puppets ? [] : names), ...(cut.places[place] ? partsOf(place) : [])];
       let done = 0;
-      await Promise.all(
-        wanted.map(async (name) => {
+      await Promise.all([
+        ...wanted.map(async (name) => {
           await load(name);
           progress(++done / wanted.length);
         }),
-      );
+        cut.open?.length || !cut.places[place] ? drawings?.fetch() : undefined,
+      ]);
       puppets ??= dressed();
       progress(1);
     },
@@ -188,7 +217,8 @@ export function painted<F extends Flags>(of: Painted<F>): Art<F> {
     puppets: () => puppets ?? {},
     paint: (state) => {
       const place = picture(state);
-      return cut.places[place] ? make(place, state) : undefined;
+      return cut.places[place] ? make(place, state) : drawing(place, state);
     },
+    icon: (id) => drawings?.icon(id),
   };
 }

@@ -372,6 +372,18 @@ export const theatreChecks = (folder) => ({
     assert.ok(steps.length >= 4 && steps.every(([name]) => name.startsWith('wood')), JSON.stringify(steps));
     assert.ok(steps[0][1] < steps.at(-1)[1], 'they go from left to right');
   },
+  async 'a line has its sound, and a sound needs no show around it'(game) {
+    await game.run(`window.played = []; { const { sound } = running; const play = sound.play.bind(sound);
+      sound.play = (name, options) => { if (!name.startsWith('wood')) played.push(name); return play(name, options); }; }`);
+    await game.tap(spot('box'));
+    await game.until('played.length > 0');
+    assert.match(await game.run(text), /coin/);
+    await game.settle();
+    await game.tap(spot('book'));
+    await opens(game, '.paper');
+    assert.deepEqual(await game.run('played'), ['clink', 'rustle']);
+    assert.deepEqual(game.problems, []);
+  },
   async 'an answer is waited for only a while, unless the player wants no hurry'(game) {
     await game.spot('teller');
     await game.say(2);
@@ -556,7 +568,8 @@ export const theatreChecks = (folder) => ({
     await game.until('!!running.picture.figures.placeOf("ada")');
     await game.sleep(400);
     await game.shot(`${folder}/theatre-cover.png`);
-    assert.equal(await game.run('running.picture.figures.placeOf("ada").x'), 1200);
+    // The cover has a place of its own for her.
+    assert.equal(await game.run('running.picture.figures.placeOf("ada").x'), 1260);
     // Whoever talks to themselves in the game is silent here.
     await game.run('running.picture.figures.mutter("ada", "Nobody hears this.")');
     assert.equal(await game.run('document.querySelectorAll(".mutter").length'), 0);
