@@ -58,10 +58,12 @@ Every position is painted as a whole picture of its own. That gives natural shou
 - **`details` of the film names them one by one**, with number, place and colour: `three brass buttons down the front of the jacket`. Only what is there belongs in it. `no pocket on the chest` brought a pocket on the chest, `plain smooth wool on the chest` says the same without naming one. `sources` tells when the words of a plan have such a trap in them. Say also of which garment something is, of which colour and how far it goes: `a cuff with one brass button at the end of each sleeve` was the cuff of the jacket as long as the arm hung down, and the white one of the shirt as soon as it was stretched out.
 - **The first sheet decides how somebody looks**: from the side, from the front and from behind. Look at it for a long time, and paint it again until it is right. The figure from it stands on every further sheet, finished, beside the ones that are to be painted.
 - **Only a few figures come on a sheet**, as large as they go. What is only a few pixels large is painted as it comes.
-- **Every face is painted from the same finished head**, and the words ask for nothing but another expression. Of what comes back only the brows, the eyes, the mouth and the skin round them are taken. The hair, the nose, the ears and the outline are those of the calm one in every mood.
+- **Every face is painted from the same finished head**, and the words ask for nothing but another expression. The calm face is that head itself and is not painted again: a painter who was asked for it once more, "with every wrinkle", made an old man of a boy of twelve. Of what comes back only the brows, the eyes, the mouth and the skin round them are taken. The hair, the nose, the ears and the outline are those of the calm one in every mood.
 - **`cut` compares.** It turns each part of each position upright and lays the same part of all positions side by side in `look/same-….png`. Where one has lost what the others have there is a red frame, and a yellow one where only that one has something. **A position with a changed detail is painted again**: `npm run art -- again film-hero-2` puts its sheet aside, and the next one gets another seed. Or mend it by hand.
 
 **Animals** need `bare: true` in their film: then the words speak of skin and marks instead of clothes, and the head is looked for where it is and not on top of the neck. A tail wants three pieces or more, and somebody who lies may need drawings of their own.
+
+**Somebody who is not of flesh and blood** needs `made` in the film: `made: 'rough bark with deep cracks, twigs for fingers and a crown of small leaves'`. A painter who is asked for real anatomy gives a tree muscles, and a tin man skin.
 
 Two other ways were tried and turned down. A figure cut out of its first painting and put together in every other position keeps its details, but looks like a paper doll with broken joints, also when somebody paints over it. And a painting can not be cut into parts afterwards: what an arm hides is not there.
 
@@ -78,6 +80,8 @@ npm run art -- cut       # cuts everything out and compares it with the plan
 There are two rounds because a painter paints best what is beside something finished. The things of a place are drawn into its painting. Somebody who is painted whole is painted first from all sides, and stands finished on every further sheet. A second picture given beside the first one, "it should look like this", does not work: the model puts both into the same picture.
 
 `paint.py` tells at its top which model it needs and how to get it. Any other painter will do, also a person: a painting of the same shape as `sources/<name>.png` goes into `paintings/<name>.webp`.
+
+A mood that only your game has needs words for the painter: `feelings: { frosty: 'cold and offended, with half-shut eyes and the corners of the mouth down' }` in the plan. The moods of the ready bodies have theirs already.
 
 While you draw somebody, `npm run art -- see hero rest walk-3 rest~cross~a rest/back` shows them in these positions, moods and mouths in `look/see.png`.
 

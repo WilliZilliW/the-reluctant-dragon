@@ -1,5 +1,5 @@
 import { splitSigns } from '../core/notes';
-import { phrase, pretend, type Texts, type Value, wordsOf } from '../core/phrase';
+import { formsOf, phrase, pretend, type Texts, type Value, wordsOf } from '../core/phrase';
 import { el, spoken } from './dom';
 import { WORDS, type Words } from './words';
 
@@ -13,6 +13,11 @@ export interface Language {
   words?: Partial<Words>;
   /** The table of the texts of the game, or where to get it. The language in which the game is written has none. */
   texts?: Texts | (() => Promise<Texts>);
+  /**
+   * A variant of another language of the game, by its tag: `pt-BR` of `pt`, a dialect, or plain words for whoever finds
+   * long sentences hard. It needs only what is different, and takes the rest from there.
+   */
+  like?: string;
 }
 
 /** A sign as the player knows it now. */
@@ -53,7 +58,7 @@ export class Tongue {
   sign?: (id: string) => Sign | undefined;
   private words: Words;
   private texts: Texts = {};
-  private readonly tables = new Map<string, Texts>();
+  private readonly tables = new Map<string, Promise<Texts>>();
   private asked = 0;
 
   constructor(
@@ -68,10 +73,14 @@ export class Tongue {
   /** The language that fits: the one that has been chosen, or one that the browser says the player reads. */
   best(chosen: string, reads: readonly string[] = []): Language | undefined {
     const wanted = [chosen, ...reads].filter((tag) => tag !== '');
-    const base = (tag: string) => tag.toLowerCase().split('-')[0];
     for (const tag of wanted) {
-      const same = this.all.find(({ id }) => id.toLowerCase() === tag.toLowerCase());
-      const near = same ?? this.all.find(({ id }) => base(id) === base(tag));
+      const parts = tag.toLowerCase().split('-');
+      // The very same one, then the language of which it is a variant, and at last another variant of it.
+      for (let n = parts.length; n > 0; n--) {
+        const same = this.all.find(({ id }) => id.toLowerCase() === parts.slice(0, n).join('-'));
+        if (same) return same;
+      }
+      const near = this.all.find(({ id }) => id.toLowerCase().split('-')[0] === parts[0]);
       if (near) return near;
     }
     return this.all[0];
@@ -79,15 +88,37 @@ export class Tongue {
 
   /** Takes a language into use. If its table can not be loaded, everything stays as it is and an error comes. */
   async use(language: Language): Promise<void> {
-    const { id, texts = {}, words } = language;
+    const { id } = language;
     const asked = ++this.asked;
-    const table = this.tables.get(id) ?? (typeof texts === 'function' ? await texts() : texts);
-    this.tables.set(id, table);
+    // What is said in no variant comes from the language that it is one of.
+    const all = this.under(language).reverse();
+    const tables = await Promise.all(all.map((one) => this.tableOf(one)));
     // The player may have chosen another one while this was on its way.
     if (asked !== this.asked) return;
     this.id = id;
-    this.texts = table;
-    this.words = { ...WORDS, ...this.own, ...words };
+    this.texts = Object.assign({}, ...tables.map(said));
+    this.words = Object.assign({}, WORDS, this.own, ...all.map(({ words }) => words));
+  }
+
+  /** The language, the one that it is a variant of, and so on. */
+  private under(language: Language): Language[] {
+    const chain = [language];
+    for (;;) {
+      const like = chain.at(-1)?.like;
+      const next = this.all.find((one) => one.id === like && !chain.includes(one));
+      if (!next) return chain;
+      chain.push(next);
+    }
+  }
+
+  /** It is asked for once. If it did not come, the next try asks again. */
+  private tableOf({ id, texts = {} }: Language): Promise<Texts> {
+    const known = this.tables.get(id);
+    if (known) return known;
+    const table = typeof texts === 'function' ? texts() : Promise.resolve(texts);
+    this.tables.set(id, table);
+    table.catch(() => this.tables.delete(id));
+    return table;
   }
 
   get leftwards(): boolean {
@@ -99,6 +130,9 @@ export class Tongue {
     const shown = wordsOf(text, this.texts, this.id);
     return this.pretended ? pretend(shown) : shown;
   };
+
+  /** Every form in which the player may write the name of a thing. */
+  readonly forms = (name: string): string[] => formsOf(name, this.texts);
 
   /** What `say` or `word` has given, ready for the page: *this* with more weight, and signs as pictures. */
   readonly write = (text: string): (Node | string)[] => {
@@ -128,6 +162,10 @@ export class Tongue {
   readonly word = (name: keyof Words, values: Record<string, Value> = {}): string =>
     this.say(phrase(this.words[name], values));
 }
+
+/** What is not translated yet is empty, and must not hide what stands in the language below. */
+const said = (texts: Texts): Texts =>
+  Object.fromEntries(Object.entries(texts).filter(([, text]) => text !== ''));
 
 const drawn = ({ picture, label, below, known }: Sign, id: string): HTMLElement =>
   el(

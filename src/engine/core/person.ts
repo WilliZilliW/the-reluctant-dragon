@@ -34,6 +34,20 @@ export interface PersonShape {
   step?: number;
   /** What only this one does, or does in another way than everybody: a yawn, a salute, a very deep bow. */
   acts?: Record<string, ActMove>;
+  /** What only this one feels, or shows in another way than everybody: smug, sleepy, a very cold anger. */
+  feels?: Record<string, Feeling>;
+}
+
+/** A feeling, as it is seen in a face. */
+export interface Feeling {
+  /** How high the brows are: 1 is as high as they go, and -1 is right over the eyes. */
+  brows?: number;
+  /** How the brows slant, in degrees: more is angrier, and less than 0 is worried. */
+  slant?: number;
+  mouth?: string;
+  eyes?: string;
+  /** How the head is held, in degrees: more looks down, and less than 0 is haughty. */
+  head?: number;
 }
 
 /** What an arm does: how far forward the upper arm goes, how far the elbow and the wrist are bent, in degrees. */
@@ -70,7 +84,11 @@ export const EYES = ['open', 'shut', 'wide', 'half'];
 export const MOUTHS = ['plain', 'smile', 'frown', 'grin', 'small', 'a', 'o', 'e'];
 
 /** Feelings, for everybody with brows, eyes and a mouth. Up is negative. */
-function moodsFor(face: number, view: 'side' | 'front'): Record<string, Pose> {
+function moodsFor(
+  face: number,
+  view: 'side' | 'front',
+  own: Record<string, Feeling> = {},
+): Record<string, Pose> {
   const mood = (y: number, turn: number, mouth: string, eyes = 'open', head = 0): Pose => ({
     brows: { y: neat(y * face), ...(view === 'side' && { turn }) },
     mouth: { shows: mouth },
@@ -86,12 +104,27 @@ function moodsFor(face: number, view: 'side' | 'front'): Record<string, Pose> {
     amazed: mood(-0.14, 0, 'o', 'wide', -3),
     sly: mood(0.03, 8, 'smile', 'half', 4),
     proud: mood(-0.07, 2, 'small', 'half', -8),
+    ...Object.fromEntries(
+      Object.entries(own).map(([name, { brows = 0, slant = 0, mouth = 'plain', eyes, head }]) => [
+        name,
+        mood(brows * (brows > 0 ? -0.14 : -0.06), slant, mouth, eyes, head),
+      ]),
+    ),
   };
 }
 
 /** Somebody on two legs, seen from the side, from the front and from behind. */
 export function person(shape: PersonShape = {}): Body {
-  const { tall = 330, heads = 5.2, legs = 0.47, wide = 0.27, gown = false, step = 1, acts: own } = shape;
+  const {
+    tall = 330,
+    heads = 5.2,
+    legs = 0.47,
+    wide = 0.27,
+    gown = false,
+    step = 1,
+    acts: own,
+    feels,
+  } = shape;
   const size = {
     head: tall / heads,
     leg: tall * legs,
@@ -931,7 +964,7 @@ export function person(shape: PersonShape = {}): Body {
         run: goesFlat(620, 0.26),
         sneaks: goesFlat(1900, 0.2),
       },
-      ...(view === 'front' && { talk, blink, moods: moodsFor(size.head, 'front') }),
+      ...(view === 'front' && { talk, blink, moods: moodsFor(size.head, 'front', feels) }),
     };
   };
   return {
@@ -940,7 +973,7 @@ export function person(shape: PersonShape = {}): Body {
     moves: { ...all(side), ...sideMoves },
     talk,
     blink,
-    moods: moodsFor(size.head, 'side'),
+    moods: moodsFor(size.head, 'side', feels),
     sides: { front: seen('front'), back: seen('back') },
   };
 }

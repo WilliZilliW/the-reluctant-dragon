@@ -140,7 +140,7 @@ export async function filmsOf(
     first: painted,
     films: films.map((drawn, i) => ({ name: `${name}-${i + 1}`, drawn })),
     faces,
-    ...(faces.length > 0 && { close: closeOf(puppet, best, of.bare) }),
+    ...(faces.length > 0 && { close: closeOf(puppet, best, of.bare || !!of.made, of.made ? 1.2 : 1.5) }),
   };
 }
 
@@ -155,16 +155,22 @@ export interface Close {
   density: number;
 }
 
-function closeOf(puppet: DrawnPuppet, best?: { shot: Shot; piece: Piece }, bare = false): Close | undefined {
+/** `whole` measures the head, however large it is, and `room` is how much more than that is seen. */
+function closeOf(
+  puppet: DrawnPuppet,
+  best: { shot: Shot; piece: Piece } | undefined,
+  whole: boolean | undefined,
+  room: number,
+): Close | undefined {
   const held = best && headIn(puppet, best.shot);
   if (!best || !held) return undefined;
   const high = puppet.tall + held.at[1];
-  // The head of an animal is not on top of its neck but before it, so it has to be measured.
-  const [left, top, right, bottom] = bare
+  // The head of an animal is not on top of its neck but before it, and that of a tree has a crown, so it has to be measured.
+  const [left, top, right, bottom] = whole
     ? reachOf(headOf(puppet) as DrawnPuppet, { name: 'rest', move: 'rest', at: 0 })
     : [-high * 0.5, -high, high * 0.5, high * 0.16];
   // The hair, the nose and the shoulders are seen, and there is paper round them.
-  const density = CLOSE / (bare ? Math.max(right - left, bottom - top) * 1.5 : high * 1.9);
+  const density = CLOSE / (whole ? Math.max(right - left, bottom - top) * room : high * 1.9);
   const angle = (held.turn * Math.PI) / 180;
   const [across, up] = [(left + right) / 2, -(top + bottom) / 2];
   const middle = [

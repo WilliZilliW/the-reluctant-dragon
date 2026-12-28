@@ -67,25 +67,30 @@ export function understand<F extends Flags>(
   text: string,
   lexicon: Lexicon,
   say: (text: string) => string = (same) => same,
+  /** All forms of a name in the language of the player: nobody writes `take lamp` where a lamp is taken in another form. */
+  forms: (name: string) => string[] = (name) => [say(name)],
 ): Understood {
-  const now = (one: Text<F> | undefined) =>
-    one === undefined ? '' : say(typeof one === 'function' ? one(state) : one);
+  const textOf = (one: Text<F> | undefined = '') => (typeof one === 'function' ? one(state) : one);
+  const now = (one: Text<F> | undefined) => (one === undefined ? '' : say(textOf(one)));
   const skip = new Set(lexicon.skip.split('|').flatMap(wordsIn));
   const words = wordsIn(text).filter((word) => !skip.has(word));
   if (words.length === 0) return { unknown: text.trim() };
 
   const thing = (
-    name: string,
+    called: Text<F> | undefined,
     also: Text<F> | undefined,
     is: { hotspot?: string; item?: string },
   ): Thing => ({
     ...is,
-    name,
-    ways: [...waysOf(name.replaceAll('|', ' '), skip), ...waysOf(now(also), skip)],
+    name: now(called),
+    ways: [
+      ...forms(textOf(called)).flatMap((name) => waysOf(name.replaceAll('|', ' '), skip)),
+      ...waysOf(now(also), skip),
+    ],
   });
   const things: Thing[] = [
-    ...state.items.map((item) => thing(now(def.items[item]?.name), def.items[item]?.also, { item })),
-    ...hotspotsFor(def, state).map((h) => thing(now(h.label), h.also, { hotspot: h.id })),
+    ...state.items.map((item) => thing(def.items[item]?.name, def.items[item]?.also, { item })),
+    ...hotspotsFor(def, state).map((h) => thing(h.label, h.also, { hotspot: h.id })),
   ];
 
   // What is done stands first, and the longest way of saying it counts.

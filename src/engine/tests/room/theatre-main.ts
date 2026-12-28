@@ -1,6 +1,7 @@
 import { play, type TextPlace } from '../../play';
 import { type Paint, plainLook } from '../../view/look';
 import '../../engine.css';
+import { FI } from '../../view/words-fi';
 import { FINNISH, theatre } from './theatre';
 import { babble, thud, tone, tune } from './tones';
 import { turning } from './yard-puppet';
@@ -152,17 +153,11 @@ const running = await play(
         id: 'fi',
         name: 'Suomi',
         words: {
+          ...FI,
+          // This game has the forms that these need.
           useOn: '{item} → {on:all}',
           giveTo: 'Anna {item} {on:all}',
-          verbOn: '{verb}: {on}',
-          settings: 'Asetukset',
-          goOn: 'Jatka',
-          start: 'Aloita',
           goOnFromSave: 'Jatka peliä',
-          language: 'Kieli',
-          journalAndHints: '{journal} ja vihjeet ({key})',
-          journal: 'Päiväkirja',
-          slot: 'Paikka {number}',
         },
         texts: async () => ({
           ...FINNISH,
@@ -172,6 +167,14 @@ const running = await play(
           'See the play': 'Katso näytelmä',
           [crowd]: 'Yleisö mumisee',
         }),
+      },
+      {
+        // A variant needs only what is different in it.
+        id: 'fi-simple',
+        name: 'Selkosuomi',
+        like: 'fi',
+        words: { settings: 'Säädöt' },
+        texts: { 'Do you want to hear a story?': 'Kerronko tarinan?', 'See the play': '' },
       },
       {
         id: 'ar',

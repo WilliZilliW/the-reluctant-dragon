@@ -41,6 +41,7 @@ const BODIES: Record<string, Body> = {
       heads: 7.4,
       legs: 0.42,
       wide: 0.42,
+      feels: { bored: { brows: 0.6, mouth: 'small', eyes: 'half', head: -4 } },
       acts: {
         yawns: {
           ms: 2600,

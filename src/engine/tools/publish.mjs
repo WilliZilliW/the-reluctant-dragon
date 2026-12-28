@@ -53,7 +53,12 @@ if (!only) {
   console.log(`${from} with the engine ${version}`);
 }
 
-const build = spawnSync('npm', ['run', 'build'], { cwd: root, encoding: 'utf8' });
+// Windows finds npm only by way of a shell.
+const build = spawnSync('npm', ['run', 'build'], {
+  cwd: root,
+  encoding: 'utf8',
+  shell: process.platform === 'win32',
+});
 if (build.status !== 0) throw new Error(`Not built:\n${(build.stdout + build.stderr).slice(-3000)}`);
 
 const work = only ? resolve(only) : mkdtempSync(join(tmpdir(), 'pages-'));
@@ -72,7 +77,8 @@ const files = readdirSync(site, { recursive: true })
 const leaks = files.flatMap((file) => {
   if (!/\.(html|js|css|json|txt|md|webmanifest|map|svg)$/.test(file)) return [];
   const text = readFileSync(file, 'utf8').toLowerCase();
-  return [`${homedir()}/`.toLowerCase(), '/users/', '/home/', ...never]
+  const home = homedir().toLowerCase();
+  return [`${home}/`, `${home}\\`, '/users/', '/home/', '\\users\\', ...never]
     .filter((word) => text.includes(word))
     .map((word) => `${file}: ${word}`);
 });

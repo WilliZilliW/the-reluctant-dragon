@@ -791,7 +791,6 @@ const artChecks = {
         'things-hall-1',
         'things-hall-2',
         'film-ann-1',
-        'film-ann-face',
         'film-ann-face-a',
         'film-ann-face-blink',
         'film-ann-face-cross',

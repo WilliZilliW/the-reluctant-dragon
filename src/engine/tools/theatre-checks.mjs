@@ -142,6 +142,27 @@ export const theatreChecks = (folder) => ({
     assert.deepEqual((await game.state()).talk, { id: 'teller', node: 'hello' });
     assert.equal((await answers(game))[0], 'Mikä sinun nimesi on?');
   },
+  async 'a variant of a language needs only what is different'(game) {
+    await settings(game);
+    await choose(game, 'language', 'fi-simple');
+    await game.until(
+      '[...document.querySelectorAll(".settings-panel :is(h2, h3)")].some((h) => h.textContent === "Säädöt")',
+    );
+    // Every other word of the page comes from the language of which it is a variant.
+    assert.equal(
+      await game.run(
+        '/Text|Sound|Picture|Volume|Full screen/.test(document.querySelector(".settings-panel").innerText)',
+      ),
+      false,
+    );
+    await game.shot(`${folder}/theatre-variant.png`);
+    await game.press('Escape');
+    assert.equal(await label(game, spot('teller')), 'Kertoja');
+    // What is empty in it does not hide what is below.
+    assert.equal(await game.run('document.querySelector(".goal").textContent'), 'Katso näytelmä');
+    await game.spot('teller');
+    assert.equal(await game.run(text), 'Kerronko tarinan?');
+  },
   async 'a language can be written from right to left'(game) {
     assert.equal(await game.run('document.querySelector(".stage").lang'), 'ar');
     assert.equal(await game.run('getComputedStyle(document.querySelector(".captions")).direction'), 'rtl');

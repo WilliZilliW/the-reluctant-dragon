@@ -111,6 +111,22 @@ it('somebody does what only they do, from every side, and all the rest', () => {
   expect(sides?.front?.moves.yawns).toBeDefined();
 });
 
+it('somebody feels what only they feel, from every side where the face is seen', () => {
+  const smug = { brows: 1, slant: 5, mouth: 'smile', eyes: 'half', head: -6 };
+  const { moods, sides } = person({ feels: { smug, sad: { mouth: 'o' } } });
+  expect(moods?.smug).toMatchObject({
+    mouth: { shows: 'smile' },
+    eyes: { shows: 'half' },
+    head: { turn: -6 },
+  });
+  expect(moods?.smug?.brows?.y).toBeLessThan(0);
+  expect(moods?.smug?.brows?.turn).toBe(5);
+  // One of the ready ones is changed in the same way, and the others are there as before.
+  expect(moods?.sad).toEqual({ brows: { y: 0, turn: 0 }, mouth: { shows: 'o' } });
+  expect(moods?.glad).toEqual(person().moods?.glad);
+  expect(sides?.front?.moods?.smug).toBeDefined();
+});
+
 it('the guide tells what the bodies can do, all of it and nothing else', () => {
   const guide = readFileSync(join(import.meta.dirname, '../docs/from-a-book.md'), 'utf8');
   const told = (name: string) =>

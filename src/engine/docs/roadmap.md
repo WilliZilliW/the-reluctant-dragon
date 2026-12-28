@@ -47,6 +47,7 @@ The first four are basic in every game, so they come first.
 - [x] Skip a whole scene, with everything still happening
 - [x] Voices, music, steps, and a volume for each
 - [x] Every word in one table, other languages, names in the form that a sentence needs, and a pretended language that shows where text does not fit
+- [x] Variants of a language that need only what is different, a tool that collects every text into a table and keeps what is translated, and the words of the engine in Finnish
 - [x] A finger instead of a mouse: the first touch shows the name, a long press is the right button
 - [x] Where text stands is a choice of the game: the box, words over the head, a line at the bottom, or no words at all
 - [x] Slower steps for text that goes on by itself, a background behind what happens, larger letters

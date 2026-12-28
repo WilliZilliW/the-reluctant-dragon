@@ -244,11 +244,11 @@ const PEOPLE: Record<string, Person> = {
         );
       });
       line(ctx, all, 2.4);
-      // The list, with the very short pencil.
-      shape(ctx, 'M-10 -34 L8 -38 L13 -6 L-5 -4 Z', '#fbf4df', 1.8);
-      line(ctx, 'M-6 -29 L6 -32 M-5 -24 L7 -27 M-4 -19 L8 -22', 1.2, '#6b5a44');
+      // The list, with the very short pencil, where his arm does not hide it.
+      shape(ctx, 'M13 -36 L30 -39 L34 -6 L17 -4 Z', '#fbf4df', 1.8);
+      line(ctx, 'M17 -31 L27 -33 M18 -26 L28 -28 M18 -21 L29 -23', 1.2, '#6b5a44');
       shape(ctx, `M${-r * 0.88} -8 L${r * 0.9} -10 L${r * 0.92} 1 L${-r * 0.9} 3 Z`, '#7a5233', 2);
-      shape(ctx, 'M20 -12 h13 v15 h-13 Z', '#c79a3e', 1.8);
+      shape(ctx, 'M31 -12 h12 v15 h-12 Z', '#c79a3e', 1.8);
       // A collar of steel.
       shape(
         ctx,

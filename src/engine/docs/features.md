@@ -211,7 +211,8 @@ Everything in the first two groups is built. What is still missing has a ✗ or 
 | Volumes for speech | All | ✓ | |
 | Steps, with a sound for each ground | A, C | ✓ `steps` | |
 | Recordings found in free libraries, cut, brought to the same loudness, and listened to by a model, with their licences written down | Not looked up | ✓ `tools/sound.mjs`, `tools/find-sound.mjs`, `tools/hear.py` | |
-| Other languages: every word of the game and of the buttons | All: a table to translate, changed while playing | ✓ `languages`, changed while playing. Nobody who reads from right to left has looked at such a language yet | |
+| Other languages: every word of the game and of the buttons | All: a table to translate, changed while playing | ✓ `languages`, changed while playing. `tools/texts.mjs` collects the table. Nobody who reads from right to left has looked at such a language yet | |
+| Variants of a language: a dialect, plain words, the same language in two countries | Not looked up | ✓ `like` of a language | |
 | Size and speed of the text | A, P | ✓ | |
 | Sounds in words, calm pictures, plain letters | None of them as a chapter of its own | ✓ | |
 | Full screen | All | ✓ where the browser allows it | |

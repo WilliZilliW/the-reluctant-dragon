@@ -1420,11 +1420,13 @@ class Player<F extends Flags> implements Running<F> {
       return;
     }
     if (this.skipsAll) return;
-    this.deaf = performance.now() + SAME_CLICK;
-    // On a slow computer the line is seen a good while later than it was written.
-    requestAnimationFrame(() => {
-      this.deaf = performance.now() + SAME_CLICK;
-    });
+    // On a slow computer the line is seen a good while later than it was written: in the frame before the second one.
+    this.deaf = Number.POSITIVE_INFINITY;
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        this.deaf = performance.now() + SAME_CLICK;
+      }),
+    );
     this.cursor.wait(this.told++ < TOLD ? this.tongue.word('goOn') : '');
     await this.captions.say(shown);
     this.cursor.wait(undefined);
@@ -1649,7 +1651,7 @@ class Player<F extends Flags> implements Running<F> {
 
   /** Does what the player has written, if it is clear what that is. */
   private write(text: string): Understood {
-    const { word, say } = this.tongue;
+    const { word, say, forms } = this.tongue;
     const { state } = this;
     const lexicon = {
       look: word('typeLook'),
@@ -1660,7 +1662,7 @@ class Player<F extends Flags> implements Running<F> {
       skip: word('typeSkip'),
     };
     if (state.talk || state.box !== null || state.puzzle !== null || this.working) return { unknown: text };
-    const meant = understand(this.def, state, text, lexicon, say);
+    const meant = understand(this.def, state, text, lexicon, say, forms);
     const hold = (item: string) =>
       this.inventory.hold(carriedItems(this.def, state, this.show.icons ?? {}).find(({ id }) => id === item));
     if ('hold' in meant) hold(meant.hold);

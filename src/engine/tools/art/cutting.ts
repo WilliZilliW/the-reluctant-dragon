@@ -138,10 +138,10 @@ async function facesIn(key: string, puppet: DrawnPuppet, { faces, close }: Films
   const found: { face: Shot; piece: Piece }[] = [];
   for (const face of faces) {
     const name = `film-${faceName(key, face)}`;
-    const raw = await painting(name);
+    // The calm one is the finished head out of the first painting. Whoever paints it once more paints somebody else.
+    const raw = found.length === 0 ? close.picture : await painting(name);
     if (!raw) {
       notes.push(`${name} is not painted yet`);
-      if (found.length === 0) return undefined;
       continue;
     }
     const [w, h] = [raw.width, raw.height];

@@ -157,7 +157,7 @@ What the ready bodies can do, for planning scenes (`tests/room/bodies.html` show
 | `bird()`: hen, crow, owl, goose, heron | rest, walk, flies, hops, pecks, nods, calls, flaps, looks, starts, sleeps | the same |
 | `riding(person, beast)`: a knight, a messenger | whatever the animal does on its feet, and whatever the person does with head and hands | those of the person |
 
-Anything else that somebody does, a yawn or a salute, is told in `acts` of `person()`: a few positions in the words of an actor, such as how far an arm goes up and how low the hips are. The same way a game changes one of the ready moves. What has nothing to do with a body is a drawing.
+Anything else that somebody does, a yawn or a salute, is told in `acts` of `person()`: a few positions in the words of an actor, such as how far an arm goes up and how low the hips are. The same way a game changes one of the ready moves. A mood that only your people have, smug or deeply offended, is told in `feels`: how high the brows are and how they slant, the mouth, the eyes and the head. What has nothing to do with a body is a drawing.
 
 
 Choose also: how one clicks (one click, two buttons, verbs, I11), where text stands (box, over the head, none), whether somebody walks or one sees through their eyes, and whether music and voices are planned.
@@ -241,6 +241,22 @@ Things to watch in your own writing, because they come by themselves:
 - The same words in many places: collect them, and give the list to `review` as `banned`
 
 Then let **somebody who has not written it** read it: another session with only the text and the rules, or a person. Ask them what is unclear, what is flat, and where two people sound the same.
+
+### Another language
+
+Only when the maker wants one, and after the texts are finished: every line that changes afterwards is translated twice.
+
+1. `npm run texts -- fi` writes `src/texts/fi.ts` with every text of the game: what is said about one thing stands together, with the name of whoever says it, then names, pages and hints, then what is on the title and in the journal. Run it again whenever the game has changed. What is translated stays, and above a changed text stands how it was.
+2. Give it to the game: `languages` in `Presentation`, the language of the game first. `texts: async () => (await import('../texts/fi')).texts` loads the table only for those who read it. `words: FI` out of `view/words-fi.ts` is the engine in Finnish. In a language that has no such file yet all of `view/words.ts` is translated, and put into the engine for the next game.
+3. Write it anew, and do not translate word for word. How each person speaks (step 1 above) holds in every language: a joke that lives on a word gets another joke in the same place, a rhyme gets a rhyme. A hint must still say what the picture and the puzzle say: look at the puzzle first when it is about words.
+4. A name that stands inside other sentences gets the forms that they need: `{ name: 'lamppu', all: 'lampulle' }` with `{item:all}`. `phrase` in the texts of the game makes that possible. A sentence that is glued together from pieces can not be translated ([W3C](https://www.w3.org/International/articles/composite-messages/)).
+5. No word that matters is painted into a picture. A sign that has to be read is a text on top of it, or `shows` of a page tells what it says.
+6. `npm run texts -- fi --check` has to be silent, and a test of the game keeps it so. Then play the game through in that language and look at every place: a word of ten letters may need three times the room ([W3C](https://www.w3.org/International/articles/article-text-size)).
+7. Somebody who speaks the language as their own reads it before it is called done.
+
+A dialect, plain words for whoever finds long sentences hard, or the language of another country is a language with `like`: only what is different is written, and the rest comes from the one that it names.
+
+**Rights:** an old translation of the book belongs to whoever translated it, for as long as the book to its author. Write your own.
 
 ## G2. The maker plays it
 

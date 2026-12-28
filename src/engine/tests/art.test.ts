@@ -284,37 +284,52 @@ describe('a figure that is drawn frame by frame', () => {
 describe('what is asked of whoever paints', () => {
   it('has the same words about the style in every picture', () => {
     const faces = facesOf(doll, { moods: ['cross'], mouths: ['o'] });
-    const jobs = jobsOf(
-      {
-        folder: 'art/ink',
-        out: 'out',
-        cut: 'cut.json',
-        style: 'an ink drawing',
-        places: { hall: { words: 'A hall.', draw: [] } },
-        sheets: { all: { who: ['ann'], words: 'Ann in parts.', like: ['paintings/place-hall.webp'] } },
-        films: { ann: { words: 'Ann.' } },
-      },
-      {
-        sheets: { all: ['all-1', 'all-2'] },
-        films: { ann: ['ann-1'] },
-        heads: { ann: faces.map((face) => ({ name: face.name.replace('rest', 'ann-face'), face })) },
-      },
-    );
+    const ask = (feelings?: Record<string, string>) =>
+      jobsOf(
+        {
+          folder: 'art/ink',
+          out: 'out',
+          cut: 'cut.json',
+          style: 'an ink drawing',
+          places: { hall: { words: 'A hall.', draw: [] } },
+          sheets: { all: { who: ['ann'], words: 'Ann in parts.', like: ['paintings/place-hall.webp'] } },
+          films: { ann: { words: 'Ann.' } },
+          feelings,
+        },
+        {
+          sheets: { all: ['all-1', 'all-2'] },
+          films: { ann: ['ann-1'] },
+          heads: { ann: faces.map((face) => ({ name: face.name.replace('rest', 'ann-face'), face })) },
+        },
+      );
+    const jobs = ask();
     const wordsOf = (name: string) =>
       jobs.find(({ out }) => out === `paintings/film-ann-face${name}.webp`)?.prompt;
     expect(jobs.at(-1)).toMatchObject({ images: ['sources/film-ann-face.png'], w: 512, h: 512 });
-    expect(wordsOf('')).toMatch(/^Paint this head once more.*calm/);
-    expect(wordsOf('~o')).toMatch(/^Change only the expression.*calm.*speaks.*small and round/);
+    // The calm face is there already.
+    expect(wordsOf('')).toBeUndefined();
+    expect(wordsOf('~o')).toMatch(
+      /^Change only the expression.*calm.*speaks.*small and round.*very same one.*just as old\. The eyes.*nothing below them/,
+    );
+    // What is told about all of her would bring the shoes into the picture.
+    expect(wordsOf('~o')).not.toContain('Ann.');
     expect(wordsOf('~cross')).toMatch(/angry.*mouth is shut/);
+    // A game tells how its own feelings look.
+    expect(ask({ cross: 'cold as ice' }).find(({ out }) => /cross\.webp$/.test(out))?.prompt).toMatch(
+      /Now it is cold as ice\./,
+    );
     expect(wordsOf('~cross~blink')).toMatch(/angry.*Both eyes are shut/);
-    expect(jobs.every(({ prompt }) => / an ink drawing[.,]/.test(prompt))).toBe(true);
+    // A face keeps the style of the head that it is painted from.
+    expect(jobs.every(({ out, prompt }) => / an ink drawing[.,]/.test(prompt) !== /-face/.test(out))).toBe(
+      true,
+    );
     expect(jobs.map(({ out, images }) => [out, images.length])).toEqual([
       ['paintings/place-hall.webp', 1],
       ['paintings/sheet-all-1.webp', 2],
       ['paintings/sheet-all-2.webp', 2],
       ['paintings/film-ann-look.webp', 1],
       ['paintings/film-ann-1.webp', 1],
-      ...['', '~o', '~blink', '~cross', '~cross~o', '~cross~blink'].map((name) => [
+      ...['~o', '~blink', '~cross', '~cross~o', '~cross~blink'].map((name) => [
         `paintings/film-ann-face${name}.webp`,
         1,
       ]),
@@ -338,6 +353,23 @@ describe('what is asked of whoever paints', () => {
     for (const one of all) expect(one).toMatch(/details.*: three brass buttons; plain wool on the chest\./);
     // Whoever has nothing to say about them says nothing.
     for (const one of ask()) expect(one).not.toMatch(/details/);
+  });
+
+  it('tells what somebody is made of who is not of flesh and blood', () => {
+    const face = { name: 'rest~cross', move: 'rest', at: 0, mood: 'cross' };
+    const jobs = jobsOf(
+      {
+        folder: 'art/ink',
+        out: 'out',
+        cut: 'cut.json',
+        style: 'an ink drawing',
+        films: { tin: { words: 'A tin man.', made: 'dented tin plates with rivets' } },
+      },
+      { films: { tin: ['tin-1'] }, heads: { tin: [{ name: 'tin-face-cross', face }] } },
+    );
+    expect(jobs).toHaveLength(3);
+    for (const { prompt } of jobs) expect(prompt).not.toMatch(/anatomy|muscles|skin|hair|pocket/);
+    for (const { prompt } of jobs.slice(0, 2)) expect(prompt).toMatch(/dented tin plates with rivets/);
   });
 
   it('are told when a painter is known to take them the wrong way', () => {

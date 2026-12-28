@@ -1,6 +1,7 @@
-import { gapsIn, type Texts } from './phrase';
+import { explore } from './explore';
+import { gapsIn, keysOf, type Texts } from './phrase';
 import { hotspotsFor, pagesOf, talkOptions } from './rules';
-import type { Flags, GameDef, GameState, Text } from './types';
+import type { Action, Flags, GameDef, GameState, Text } from './types';
 
 /**
  * For the tables of other languages: every text of the rules of a game that the player can meet in these states. `spoken`
@@ -66,6 +67,209 @@ export function textsOf<F extends Flags>(
   for (const { title, lines } of def.hints) for (const text of [title, ...lines]) all.add(text);
   all.delete('');
   return all;
+}
+
+/** What the screen shows besides the rules. It is a part of `Presentation`, and that can be given as it is. */
+export interface Shown<F extends Flags> {
+  title: string;
+  tagline?: string;
+  warnings?: string[];
+  startLabel?: string;
+  continueLabel?: string;
+  arts?: { look: { name: string } }[];
+  sounds?: Record<string, { words?: string }>;
+  journal?: (state: Readonly<GameState<F>>) => {
+    title: string;
+    paragraphs: string[];
+    margin?: string[];
+    footer?: string;
+    action?: { label: string };
+  };
+  journalTitle?: string;
+  hintsTitle?: string;
+  hintsIntro?: string;
+  goals?: (state: Readonly<GameState<F>>) => { text: string; steps?: { text: string }[] }[];
+  goalsTitle?: string;
+  notebook?: { title?: string; kinds?: Record<string, string> };
+  words?: Partial<Record<string, string>>;
+  saves?: { title?: (state: Readonly<GameState<F>>) => string };
+  recap?: (state: Readonly<GameState<F>>) => string | string[];
+  ending?: (state: Readonly<GameState<F>>) => { title?: string; text?: string | string[]; shows?: string };
+  credits?: { heading?: string; lines: string[] }[];
+}
+
+/** One text of the game, and what whoever translates it has to know. */
+export interface Entry {
+  text: string;
+  /** Where it is met: `yard, gate`, or what it is: `names`, `hints`. */
+  at: string;
+  /** Who says it. `an answer` is what the player can choose to say. */
+  who?: string;
+}
+
+export interface Script {
+  entries: Entry[];
+  /** The texts as they are shown, with names in their places. `untranslated` wants these: they tell which forms are needed. */
+  needed: Set<string>;
+}
+
+/**
+ * Everything that has to be translated, in the order in which it belongs together: whatever is said in one place about one
+ * thing stands side by side, with the names of those who say it. A text that is met in several places stands in the first.
+ */
+export function scriptOf<F extends Flags>(def: GameDef<F>, show?: Shown<F>, limit?: number): Script {
+  const all = new Map<string, Entry>();
+  const needed = new Set<string>();
+  const add = (at: string, text: string | undefined, who?: string) => {
+    // Three dots, or a number, are the same everywhere.
+    if (!text || !/\p{L}/u.test(text)) return;
+    needed.add(text);
+    for (const key of keysOf(text))
+      if (/\p{L}/u.test(key) && !all.has(key))
+        all.set(key, { text: key, at, ...(who !== undefined && { who }) });
+  };
+  if (show) {
+    const { title, tagline, warnings = [], startLabel, continueLabel } = show;
+    for (const text of [title, tagline, ...warnings, startLabel, continueLabel])
+      add('the opening screen', text);
+  }
+
+  // What is said, by the place and the thing with which it began.
+  const said = new Map<string, [text: string, who?: string][]>();
+  const { visited } = explore(def, undefined, {
+    ...(limit !== undefined && { limit }),
+    each: (before, action, effects) => {
+      const at = placeOf(before, action);
+      const lines = said.get(at) ?? [];
+      said.set(at, lines);
+      for (const effect of effects)
+        if (effect.type === 'say') lines.push([effect.line.text, effect.line.speaker]);
+    },
+  });
+  const answers = new Set<string>();
+  for (const state of visited)
+    for (const { text } of talkOptions(def, state)) {
+      const answer = typeof text === 'function' ? text(state) : text;
+      answers.add(answer);
+      const at = `${state.view}, talk ${state.talk?.id ?? ''}`.trim();
+      const lines = said.get(at) ?? [];
+      said.set(at, lines);
+      lines.push([answer]);
+    }
+  const views = [...new Set(visited.map(({ view }) => view))];
+  const places = [...said.keys()].sort((a, b) => views.indexOf(viewOf(a)) - views.indexOf(viewOf(b)));
+  for (const at of places)
+    for (const [text, who] of said.get(at) ?? []) add(at, text, answers.has(text) ? 'an answer' : who);
+  // Names and labels come after the lines, so that whoever translates knows by then what they are.
+  const speakers = new Set([...said.values()].flat().map(([, who]) => who));
+  for (const who of speakers) add('who speaks', who);
+  for (const text of textsOf(def, visited)) add('names, pages and hints', text);
+
+  if (show) {
+    for (const state of visited) {
+      const page = show.journal?.(state);
+      for (const text of [page?.title, ...(page?.paragraphs ?? []), ...(page?.margin ?? [])])
+        add('the journal', text);
+      for (const text of [page?.footer, page?.action?.label]) add('the journal', text);
+      for (const { text, steps = [] } of show.goals?.(state) ?? [])
+        for (const one of [text, ...steps.map((step) => step.text)]) add('goals', one);
+      add('saved games', show.saves?.title?.(state));
+      for (const text of [show.recap?.(state) ?? []].flat()) add('what has happened', text);
+      if (def.over?.(state)) {
+        const end = show.ending?.(state);
+        for (const text of [end?.title, ...[end?.text ?? []].flat(), end?.shows]) add('the end', text);
+      }
+    }
+    const { arts = [], sounds = {}, notebook, words = {}, credits = [] } = show;
+    const titles = [show.journalTitle, show.goalsTitle, show.hintsTitle, show.hintsIntro, notebook?.title];
+    for (const text of [...titles, ...Object.values(notebook?.kinds ?? {})]) add('titles', text);
+    if (arts.length > 1) for (const { look } of arts) add('looks', look.name);
+    for (const sound of Object.values(sounds)) add('sounds', sound.words);
+    for (const text of Object.values(words)) add('words of the engine', text);
+    for (const { heading, lines } of credits)
+      for (const text of [heading, ...lines]) add('who made it', text);
+  }
+  return { entries: [...all.values()], needed };
+}
+
+const viewOf = (at: string): string => at.split(', ')[0] as string;
+
+/** The place where something was done, and with what. */
+function placeOf<F extends Flags>(
+  { view, talk, box, puzzle }: Readonly<GameState<F>>,
+  action: Action,
+): string {
+  const thing =
+    'hotspot' in action
+      ? action.hotspot
+      : 'item' in action
+        ? action.item
+        : talk
+          ? `talk ${talk.id}`
+          : (puzzle ?? box ?? action.type);
+  // What is said about a carried thing is said everywhere.
+  const everywhere = action.type === 'look' || action.type === 'handle' || action.type === 'combine';
+  return `${everywhere ? 'carried' : view}, ${thing}`;
+}
+
+const wordsIn = (text: string): Set<string> => new Set(text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []);
+/** How many of the words of two texts are the same, 0 to 1. */
+function alike(one: string, other: string): number {
+  const [a, b] = [wordsIn(one), wordsIn(other)];
+  if (a.size + b.size === 0) return 0;
+  return (2 * [...a].filter((word) => b.has(word)).length) / (a.size + b.size);
+}
+/** From this on, a text is an earlier one that has been changed. */
+const CHANGED = 0.6;
+
+/**
+ * The file with the table of a language, in the order of the script. What `before` has stays as it is, and what is not
+ * translated yet is empty. Above a text that has changed stands how it was and how that was translated.
+ */
+export function tableOf(
+  script: Entry[],
+  before: Texts = {},
+  { from = '../engine/core/phrase', clean = false }: { from?: string; clean?: boolean } = {},
+): string {
+  const now = new Set(script.map(({ text }) => text));
+  const gone = Object.entries(before).filter(([text, found]) => !now.has(text) && found !== '');
+  const quoted = (value: unknown) => JSON.stringify(value);
+  const lines: string[] = [];
+  let [place, who] = ['', undefined as string | undefined];
+  for (const entry of script) {
+    if (entry.at !== place) {
+      lines.push('', `  // ---- ${entry.at}`);
+      place = entry.at;
+      who = undefined;
+    }
+    if (entry.who !== who) lines.push(`  // ${entry.who ?? 'Nobody with a name, or the hero'}:`);
+    who = entry.who;
+    const found = before[entry.text];
+    if (!found) {
+      const [old] = gone
+        .map(([text, was]) => ({ text, was, by: alike(text, entry.text) }))
+        .filter(({ by }) => by >= CHANGED)
+        .sort((a, b) => b.by - a.by);
+      if (old) lines.push(`  // It was ${quoted(old.text)}, and that is ${quoted(old.was)}`);
+    }
+    lines.push(`  ${quoted(entry.text)}: ${quoted(found ?? '')},`);
+  }
+  if (gone.length > 0 && !clean) {
+    lines.push('', '  // ---- no longer in the game. `--clean` leaves these out');
+    for (const [text, found] of gone) lines.push(`  ${quoted(text)}: ${quoted(found)},`);
+  }
+  return [
+    `import type { Texts } from '${from}';`,
+    '',
+    '/**',
+    ' * Every text of the game beside itself in another language. `tools/texts.mjs` writes this file again and keeps what is',
+    " * translated. What is empty is not translated yet. A name can have forms: `{ name: 'lamppu', all: 'lampulle' }`.",
+    ' */',
+    'export const texts: Texts = {',
+    ...lines.slice(1),
+    '};',
+    '',
+  ].join('\n');
 }
 
 /** For tests: what is missing or wrong in the table of a language. Must be empty before it is offered to players. */

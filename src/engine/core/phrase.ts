@@ -6,6 +6,7 @@
 
 /** What a name looks like in the different places of a sentence. `name` is the ordinary form. */
 export type Forms = { name: string } & Record<string, string>;
+/** An empty text is not translated yet, and the player sees the one of the game. */
 export type Texts = Record<string, string | Forms>;
 export type Value = string | number;
 
@@ -67,9 +68,9 @@ const PLACE = /\{(\w+)(?::(\w+))?((?:\|[^|{}=]+=[^|{}]*)*)\}/g;
 export function wordsOf(text: string, texts: Texts = {}, language = 'en'): string {
   const translated = (source: string, form?: string): string => {
     const found = texts[source];
-    if (found === undefined) return source;
+    if (!found) return source;
     if (typeof found === 'string') return found;
-    return (form === undefined ? undefined : found[form]) ?? found.name;
+    return (form === undefined ? undefined : found[form]) || found.name || source;
   };
   const name = (value: Value, form?: string): string => {
     if (typeof value === 'number') return new Intl.NumberFormat(language).format(value);
@@ -98,6 +99,20 @@ export function wordsOf(text: string, texts: Texts = {}, language = 'en'): strin
     .join('');
 }
 
+/** Every form of a name that the table knows, for somebody who writes it in any of them. */
+export function formsOf(name: string, texts: Texts = {}): string[] {
+  const found = texts[name];
+  if (typeof found !== 'object') return [found || name];
+  return [...new Set(Object.values(found).filter((form) => form !== ''))];
+}
+
+/** Marks that mean something: *weight*, a new line, and the name of a sign. As many are in every language. */
+const SIGNS: [what: string, RegExp][] = [
+  ['*', /\*/g],
+  ['the new line', /\n/g],
+  ['a sign', /<[\w-]+>/g],
+];
+
 /** All texts that have to be in the table of a language so that this can be shown: the text itself, and names in it. */
 export function keysOf(text: string): string[] {
   if (!MARKS.test(text)) return [text];
@@ -115,11 +130,18 @@ export function gapsIn(texts: Texts, needed: Iterable<string>): string[] {
   const places = (template: string) =>
     [...template.matchAll(PLACE)].map(([, name, form]) => ({ name, form }));
   for (const text of needed) {
-    for (const key of keysOf(text)) if (!(key in texts)) gaps.push(`missing: ${key}`);
+    for (const key of keysOf(text)) {
+      const there = texts[key];
+      if (!there) gaps.push(`missing: ${key}`);
+      else if (typeof there === 'string')
+        for (const [what, sign] of SIGNS)
+          if ((key.match(sign)?.length ?? 0) !== (there.match(sign)?.length ?? 0))
+            gaps.push(`${what} is not there as often: ${key}`);
+    }
     for (const piece of read(text)) {
       if (typeof piece === 'string') continue;
       const found = texts[piece.template];
-      if (found === undefined) continue;
+      if (!found) continue;
       const there = places(typeof found === 'string' ? found : found.name);
       for (const { name } of places(piece.template))
         if (!there.some((place) => place.name === name)) gaps.push(`{${name}} is lost: ${piece.template}`);
@@ -136,8 +158,7 @@ export function gapsIn(texts: Texts, needed: Iterable<string>): string[] {
   for (const [name, forms] of names) {
     const found = texts[name];
     for (const form of forms)
-      if (found !== undefined && (typeof found === 'string' || !(form in found)))
-        gaps.push(`no form "${form}": ${name}`);
+      if (found && (typeof found === 'string' || !found[form])) gaps.push(`no form "${form}": ${name}`);
   }
   return [...new Set(gaps)];
 }

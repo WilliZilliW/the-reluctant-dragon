@@ -45,6 +45,7 @@ If `src/engine` is empty: `git submodule update --init`. Do not run `npm install
 | `npm run art -- …`      | `sources` draws what is painted over, `cut` cuts it out: `src/engine/docs/art.md`               |
 | `npm run sounds`        | Makes the sounds and the music of `art/sounds.ts` out of recordings: `src/engine/docs/sound.md` |
 | `npm run find-sound`    | Looks for recordings that a game may use: `-- door creak`                                       |
+| `npm run texts -- fi`   | Collects every text into the table of another language, and tells what is missing: `--check`    |
 | `npm run played -- …`   | Reads the files of people who have tried a test version: where they got stuck                   |
 | `npm run publish-pages` | Builds and puts it on GitHub Pages. Only from a pushed commit                                   |
 

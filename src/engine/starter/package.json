@@ -17,6 +17,7 @@
     "sounds": "node src/engine/tools/sound.mjs",
     "find-sound": "node src/engine/tools/find-sound.mjs",
     "try": "node src/engine/tools/try.mjs src/game/game.ts",
+    "texts": "node src/engine/tools/texts.mjs",
     "played": "node src/engine/tools/record.mjs src/game/game.ts",
     "publish-pages": "node src/engine/tools/publish.mjs"
   },

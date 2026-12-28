@@ -64,8 +64,13 @@ export interface FilmPlan extends FilmOf {
    * what is only told comes out differently every time.
    */
   details?: string[];
-  /** An animal, or anything else that wears nothing: a horse, a dragon, a tree. The painter is told so. */
+  /** An animal, or anything else that wears nothing: a horse, a dragon. The painter is told so. */
   bare?: boolean;
+  /**
+   * What somebody is made of who is not of flesh and blood: `rough bark with deep cracks, twigs for fingers and a crown of
+   * small leaves`, `dented tin plates with rivets`. A painter who is asked for anatomy gives a tree muscles.
+   */
+  made?: string;
   /** On how many sheets. As few as it takes to be sharp on the screen without this. */
   sheets?: number;
   seed?: number;
@@ -99,6 +104,11 @@ export interface ArtPlan {
   items?: Record<string, ItemPlan>;
   /** By the name of the figure whose joints show the positions. */
   films?: Record<string, FilmPlan>;
+  /**
+   * How the moods of the game's own look, for whoever paints the faces: `frosty: 'cold and offended, with half-shut eyes and
+   * the corners of the mouth down'`. The moods that every ready body has are told already.
+   */
+  feelings?: Record<string, string>;
   /** The parts of figures that the game goes on drawing itself. The parts of the face without this. */
   leave?: RegExp;
 }
@@ -134,13 +144,13 @@ const FEELINGS: Record<string, string> = {
   glad: 'glad, with a warm smile',
   merry: 'laughing heartily, with half-shut eyes and a broad grin',
   cross: 'angry, with the brows pulled down and together, a hard look and the corners of the mouth down',
-  sad: 'sad, with the inner ends of the brows raised, tired eyes and the corners of the mouth down',
+  sad: 'sad, with the inner ends of the brows raised, lowered eyes and the corners of the mouth down',
   afraid: 'terrified, with eyes wide open, raised brows and a small round mouth',
   amazed: 'astonished, with eyes wide open, brows high up and a round mouth',
   sly: 'sly, with a crooked smile, narrowed eyes and one raised brow',
   proud: 'proud and haughty, with lowered lids, raised brows and pressed lips',
 };
-const feeling = (mood: string): string => FEELINGS[mood] ?? mood;
+const feeling = (mood: string, own?: Record<string, string>): string => own?.[mood] ?? FEELINGS[mood] ?? mood;
 
 const MOUTHS: Record<string, string> = {
   a: 'The mouth is wide open, as in the middle of a loud word.',
@@ -152,8 +162,8 @@ const MOUTHS: Record<string, string> = {
 export const CLOSE = 512;
 
 /** What is different in one face from the calm one. */
-function faceIn({ mood, mouth, shut }: Shot): string {
-  const feels = mood ? `Now it is ${feeling(mood)}. That is seen from far away.` : 'It is still calm.';
+function faceIn({ mood, mouth, shut }: Shot, own?: Record<string, string>): string {
+  const feels = mood ? `Now it is ${feeling(mood, own)}. That is seen from far away.` : 'It is still calm.';
   if (shut) return `${feels} Both eyes are shut.`;
   if (mouth === undefined) return `${feels} The mouth is ${mood === 'merry' ? 'as wide as that' : 'shut'}.`;
   return `${feels} It speaks. ${MOUTHS[mouth] ?? `The mouth is as in ${mouth}.`}`;
@@ -255,13 +265,17 @@ export function jobsOf(
       });
   const still =
     'Keep every position, the direction in which each one looks, the size and the place exactly as they are. There are exactly as many figures as in the drawing. The background stays one flat even colour from edge to edge, clean and empty, also between the feet and right under the soles.';
-  for (const [name, { words, details = [], bare, seed = 4 }] of Object.entries(plan.films ?? {})) {
-    const same = bare
-      ? 'exactly the same head, body, skin, marks and colours'
-      : 'exactly the same clothes, with the same pockets, buttons, seams and colours, and the same hair, face and shoes';
-    const alive = bare
-      ? 'real anatomy, with muscles under the skin'
-      : 'real anatomy, hands, folds of cloth and hair';
+  for (const [name, { words, details = [], bare, made, seed = 4 }] of Object.entries(plan.films ?? {})) {
+    const same = made
+      ? 'exactly the same shape, face, marks, things worn and colours'
+      : bare
+        ? 'exactly the same head, body, skin, marks and colours'
+        : 'exactly the same clothes, with the same pockets, buttons, seams and colours, and the same hair, face and shoes';
+    const alive = made
+      ? `real substance: ${made}`
+      : bare
+        ? 'real anatomy, with muscles under the skin'
+        : 'real anatomy, hands, folds of cloth and hair';
     const care =
       details.length > 0
         ? ` Take great care of the details. Each of these is there wherever that side of the figure is seen, and always looks the same: ${details.join('; ')}.`
@@ -283,17 +297,15 @@ export function jobsOf(
     for (const one of films[name] ?? [])
       film(
         one,
-        `One and the same figure is seen in several positions, like the pictures of a film. The first one is finished, and the others are only simple flat dolls. Paint every doll as well, as ${plan.style}${even}, with ${alive}, so that it is the same one as the finished one, with ${same}. ${bare ? 'Every spike, spot and claw that is drawn on a doll is painted there, in the same place and of the same size.' : 'Every pocket, button, collar and cuff that is drawn on a doll is painted there, in the same place and of the same size, and the cloth between them is plain.'} ${words}${care}`,
+        `One and the same figure is seen in several positions, like the pictures of a film. The first one is finished, and the others are only simple flat dolls. Paint every doll as well, as ${plan.style}${even}, with ${alive}, so that it is the same one as the finished one, with ${same}. ${made ? 'Everything that is drawn on a doll is painted there, in the same place and of the same size.' : bare ? 'Every spike, spot and claw that is drawn on a doll is painted there, in the same place and of the same size.' : 'Every pocket, button, collar and cuff that is drawn on a doll is painted there, in the same place and of the same size, and the cloth between them is plain.'} ${words}${care}`,
       );
-    for (const { name: one, face } of heads[name] ?? [])
+    // The calm one is the finished head itself. Whoever paints it once more paints somebody else.
+    // What is told about the whole figure is not told here: whoever hears of shoes paints them, and the head becomes small.
+    for (const { name: one, face } of (heads[name] ?? []).filter((head) => head.face.name !== 'rest'))
       jobs.push({
         out: `paintings/film-${one}.webp`,
         images: [`sources/film-${name}-face.png`],
-        prompt: `${
-          face.name === 'rest'
-            ? `Paint this head once more, as ${plan.style}${even}, in finer detail. It is calm, looks ahead with open eyes and has a shut mouth.`
-            : `Change only the expression of this face. ${faceIn(face)} It stays ${plan.style}.`
-        } Everything else stays exactly as it is: ${bare ? 'the nose, the ears' : 'the hair, the nose, the ears, the clothes'}, the skin with every spot and wrinkle in it, the outline, the size and the place of the head. The background stays empty.`,
+        prompt: `Change only the expression of this face. ${faceIn(face, plan.feelings)} It is the very same one as in the picture, and just as old.${face.shut ? '' : ' The eyes are painted in the same simple way as in the picture, large and of the same colour.'} Everything else stays exactly as it is and as it is painted: ${made ? 'the nose, everything that is worn, the surface and its colour' : `${bare ? 'the nose, the ears' : 'the hair, the nose, the ears, the clothes'}, the smoothness and the colour of the skin`}, the outline, the size and the place of the head. It is seen from just as near: the head and the shoulders fill the picture, and nothing below them is in it. The background stays empty.`,
         w: CLOSE,
         h: CLOSE,
         seed,
