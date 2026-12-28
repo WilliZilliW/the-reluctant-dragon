@@ -65,11 +65,44 @@ DOES = {
 }
 
 
+def drawn_flannel():
+    """Where the flannel is in the drawing."""
+    of = np.abs(np.asarray(see("red-rest")).astype(int) - np.asarray(see("rest")).astype(int)).sum(2) > 24
+    return Image.fromarray((of * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5))
+
+
+def dressed():
+    """The finished dragon with the painted flannel on him. All the rest of that painting is thrown away: he had turned
+    grey in it, and his belly yellow."""
+    painting = Image.open("paintings/large-red-rest.webp").convert("RGB")
+    finished = Image.open("paintings/film-dragon-look.webp").convert("RGB")
+    drawn = np.asarray(drawn_flannel())
+    a = np.asarray(painting).astype(float)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    # His plates are orange beside it, and stay his own.
+    red = (r - np.maximum(g, b) > 38) & (r > 70) & (g - b < 34)
+    # Its frayed ends reach out of the drawing, and the ink around it and in its folds is dark.
+    grown = Image.fromarray(drawn).filter(ImageFilter.MaxFilter(5))
+    wide = Image.fromarray(drawn).filter(ImageFilter.MaxFilter(75))
+    dark = a.sum(2) < 270
+    mask = (drawn > 0) | ((np.asarray(grown) > 0) & (red | dark)) | ((np.asarray(wide) > 0) & red)
+    mask = Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.MinFilter(7))
+    # The same red as in the drawing: he is to be seen from the next hill.
+    cloth = np.asarray(mask) > 0
+    goal = np.asarray(see("red-rest")).astype(float)[drawn > 0].reshape(-1, 3)
+    goal = np.median(goal[goal[:, 0] > 120], axis=0)
+    has = np.median(a[cloth & red], axis=0)
+    a[cloth] = np.clip(a[cloth] * (0.35 + 0.65 * goal / has), 0, 255)
+    painting = Image.fromarray(a.astype(np.uint8))
+    out = finished.copy()
+    out.paste(painting, (0, 0), mask.filter(ImageFilter.GaussianBlur(0.8)))
+    return out, mask
+
+
 def draw():
     jobs = json.load(open("jobs.json"))
     # The flannel is drawn round the neck of the finished dragon, and only that is painted.
-    flannel = np.abs(np.asarray(see("red-rest")).astype(int) - np.asarray(see("rest")).astype(int)).sum(2) > 24
-    mask = Image.fromarray((flannel * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5))
+    mask = drawn_flannel()
     finished = Image.open("paintings/film-dragon-look.webp").convert("RGB")
     by = [round(v) for v in np.subtract(box(ink(Image.open("sources/film-dragon-look.png"))), box(ink(see("rest"))))]
     assert max(map(abs, by)) < 3, f"the drawings are not in the same place: {by}"
@@ -85,8 +118,9 @@ def draw():
         "else is finished already and stays exactly as it is.",
     )
     if os.path.exists("paintings/large-red-rest.webp"):
-        red = Image.open("paintings/large-red-rest.webp").convert("RGB")
-        a, b, c, d = box(ink(red))
+        red, _ = dressed()
+        red.save("paintings/dressed-red-rest.webp", quality=97)
+        a, b, c, d = box(ink(Image.open("sources/large-red-rest.png")))
         places = {}
         for position, does in DOES.items():
             drawn = see(position)
@@ -264,7 +298,7 @@ def sheet():
         else:
             a, b, c, d = box(ink(Image.open(f"sources/{'film-dragon-look' if position == 'rest' else 'large-red-rest'}.png")))
             source = np.array([a, b, c - a, d - b])
-        painting = Image.open(f"paintings/{name}.webp").convert("RGB")
+        painting = dressed()[0] if position == "red-rest" else Image.open(f"paintings/{name}.webp").convert("RGB")
         grow = goal[2:] / source[2:]
         assert abs(grow[0] / grow[1] - 1) < 0.03, f"{position} has another shape now: {grow}"
         spare = 16

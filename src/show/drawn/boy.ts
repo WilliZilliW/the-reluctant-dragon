@@ -5,7 +5,7 @@ import { type Ctx, inside, line, shape } from './pen';
 
 /**
  * The Boy: about ten, a shepherd's son who reads. What never changes about him: the straw-coloured hair that stands up at
- * the crown, freckles, a smock with stitches over the chest and a broad collar, one pocket on his right side with a green
+ * the crown, freckles, a smock with stitches over the chest and a broad collar, one pocket in front, on his right side, with a green
  * book in it, brown breeches, grey stockings, boots that are too large. Nothing of his is red: that is kept for the flannel.
  */
 const TALL = 280;
@@ -111,8 +111,8 @@ function body(ctx: Ctx, view: View, high: number): void {
     line(ctx, 'M-60 28 Q0 40 60 28', 1.2, SMOCK_DARK);
   });
   line(ctx, all, 2.4);
-  // On his right side, which is on our left when he looks at us.
-  pocket(ctx, view === 'front' ? -24 : 24, 0);
+  // Sewn on in front, on his right side, which is on our left when he looks at us. Nobody sees it from behind.
+  if (view === 'front') pocket(ctx, -24, 0);
   shape(
     ctx,
     view === 'front'

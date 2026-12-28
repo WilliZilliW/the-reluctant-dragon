@@ -19,7 +19,7 @@ export const texts: Texts = {
 
   // ---- carried, garland
   'An arm’s length of oak leaves on a string. Wherever I hold it, the horse can see it.':
-    'Käsivarren mitta tammenlehtiä narussa. Pidin minä sitä missä vain, hevonen näkee sen.',
+    'Käsivarren mitta tammenlehtiä narussa. Hevonen näkee sen, pidin sitä missä pidin.',
 
   // ---- carried, oats
   'Oats. Some of them have already found the hole in the pocket.':
@@ -31,7 +31,7 @@ export const texts: Texts = {
 
   // ---- carried, lace
   'White lace, with ferns on it. St George says it’s only the rest. But you do see the rest first.':
-    'Valkoista pitsiä, jossa on saniaisia. Yrjänän mielestä pitsi on vain sitä loppua. Mutta loppu näkyy ensimmäisenä.',
+    'Valkoista pitsiä, jossa on saniaisia. Yrjänän mielestä vain loppu on pitsiä. Mutta loppu näkyy ensimmäisenä.',
   'Over the ears, and round, and a bow at the back. He doesn’t wake up.':
     'Korvien yli, ympäri ja rusetti taakse. Se ei herää.',
   'And there she is. *She’s* asleep, too.': 'Ja siinä hän on. *Hänkin* nukkuu.',
@@ -333,7 +333,7 @@ export const texts: Texts = {
     'Kurkku kipeänä! Ja sellainen kaula! Ja sinä vain seisot siinä etkä sano mitään!',
   // Nobody with a name, or the hero:
   'I haven’t told her anything that isn’t true. She did the rest herself.':
-    'En sanonut mitään, mikä ei ole totta. Loput äiti teki itse.',
+    'En sanonut mitään, mikä ei olisi totta. Loput äiti teki itse.',
   'The flannel’s only just dry.': 'Flanelli ehti juuri kuivua.',
   'My mother’s flannel, with lace round it. She looks at it a little too long. I take it off again.':
     'Äidin flanelli pitsireunalla. Äiti katsoo sitä vähän liian pitkään. Otan pitsin pois.',
@@ -414,7 +414,7 @@ export const texts: Texts = {
   // Nobody with a name, or the hero:
   'He’s standing up. He’s taller than I remembered.': 'Isä seisoo. Hän on pidempi kuin muistin.',
   // Father:
-  'I’d have put the ewe in.': 'Olisi pannut siihen sen uuhenkin.',
+  'I’d have put the ewe in.': 'Se uuhi siitä puuttuu.',
 
   // ---- cottage, guest
   // St George:
@@ -497,7 +497,7 @@ export const texts: Texts = {
   'Seen through lace, the whole village looks as if it’s snowing.':
     'Pitsin läpi näyttää siltä, että koko kylässä sataa lunta.',
   'That’s where it’s from. It’s come up here to be useful.':
-    'Sieltä nämä ovat kotoisin. Tulivat tänne hyödyksi.',
+    'Sieltä nämä ovat kotoisin. Tulivat tänne töihin.',
   'I hold it up. Down there, far away, my mother comes out and looks up here. I hide it.':
     'Nostan sen ilmaan. Kaukana alhaalla äiti tulee ulos ja katsoo tänne. Piilotan sen.',
   'I hold it up, and let it drip in the direction of the village.':
@@ -518,7 +518,7 @@ export const texts: Texts = {
   'The echo says “clover”. It *does* have to have the last word.':
     'Kaiku sanoo ”apilassa”. Sen on *pakko* saada viimeinen sana.',
   'He’d like that. But I need it for something that’s hard to reach.':
-    'Siitä hän ilahtuisi. Mutta tarvitsen sitä johonkin, mihin on vaikea ylettyä.',
+    'Siitä hän ilahtuisi. Mutta tarvitsen sitä johonkin, mihin on vaikea ylettää.',
   'I throw one in. The echo makes it sound like a sackful.':
     'Heitän yhden jyvän sisään. Kaiku tekee siitä säkillisen.',
   'It’s damp enough in there. He’s only just got out of it.':
@@ -632,7 +632,7 @@ export const texts: Texts = {
     'Kauraa apilan sekaan. Elokuussa joku ihmettelisi.',
   'He’d lie in it, and say “How fresh”, and have a cold tomorrow.':
     'Hän makaisi niissä, sanoisi ”kuinka raikasta” ja olisi huomenna nuhassa.',
-  'It looks as if somebody’s dropped a wedding.': 'Näyttää siltä, että joku on pudottanut häät.',
+  'It looks as if somebody’s dropped a wedding.': 'Näyttää siltä, että joltakulta on pudonnut häät.',
   'If he was up to here in *straw*, we’d have to begin the poem again.':
     'Jos hän olisi leukaa myöten *oljissa*, runo pitäisi aloittaa alusta.',
   'They’d see it from the village, and it’s meant to be a surprise.':
@@ -661,7 +661,7 @@ export const texts: Texts = {
   'Then he opens the other eye.': 'Sitten hän avaa toisen silmän.',
   // Dragon:
   '*That* was a supper. Now there are two of me.':
-    '*Se* oli illallinen. Nyt minusta ovat paikalla molemmat puolet.',
+    '*Se* oli illallinen. Nyt minusta ovat läsnä molemmat puolet.',
   'One would like to do something in return. I could read to you. It is called *Lines Written Lying Down.*':
     'Tahtoisin tarjota jotakin vastalahjaksi. Voisin lukea sinulle. Sen nimi on *Säkeitä makuulta.*',
   // Nobody with a name, or the hero:
@@ -708,7 +708,7 @@ export const texts: Texts = {
   'How warm it is! Is it always like this, having a mother?':
     'Miten lämmin! Tällaistako se aina on, kun on äiti?',
   // St George:
-  'I can see it from here. I could see it from Wales.': 'Näen sen tähän. Näkisin sen Walesiin asti.',
+  'I can see it from here. I could see it from Wales.': 'Näen sen tästä hyvin. Näkisin sen Walesista asti.',
   // Dragon:
   'How cool it is! Is it medicine?': 'Miten viileää! Onko se lääkettä?',
   'How it all comes together! I have asked him to stand nearer. He was so far from the sheep.':
@@ -781,11 +781,11 @@ export const texts: Texts = {
   'But it is late, and you will be wanted at home. Good night, then.':
     'Mutta on myöhä, ja sinua kaivataan kotona. No, hyvää yötä.',
   'I always said good night, in there. It seemed polite. One gets out of the way of being answered.':
-    'Toivotin siellä sisällä aina hyvää yötä. Se tuntui kohteliaalta. Sitä vieraantuu siitä, että joku vastaa.',
+    'Toivotin siellä sisällä aina hyvää yötä. Se tuntui kohteliaalta. Sitä vain tottuu siihen, ettei kukaan vastaa.',
   'Up to here in *mutton*. That is not a poem. That is a wish.':
     'Leukaa myöten *lammaspadassa*. Se ei ole runo. Se on toive.',
   'His *mutton*. That is what they are called later on. Not in front of them, please.':
-    'Laskee *lammaspadat*? Siksi heitä sanotaan vasta myöhemmin. Ei heidän kuultensa, ole hyvä.',
+    'Laskee *lammaspadat*? Siksi heitä sanotaan vasta myöhemmin. Eikä silloinkaan heidän kuultensa.',
   'I am afraid that it hurts all over.': 'Pelkään pahoin, että sattuu joka paikkaan.',
   'In *moon*? One is over the moon, or under it. One is never *in* moon.':
     '*Kuussa*? Kerran *kuussa*, ehkä. Mutta ei leukaa myöten.',
@@ -889,10 +889,10 @@ export const texts: Texts = {
   'It needn’t be a real one.': 'Eihän sen tarvitse olla oikea.',
   // St George:
   'I have always thought that nobody need be hurt. It is not a thing one can say in armour.':
-    'Olen aina ollut sitä mieltä, ettei kenenkään tarvitsisi loukata itseään. Sitä on vain vaikea sanoa haarniska päällä.',
+    'Olen aina ollut sitä mieltä, ettei kehenkään tarvitsisi sattua. Sitä on vain vaikea sanoa haarniska päällä.',
   // Dragon:
   'Then why go to the trouble? One could sit here and not be hurt, as we are doing now.':
-    'Miksi sitten nähdä vaivaa? Voimmehan me istua tässä loukkaamatta itseämme, niin kuin nyt.',
+    'Miksi sitten nähdä vaivaa? Tässä istuessa ei ole sattunut vielä kertaakaan.',
   // an answer:
   'There’ll be a banquet afterwards.': 'Sen jälkeen on juhlat.',
   // Dragon:
@@ -1231,8 +1231,8 @@ export const texts: Texts = {
   // A voice:
   'For the *dragon?* Nobody cheers for the dragon.': '*Lohikäärmeelle?* Ei sille kukaan hurraa.',
   // Another voice:
-  'I wouldn’t mind. But I’m not going to be the first.': 'Mikäs siinä. Mutta minä en ala ensimmäisenä.',
-  'I said I’m not going to be the *first.*': 'Minähän sanoin, etten ala *ensimmäisenä.*',
+  'I wouldn’t mind. But I’m not going to be the first.': 'Mikäs siinä. Mutta ensimmäinen minä en ole.',
+  'I said I’m not going to be the *first.*': 'Minähän sanoin, että *ensimmäinen* minä en ole.',
 
   // ---- downs, fight mother
   // Mother:
@@ -1401,7 +1401,7 @@ export const texts: Texts = {
   // ---- downs, dragon in the cave
   // Dragon:
   'I thought that I should like people. I find that I like *some* people. I had not pictured all of them at once.':
-    'Luulin pitäväni ihmisistä. Huomaan pitäväni *joistakuista* ihmisistä. En ollut kuvitellut kaikkia yhdellä kertaa.',
+    'Luulin pitäväni ihmisistä. Nyt huomaan, että pidän *muutamasta.* En ollut kuvitellut kaikkia yhdellä kertaa.',
   // Nobody with a name, or the hero:
   '“The sun goes down, the rooks go over…”': '”Jo päivä laskee, naakat pappilassa…”',
   // Dragon:
@@ -1549,7 +1549,7 @@ export const texts: Texts = {
   'The ringer’s tied it up out of reach, and gone to bed, like my father. I can *nearly* reach it.':
     'Suntio on sitonut sen ylös ja mennyt peiton alle, niin kuin isä. Minä *melkein* yletän.',
   'I jump. Nearly doesn’t ring. It wants somebody with a longer neck.':
-    'Hyppään. Melkein ei soita kelloa. Tähän tarvitaan joku, jolla on pidempi kaula.',
+    'Hyppään. ”Melkein” ei soita kelloa. Tähän tarvitaan joku, jolla on pidempi kaula.',
   'I could tie it to the end. Then it would hang there, and still nothing would ring.':
     'Voisin sitoa taulun köyden päähän. Se roikkuisi siinä, eikä mikään soisi.',
   'I throw it. At the third go it stays up: a bell rope with leaves on.':
@@ -1579,7 +1579,7 @@ export const texts: Texts = {
   'She climbs on my shoulders.': 'Hän kiipeää hartioilleni.',
   // St George:
   'And that is two. Do you know, I am beginning to look forward to him.':
-    'Ja siinä oli toinen. Tiedättekö, alan odottaa hänen tapaamistaan.',
+    'Ja siinä oli toinen. Tiedättekö, alan jo odottaa, että pääsen tapaamaan hänet.',
   // Nobody with a name, or the hero:
   'It’s still swinging a little.': 'Se heiluu vielä vähän.',
   'It’s been rung. If I do it twice they’ll think it’s a wedding.':
@@ -1599,7 +1599,7 @@ export const texts: Texts = {
     'He katsovat toisiaan. Kumpikin odottaa, että toinen alkaa olla kauhea.',
   // St George:
   'Good afternoon. I am so sorry about the spear. It goes with the horse.':
-    'Hyvää päivää. Olen pahoillani keihäästä. Se kuuluu hevoseen.',
+    'Hyvää päivää. Olen pahoillani keihäästä. Se tulee hevosen mukana.',
   // Dragon:
   'Not at all. It is a beautiful spear. I am sure that this is the best end of it.':
     'Ei se mitään. Kaunis keihäs. Tämä on varmasti sen paras pää.',
@@ -1713,7 +1713,7 @@ export const texts: Texts = {
   'I’m not here. I’ve been eaten.': 'En ole täällä. Minut on syöty.',
   // Nobody with a name, or the hero:
   'I can see a nose, two plaits and a pie.': 'Näen nenän, kaksi lettiä ja piirakan.',
-  'She reads it with her finger.': 'Hän lukee sormi rivillä.',
+  'She reads it with her finger.': 'Hän lukee ja seuraa sormella.',
   // Charlotte:
   '“Up to here in *clover*.” Did he do that with a claw?':
     '”Leukaa myöten *apilassa*.” Onko se tehnyt tämän kynnellä?',
@@ -1857,7 +1857,7 @@ export const texts: Texts = {
 
   // ---- village, hens
   'One, two, three, two again… They won’t stand still. It’s like counting soup.':
-    'Yksi, kaksi, kolme, taas kaksi… Ne eivät pysy paikallaan. Kuin laskisi keittoa.',
+    'Yksi, kaksi, kolme, taas kaksi… Ne eivät pysy paikallaan. Yhtä hyvin voisi laskea keittoa.',
   'I make it five, and then I make it nine. If only they’d all do the same thing at once. Dinner, for instance.':
     'Saan viisi, ja sitten saan yhdeksän. Kunpa ne tekisivät kaikki samaa yhtä aikaa. Söisivät vaikka.',
   'They all run up to hear it, and all run off again. That’s hens and poetry.':
@@ -1878,7 +1878,7 @@ export const texts: Texts = {
     'Kuusi, ei yhtään enempää. Mutta joku kotkotti, eikä se ollut mikään näistä.',
   'Six here, and one on the bench. Nobody’s been eaten like a pea.':
     'Kuusi tässä ja yksi penkillä. Ketään ei ole syöty kuin hernettä.',
-  'They’ve gone back to not standing still.': 'Ne ovat taas ruvenneet olemaan pysymättä paikallaan.',
+  'They’ve gone back to not standing still.': 'Ne ovat taas lakanneet pysymästä paikallaan.',
   'Six brides. They fall out at once.': 'Kuusi morsianta. Riita tulee saman tien.',
   'They’re all standing in it before I’ve put it down. It takes me a while to get it back.':
     'Ne seisovat oljissa jo, ennen kuin lasken ne maahan. Takaisin saaminen vie aikaa.',
@@ -1958,7 +1958,7 @@ export const texts: Texts = {
   'They always give me one. Then the horse and I look at each other.':
     'Saan aina yhden. Sitten hevonen ja minä katsomme toisiamme.',
   'Thank you, but I have had some. One shares, on the road.':
-    'Kiitos, mutta söin jo. Matkalla pannaan kaikki tasan.',
+    'Kiitos, mutta söin jo. Matkoilla hevonen ja minä syömme samaa.',
   'Good afternoon. My list has got shorter. That has never happened before.':
     'Hyvää päivää. Listani on lyhentynyt. Niin ei ole ennen käynyt.',
   'Only one left. I hardly dare to turn the page.': 'Enää yksi jäljellä. Tuskin uskallan kääntää sivua.',
@@ -2543,7 +2543,7 @@ export const texts: Texts = {
 
   // ---- goals
   'Find out what Father saw on the hill': 'Ota selvää, mitä isä näki mäellä',
-  'Get the dragon some supper': 'Hanki lohikäärmeelle illallinen',
+  'Get the dragon some supper': 'Hanki lohikäärmeelle iltaruoka',
   'Find three words for the dragon’s poem': 'Etsi kolme sanaa lohikäärmeen runoon',
   'Let St George see and hear that it isn’t so': 'Anna Yrjänän nähdä ja kuulla, ettei se ole totta',
   'Seven hens, eaten like peas': 'Seitsemän kanaa, syöty kuin herneet',
@@ -2575,7 +2575,7 @@ export const texts: Texts = {
   // ---- who made it
   'The story': 'Tarina',
   'After “The Reluctant Dragon” by Kenneth Grahame, from “Dream Days”, 1898.':
-    'Perustuu Kenneth Grahamen tarinaan ”The Reluctant Dragon” kirjasta ”Dream Days” (1898). Suomenkielinen teksti on kirjoitettu tätä peliä varten.',
+    'Perustuu Kenneth Grahamen tarinaan ”The Reluctant Dragon” kirjasta ”Dream Days” (1898). Suomenkielinen nimi on Mikko Vuorisen suomennoksesta (BTJ, 2007). Pelin teksti on kirjoitettu tätä peliä varten.',
   'Pictures and sounds': 'Kuvat ja äänet',
   'The pictures were painted by a computer, with the free model FLUX.2 klein 4B by Black Forest Labs, over drawings that were made for this game.':
     'Kuvat on maalannut tietokone ilmaisella mallilla FLUX.2 klein 4B (Black Forest Labs) tätä peliä varten tehtyjen piirrosten päälle.',

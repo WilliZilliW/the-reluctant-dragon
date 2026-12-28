@@ -64,6 +64,15 @@ Others name the same. Margaret Blount calls him the prototype of the dragons "wh
 - What "six to four" means. The innkeeper explains it when asked, wrongly
 - What a sonnet is. The game says "poem"
 
+## In Finnish
+
+*Vastahakoinen lohikäärme*, translated by **Mikko Vuorinen**, illustrated by Matti Mitroshin, BTJ, Helsinki 2007, ISBN 978-951-692-686-8 ([Finnish Wikipedia](https://fi.wikipedia.org/wiki/Kenneth_Grahame), and its record at [kirjasampo.fi](https://www.kirjasampo.fi/)). Looked up by the maker on 28 December 2026.
+
+- **Its rights hold**: a translation is protected for 70 years after the death of its translator, and this one is from 2007. The text is not at hand and was not looked for. No sentence of the game comes from it
+- **What is used:** the title, because it is what Finnish readers know the story by. It stands in [CREDITS.md](../CREDITS.md)
+- **Names:** nobody in the story has one but St George, and he is *Pyhä Yrjänä* in Finnish, long before any translation of this story
+- Everything else is written for the game: [finnish.md](finnish.md)
+
 ## What later versions added, and what we keep away from
 
 Only what stands in the text of 1898 is free. Looked up on 28 December 2026.

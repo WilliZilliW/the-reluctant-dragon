@@ -47,7 +47,7 @@ The badger is *se*, and *hän* as soon as the lace is on: "Voi, katso sitä! …
 | English | Finnish |
 |---|---|
 | St George | **Pyhä Yrjänä** over what he says, on his label, in the mouth of the village and when he is sent for. The Boy says **Yrjänä** as soon as he has seen him. Not Yrjö: that is also a word for being sick. *Pyhä* has a capital letter everywhere, as a part of the name |
-| Charlotte | Lotta. She is not in the story itself, so there is no name that readers know |
+| Charlotte | Lotta. She is only in the frame around the story, and nobody knows her by name |
 | innkeeper, inn | krouvari, krouvi. *Isäntä* would stand too near to *Isä* over a line |
 | niece, uncle | siskontyttö, eno |
 | parson, ringer | kirkkoherra, suntio |

@@ -176,7 +176,7 @@ function inStreet({ flags }: State, from?: string): Cast[] {
   const early = flags.part === 2;
   return [
     boy({ x: from === 'downs' ? 1700 : 230, y: 758, faces: from === 'downs' ? 'left' : 'right' }),
-    innkeeper({ x: 945, y: 715, faces: early ? 'left' : 'front' }),
+    innkeeper({ x: 945, y: 715, faces: 'left' }),
     // Behind the half-door for as long as she has been eaten.
     !flags.niece
       ? charlotte({ x: 1580, y: 512, scale: 0.75, foot: 600, faces: 'left' })

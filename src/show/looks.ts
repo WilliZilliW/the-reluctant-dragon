@@ -8,6 +8,7 @@ import type { Facts, State } from '../game/state';
 import { figures } from './figures';
 import full from './full.json';
 import { letters } from './sign';
+import { drawingOf, drawnIcon, fetchDrawings } from './unpainted';
 
 const cut = full as unknown as Cut;
 const folder = `${import.meta.env.BASE_URL}art/full/`;
@@ -98,14 +99,64 @@ const watercolour = painted<Facts>({
   shows: isSeen,
 });
 
-/** Whether something is there now that comes and goes. */
-function isSeen(state: State, thing: string): boolean {
-  const { flags } = state;
+/** Whether something is there now that comes and goes. It follows what can be clicked there and what is said about it. */
+function isSeen({ view, variant, flags, had, talk }: State, thing: string): boolean {
+  const { part, heap, round, fed, niece } = flags;
+  const later = part === 2 || part === 3;
+  const fight = variant === 'fight';
+  if (view === 'cottage')
+    switch (thing) {
+      case 'flannel':
+        return later && !had.includes('flannel');
+      // Mother burns the same bracken that lies there, and stops when it is gone.
+      case 'bracken':
+      case 'smoke':
+        return later && !had.includes('bracken');
+      case 'flags':
+        return part === 2;
+      case 'two':
+        return part === 3;
+      default:
+        return false;
+    }
+  if (view === 'village')
+    switch (thing) {
+      case 'banner':
+        return variant === 'night';
+      case 'curtain':
+        return later && !had.includes('lace');
+      case 'garlands':
+        return later;
+      case 'garland piece':
+        return later && !had.includes('garland');
+      case 'nosebag':
+        return part === 2;
+      case 'box':
+        return later && niece && !had.includes('badger');
+      default:
+        return false;
+    }
   switch (thing) {
     case 'pot':
-      return flags.fed;
-    case 'banner':
-      return state.variant === 'night';
+      return fed && part === 1;
+    // The spark makes it, while they talk about the fight.
+    case 'spot':
+      return part === 3 && heap === 'bare' && talk?.id !== 'persuade';
+    case 'straw':
+      return heap === 'straw';
+    case 'ready':
+      return heap === 'ready' && (!fight || round < 2);
+    case 'spear':
+      return part === 3;
+    case 'crowd':
+      return round !== 2 && round !== 4;
+    case 'crowd up':
+      return round === 2 || round === 4;
+    case 'smoke':
+      return round === 2;
+    case 'haze':
+    case 'pie':
+      return round >= 3;
     default:
       return false;
   }
@@ -118,8 +169,12 @@ let people: Record<string, DrawnPuppet> | undefined;
 export const arts: Art<Facts>[] = [
   {
     ...watercolour,
+    load: async (state, progress) => {
+      await fetchDrawings();
+      await watercolour.load(state, progress);
+    },
     paint: (state, changes, spoken) => {
-      const picture = watercolour.paint(state, changes, spoken);
+      const picture = watercolour.paint(state, changes, spoken) ?? drawingOf(pictureOf(state), state, isSeen);
       if (!picture || !isSeen(state, 'banner')) return picture;
       const key = `${picture.key} ${spoken.language}`;
       const known = signed.get(key);
@@ -146,4 +201,7 @@ export const arts: Art<Facts>[] = [
   },
 ];
 
-export const icons = iconsOf(cut, folder);
+export const icons = {
+  ...Object.fromEntries(Object.keys(game.items).map((id) => [id, () => drawnIcon(id)])),
+  ...iconsOf(cut, folder),
+};
