@@ -179,9 +179,9 @@ const hens = ({ hens: how, part }: Facts): Cast[] =>
 function inStreet({ flags }: State, from?: string): Cast[] {
   if (flags.part >= 5)
     return [
-      boy({ x: 740, y: 758, faces: 'right' }),
-      george({ x: 480, y: 750, faces: 'right' }),
-      dragon(flags, { x: 1400, y: 785, move: 'sleeps' }),
+      boy({ x: 740, y: 732, faces: 'right' }),
+      george({ x: 480, y: 742, faces: 'right' }),
+      dragon(flags, { x: 1400, y: 758, move: 'sleeps' }),
     ];
   const early = flags.part === 2;
   return [
@@ -192,7 +192,7 @@ function inStreet({ flags }: State, from?: string): Cast[] {
       ? charlotte({ x: 1580, y: 512, scale: 0.75, foot: 600, faces: 'left' })
       : early
         ? charlotte({ x: 310, y: 742, faces: 'right', walks: true })
-        : charlotte({ x: 1230, y: 742, faces: 'left', walks: true }),
+        : charlotte({ x: 1230, y: 704, faces: 'left', walks: true }),
     ...hens(flags),
     ...(early
       ? [

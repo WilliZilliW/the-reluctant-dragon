@@ -343,7 +343,8 @@ export const village: Hotspot[] = [
     when: daytime,
     on: 'keeper',
     area: body(190, 340),
-    stand: { x: 1100, y: 758, face: 'left' },
+    // High up in the street: with five answers and five things to carry the text comes up to their knees.
+    stand: { x: 1100, y: 716, face: 'left' },
     label: 'the innkeeper',
     kind: 'act',
     person: true,
@@ -382,7 +383,7 @@ export const village: Hotspot[] = [
     when: ({ flags }) => flags.niece && (flags.part === 2 || flags.part === 3),
     on: 'charlotte',
     area: body(150, 270),
-    stand: { x: 1120, y: 758, face: 'right' },
+    stand: { x: 1120, y: 716, face: 'right' },
     label: 'Charlotte',
     kind: 'act',
     person: true,

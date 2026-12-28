@@ -244,18 +244,18 @@ In a talk nothing lies over a face (the maker, G2). From three answers on they s
 ## Not known yet
 
 - Whether twenty minutes is right
-- Whether the free painter can keep a **scaly animal with four legs** the same in twenty positions, in ink and wash. DRAGONRESULT
-- Where the sounds and the music come from. The documents tell how loud they should be, not where to get them. To be decided in stage 11: made by code, or free recordings with a line in CREDITS.md
+- Whether the free painter can keep a **scaly animal with four legs** the same in many positions, in ink and wash. So far: one painting of him is very good (`film-dragon-look`), and a second run turned the same drawing grey, with a yellow belly. So he is not painted twice where it can be helped: his head is moved over one painted body, and of the painting with the flannel only the flannel is used (`dressed` in `art/large.py`). Standing, rearing up and asleep have not been painted
+- Which recordings the sounds are. Only recordings, no calculated sounds, each with a line in CREDITS.md (stage 11)
 - Whether the fight is clear with one figure on a horse and three rounds
 - The registers of titles in the EU and the UK
 
 ## Not done yet, not tested, not good enough
 
-- Played by people: 0. Nobody but the one who wrote it has read the plan or the lines.
-- **No pictures and no sounds.** Everything is boxes with names and plain figures of the engine. The red flannel and the lace are only told: the badger is white when she is a Princess, and the dragon has nothing round his neck.
+- Played by people: 0. The maker has read the Finnish. Nobody has played it but the one who wrote it, and the tools.
+- **The pictures are drawings that are to be painted over** (`src/show/unpainted.ts`, a placeholder). The look is chosen: the rich watercolour. Painted so far: the dragon lying down with and without the flannel, and the Boy from three sides, who has to be painted again because he had a pocket on his back. None of it is in the game yet. No place, no other figure, no thing is painted. The opening screen has no picture at all.
+- **No sounds and no music.**
 - The time is not measured (see "How large it is").
-- In a talk with five answers these lie over the one who talks. The places of the figures have to be laid out again in stage 9, with the middle of the picture free of faces.
-- The smoke is a white moment and does not stay. The rounds of the fight look too much alike as long as nothing in the picture changes.
-- The puzzle with the poem has been played with the mouse by a script of ours, and not by `npm run playtest`, which takes the way round it.
-- Every other way that the table names has been clicked with the mouse once, by a script. Touch and playing with the keyboard alone have not been tried in this game.
+- The figures are the engine's jointed dolls. They stand stiffly, and only the Boy walks.
+- Both languages have been played through on the screen by `npm run playtest`. It takes the way round the puzzle with the poem, which has been played with the mouse by a script of ours, in English.
+- Every other way that the table names has been clicked with the mouse once, by a script, in English. Touch and playing with the keyboard alone have not been tried in this game.
 - `src/engine` is a copy and not a version.
