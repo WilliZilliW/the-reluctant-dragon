@@ -109,6 +109,9 @@ function finished(turn: Doing): void {
   turn.say(
     happens('He says nothing at all. I count to nine.'),
     dragon('*Clover.* And I was lying in it.', { mood: 'glad' }),
+  );
+  turn.cue('slate');
+  turn.say(
     happens('He scratches it on a slate with one claw, in very beautiful letters.'),
     dragon('You must have it. You were there when it was finished.'),
   );

@@ -216,15 +216,23 @@ const verse: Talk = {
 };
 
 function wakes(turn: Doing): void {
+  turn.set({ sleep: 'one eye' });
   turn.cue('wakes');
+  turn.say(happens('One eye is open.'));
+  turn.set({ sleep: 'awake' });
   turn.say(
-    happens('One eye is open.'),
     dragon('*Clover.* It is *clover!* Who says a thing like that in the middle of the… What time is it?'),
     george('Past eleven.'),
     dragon('And you are still *up?* Because of me? What must your mother think?', { mood: 'sad' }),
+  );
+  turn.set({ sleep: 'up' });
+  turn.say(
     happens('He gets up, one end after the other.'),
     dragon('Then we shall see *you* home. No, no. I have always wanted to see somebody home.'),
     dragon('Good night!'),
+  );
+  turn.cue('shutter');
+  turn.say(
     happens('He says it to the whole street, quite softly. A window opens.'),
     charlotte('Good night, dragon! Good night!'),
     voice('Good night!'),

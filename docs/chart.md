@@ -32,7 +32,7 @@ flowchart TD
   s33["item pie<br><i>basket</i>"]
   s34["round: 3<br><i>pie on captive</i>"]
   s35["part: 5<br><i>fight mother</i>"]
-  s36(["part: 6<br>the end"])
+  s36(["part: 6<br>sleep: up<br>the end"])
   s0 --> s8
   s2 --> s8
   s1 --> s9

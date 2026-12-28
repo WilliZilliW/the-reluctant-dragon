@@ -63,6 +63,7 @@ If `src/engine` is empty: `git submodule update --init`. Do not run `npm install
 | `npm run review`        | Reads the whole game and writes the puzzle chart into `docs/chart.md`              |
 | `npm run playtest`      | Plays the game to its end with a real mouse and photographs every place            |
 | `npm run art -- …`      | `sources` draws what is painted over, `cut` cuts it out: `src/engine/docs/art.md`  |
+| `npm run sounds`        | Makes the files of `public/sounds/` out of the recordings in `art/sounds.ts`. `-- --hear` lets a model listen: `src/engine/docs/sound.md` |
 | `npm run played -- …`   | Reads the files of people who have tried a test version: where they got stuck      |
 | `npm run publish-pages` | Builds and puts it on GitHub Pages. Only from a pushed commit                      |
 

@@ -9,3 +9,7 @@ screenshots/
 art/*/sources/
 art/*/look/
 art/trials/*/sources/
+# The recordings as they came: fetched again at any time by `npm run sounds`. Where they are from is kept
+art/recordings/*
+!art/recordings/SOURCES.md
+art/sounds.html

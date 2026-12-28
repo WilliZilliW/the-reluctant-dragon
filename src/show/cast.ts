@@ -146,11 +146,11 @@ const HENS: [x: number, y: number][] = [
 
 /** On the day of the feast they are at the haystack: there is more to say in the street, and it would stand over them. */
 const AT_THE_HAY: [x: number, y: number][] = [
-  [1738, 742],
-  [1758, 790],
-  [1802, 734],
-  [1826, 782],
-  [1866, 746],
+  [1766, 742],
+  [1772, 790],
+  [1810, 734],
+  [1832, 782],
+  [1868, 746],
   [1888, 792],
 ];
 
@@ -176,12 +176,14 @@ const hens = ({ hens: how, part }: Facts): Cast[] =>
     };
   });
 
+const AT_NIGHT = { deep: 'sleeps', 'one eye': 'one eye', awake: 'rest', up: 'stands' } as const;
+
 function inStreet({ flags }: State, from?: string): Cast[] {
   if (flags.part >= 5)
     return [
       boy({ x: 740, y: 732, faces: 'right' }),
       george({ x: 480, y: 742, faces: 'right' }),
-      dragon(flags, { x: 1400, y: 758, move: 'sleeps' }),
+      dragon(flags, { x: 1400, y: 758, move: AT_NIGHT[flags.sleep] }),
     ];
   const early = flags.part === 2;
   return [

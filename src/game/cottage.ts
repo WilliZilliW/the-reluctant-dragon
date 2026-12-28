@@ -107,6 +107,7 @@ export const cottage: Hotspot[] = [
           move: 'starts',
         }),
       );
+      turn.cue('cloth');
       turn.give('flannel');
       turn.say('I haven’t told her anything that isn’t true. She did the rest herself.');
     },
@@ -133,6 +134,7 @@ export const cottage: Hotspot[] = [
         'May I have some of the bracken?',
         mother('Take it, take it! It won’t burn. All it does is smoke.'),
       );
+      turn.cue('leaves');
       turn.give('bracken');
     },
     verbs: {
@@ -211,6 +213,7 @@ export const cottage: Hotspot[] = [
           move: 'gives',
         }),
       );
+      turn.cue('pot');
       turn.give('supper');
       turn.say(happens('She ties a cloth round the pot. It’s hot, and heavy, and smells of mutton.'));
     },
@@ -270,7 +273,10 @@ export const cottage: Hotspot[] = [
     label: 'Up the hill',
     kind: 'go',
     way: 'right',
-    click: (turn) => turn.go({ view: 'downs' }),
+    click: (turn) => {
+      turn.cue('door');
+      turn.go({ view: 'downs' });
+    },
     verbs: {
       look: (turn) =>
         turn.say(
@@ -287,7 +293,10 @@ export const cottage: Hotspot[] = [
     label: 'Down to the village',
     kind: 'go',
     way: 'left',
-    click: (turn) => turn.go({ view: 'village' }),
+    click: (turn) => {
+      turn.cue('door');
+      turn.go({ view: 'village' });
+    },
     verbs: {
       look: (turn) =>
         turn.say('The door to the road. You can hear the innkeeper from here, whether you want to or not.'),

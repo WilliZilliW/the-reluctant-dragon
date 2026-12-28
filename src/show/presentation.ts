@@ -4,6 +4,7 @@ import { FI } from '../engine/view/words-fi';
 import { arranged, crossed, type Facts, type State } from '../game/state';
 import { bodies, cast, colours } from './cast';
 import { cues } from './cues';
+import { heard, heardFrom } from './heard';
 import { arts, icons } from './looks';
 import { SIGN } from './sign';
 
@@ -104,6 +105,7 @@ export const presentation: Presentation<Facts> = {
     'Another voice': { colour: '#c0d2e6' },
     Everybody: { colour: '#ffffff' },
   },
+  ...heard,
   cues,
   goals,
   ending: () => ({
@@ -120,11 +122,12 @@ export const presentation: Presentation<Facts> = {
       lines: ['After “The Reluctant Dragon” by Kenneth Grahame, from “Dream Days”, 1898.'],
     },
     {
-      heading: 'Pictures and sounds',
+      heading: 'Pictures',
       lines: [
         'The pictures were painted by a computer, with the free model FLUX.2 klein 4B by Black Forest Labs, over drawings that were made for this game.',
-        'What has no picture yet is drawn by the engine. There are no sounds yet.',
+        'What has no picture yet is drawn by the engine.',
       ],
     },
+    { heading: 'Sounds and music', lines: heardFrom },
   ],
 };

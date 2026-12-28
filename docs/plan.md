@@ -13,9 +13,9 @@ How the way goes: `src/engine/docs/from-a-book.md`. What the maker has said is i
 - [x] 8  Texts, wrong tries, hints         (read again as a whole once; nobody else has read them)
 - [x] G2 GATE: the maker plays it         (passed 28 December 2026, with four remarks: CLAUDE.md)
 - [x] 9  Three looks for one scene
-- [ ] G3 GATE: the style
+- [x] G3 GATE: the style                 (the rich watercolour, 28 December 2026)
 - [ ] 10 Pictures and figures
-- [ ] 11 Sound
+- [x] 11 Sound                             (recordings; only a model has listened to them, no person)
 - [ ] 12 People play it                     (three rounds)
 - [ ] G4 GATE: publishing
 - [ ] 13 Publishing
@@ -158,7 +158,7 @@ All lines are written new. What stays of Grahame's is what happens, and not how 
 | `recipes`, `use`, a reply for everything on everything | Badger and lace, straw and bracken |
 | Goals in the corner, hints, `situations` | What is still to be arranged |
 | Shows with `cue`, `variant` for the time of day, background life | The fight; three places in seven lights |
-| Background sounds, effects with words, a little music | Stage 11 |
+| Background sounds, steps, effects with words, a little music | See [What is heard](#what-is-heard) |
 
 Not used, and not to be seen: a notebook, verbs, containers, clocks, several heroes, levels, saves by hand, rewards, a map, voices, anything against time.
 
@@ -232,12 +232,28 @@ Nothing on anybody is red, except the flannel. That is what the crowd wants to s
 
 In a talk nothing lies over a face (the maker, G2). From three answers on they stand in two columns (`src/style.css`). Measured in the smallest window, 1024 × 576: five answers with a line of one row above them begin at y 705 of 1080, and each further row of the line takes about 45 more. The rule is that every face ends above y 548. So people stand higher up on the Downs than before: feet between y 690 and 810. The cottage and the street still have the old low ground, and get the same when they are drawn. The width of the answers is free of targets then, because nothing can be clicked while somebody talks.
 
+## What is heard
+
+Recordings, and nothing calculated. Which ones is in `art/sounds.ts`, when they are heard in `src/show/heard.ts` (background, steps, music) and `src/show/cues.ts` (what happens). Everything that is told by a sound is told in words as well, and every sound but the steps has words of its own for players who read them, in both languages.
+
+| Where | Background | Steps |
+|---|---|---|
+| Cottage | The fire. Softer while wet bracken lies on it. On the last night crickets outside | Flagstones |
+| Downs | By day a skylark, in the evening crickets, at the fight the people | Grass |
+| Village | Sparrows and the hens. At night crickets, and the dragon's snoring until one eye is open | Gravel. The horse has hoofs |
+
+What happens: doors, the lid of the pot, cloth, dry leaves (bracken, garlands, straw), the trough, supper, a claw on a slate, a sheep, the spark, the straw, the bell, *tock*, the horse eating, sneeze, giggles, a gallop, something like a roar, the people (a gasp, two cheers), the fall, an owl, a snort, a shutter. The dragon is people and animals played lower and slower: a sneeze at 0.65 of its speed, a laugh at 0.75, a snort at 0.55.
+
+**Music** begins with a part of the story, is heard once and stops. One tune for the three of them, *Midnight Tale*, which rests twice and so falls into three pieces: at the beginning, on the evening before the fight, and when they come home. The village has *Village Consort*, and the fight *The Britons*, with another piece for every round, so that one hears that a round is won. The afternoon on the hill and the last night in the street have none.
+
+Not heard: the hens' feet, the dragon's feet, the puzzle with the poem.
+
 ## Chosen by Claude, because the maker has not said it
 
 - Seven hens, and not twelve: they are all seen, and have to be drawn
 - The answers of the player are said aloud by the Boy, so that a talk can be read as a talk
 - Desktop first, smallest window 1024 × 576. A finger works as far as the engine sees to it, and is not promised
-- No voices. A little music and sounds are planned
+- No voices. Which sounds and which music, and that no music goes round and round
 - Where it is published is open until G4
 - No religion in it: St George is called so and never spoken of as holy
 
@@ -245,7 +261,6 @@ In a talk nothing lies over a face (the maker, G2). From three answers on they s
 
 - Whether twenty minutes is right
 - Whether the free painter can keep a **scaly animal with four legs** the same in many positions, in ink and wash. So far: one painting of him is very good (`film-dragon-look`), and a second run turned the same drawing grey, with a yellow belly. So he is not painted twice where it can be helped: his head is moved over one painted body, and of the painting with the flannel only the flannel is used (`dressed` in `art/large.py`). Standing, rearing up and asleep have not been painted
-- Which recordings the sounds are. Only recordings, no calculated sounds, each with a line in CREDITS.md (stage 11)
 - Whether the fight is clear with one figure on a horse and three rounds
 - The registers of titles in the EU and the UK
 
@@ -253,7 +268,8 @@ In a talk nothing lies over a face (the maker, G2). From three answers on they s
 
 - Played by people: 0. The maker has read the Finnish. Nobody has played it but the one who wrote it, and the tools.
 - **The pictures are drawings that are to be painted over** (`src/show/unpainted.ts`, a placeholder). The look is chosen: the rich watercolour. Painted so far: the dragon lying down with and without the flannel, and the Boy from three sides, who has to be painted again because he had a pocket on his back. None of it is in the game yet. No place, no other figure, no thing is painted. The opening screen has no picture at all.
-- **No sounds and no music.**
+- **No person has heard the sounds.** A model has listened to each of them alone (`npm run sounds -- --hear`), and a script has looked that each is played where it belongs. How they are together, whether something is too loud, comes too often or is not beautiful, nobody knows. The model is least sure of the snort, the dry leaves (which stand in for straw and bracken), the cloth (a quilt) and the shutter (which is a door).
+- When the dragon wakes on the last night he has a position of his own, `one eye`, and then the ones of the rest and of standing with the flannel. All three have to be among his paintings.
 - The time is not measured (see "How large it is").
 - The figures are the engine's jointed dolls. They stand stiffly, and only the Boy walks.
 - Both languages have been played through on the screen by `npm run playtest`. It takes the way round the puzzle with the poem, which has been played with the mouse by a script of ours, in both languages. In Finnish also in the smallest window, 1024 × 576.

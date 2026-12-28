@@ -48,6 +48,8 @@ export type Facts = {
   round: 0 | 1 | 2 | 3 | 4;
   /** Something has gone wrong in this round, and has to be mended. */
   trouble: boolean;
+  /** Late at night in the street: he sleeps, one eye is open, his head is up, all of him is up. */
+  sleep: 'deep' | 'one eye' | 'awake' | 'up';
 };
 
 export const start = {
@@ -68,6 +70,7 @@ export const start = {
     princess: false,
     round: 0,
     trouble: false,
+    sleep: 'deep',
   } satisfies Facts as Facts,
 };
 

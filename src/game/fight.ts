@@ -105,7 +105,11 @@ function smoke(turn: Doing): void {
   turn.say(
     happens('White smoke rolls down the hill, over the rugs, the baskets and the parson.'),
     dragon('I BEG YOUR PARDON!'),
-    'In all that smoke, it sounds very like a roar.',
+  );
+  turn.cue('roar');
+  turn.say('In all that smoke, it sounds very like a roar.');
+  turn.cue('ooh');
+  turn.say(
     everybody('OOOH!'),
     happens('At that his head goes up, and up. I never knew he had so much neck.'),
   );
@@ -171,9 +175,10 @@ function chin(turn: Doing): void {
 function strike(turn: Doing): void {
   turn.cue('charge');
   turn.cue('strike');
+  turn.say(happens('The spear goes in at one fold of the flannel and out at the next, like a needle.'));
   turn.set({ round: 4, trouble: false });
+  turn.cue('falls');
   turn.say(
-    happens('The spear goes in at one fold of the flannel and out at the next, like a needle.'),
     happens('The dragon turns round twice, to get comfortable, and falls down dead.'),
     everybody('OH!'),
     mother('That’s my good *petticoat!*'),
@@ -309,6 +314,9 @@ export const fight: Hotspot[] = [
           charlotte('I’ve wanted to all day!'),
           charlotte('HURRAH FOR THE DRAGON!'),
           happens('Nobody breathes. Then somebody at the back thinks it must be allowed.'),
+        );
+        turn.cue('hurrah');
+        turn.say(
           everybody('HURRAH FOR THE DRAGON!'),
           happens('He looks round to see who they mean. Then his head goes up, and up.'),
         );

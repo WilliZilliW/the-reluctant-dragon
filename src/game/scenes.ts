@@ -81,14 +81,16 @@ export function morning(turn: Doing): void {
       mood: 'afraid',
     }),
     'He’s just asked me the same about you.',
-    happens('St George rides out, as white as his horse. Everybody cheers. Then everybody waits.'),
   );
+  turn.cue('applause');
+  turn.say(happens('St George rides out, as white as his horse. Everybody cheers. Then everybody waits.'));
 }
 
 /** He is asleep in the road, and there is one light left. */
 export function night(turn: Doing): void {
   turn.set({ part: 5, round: 0, trouble: false });
   turn.go({ view: 'village', variant: 'night' });
+  turn.cue('owl');
   turn.say(
     happens(
       'There is a banquet. The dragon talks to everybody, and everybody stays. He reads the poem eleven times.',

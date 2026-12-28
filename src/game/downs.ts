@@ -149,14 +149,17 @@ export const downs: Hotspot[] = [
     stand: { x: 380, y: 750, face: 'back' },
     label: 'my father’s sheep',
     kind: 'look',
-    click: finds(
-      'sheep',
-      'My father’s sheep. They’ve sat down in a half circle, as if somebody had promised them a reading.',
-      says(
-        'They’ve moved closer to him. At night they sleep along his side, where it’s warm.',
-        'All there. He counts them for my father now. He says it’s no trouble. It scans.',
-      ),
-    ),
+    click: (turn) => {
+      turn.cue('baa');
+      finds(
+        'sheep',
+        'My father’s sheep. They’ve sat down in a half circle, as if somebody had promised them a reading.',
+        says(
+          'They’ve moved closer to him. At night they sleep along his side, where it’s warm.',
+          'All there. He counts them for my father now. He says it’s no trouble. It scans.',
+        ),
+      )(turn);
+    },
   },
   {
     id: 'stone',
@@ -262,6 +265,7 @@ export const downs: Hotspot[] = [
           return;
         }
         turn.drop('straw');
+        turn.cue('leaves');
         turn.set({ heap: 'straw' });
         turn.say('Dry straw, a good armful, right on the spot.');
       },
@@ -323,6 +327,7 @@ export const downs: Hotspot[] = [
         turn.drop('supper');
         turn.set({ fed: true, met: true });
         turn.note('mutton');
+        turn.cue('eats');
         turn.say(
           happens('He eats it very politely, and very fast, and washes the pot in the dew.'),
           happens('Then he opens the other eye.'),
@@ -343,6 +348,7 @@ export const downs: Hotspot[] = [
           return;
         }
         turn.drop('flannel');
+        turn.cue('cloth');
         turn.set({ red: true });
         turn.say(
           happens('Twice round the neck, and tied at the back. The spare place is as red as a pillar box.'),
@@ -382,7 +388,10 @@ export const downs: Hotspot[] = [
     label: 'Home',
     kind: 'go',
     way: 'left',
-    click: (turn) => turn.go({ view: 'cottage' }),
+    click: (turn) => {
+      turn.cue('door');
+      turn.go({ view: 'cottage' });
+    },
   },
   {
     id: 'to the village',
@@ -401,8 +410,9 @@ export const downs: Hotspot[] = [
 function onTop(turn: Doing, what: 'bracken' | 'wetstraw'): void {
   const { heap } = turn.state.flags;
   if (heap === 'bare') {
+    turn.say(what === 'bracken' ? 'We try it with just the bracken.' : 'We try it with just the wet straw.');
+    turn.cue('spark');
     turn.say(
-      what === 'bracken' ? 'We try it with just the bracken.' : 'We try it with just the wet straw.',
       happens('The spark says *tss*.'),
       dragon('I don’t think it wants to.'),
       'I pick it up again. It needs something under it that’s in a better mood.',
@@ -410,6 +420,7 @@ function onTop(turn: Doing, what: 'bracken' | 'wetstraw'): void {
     return;
   }
   for (const item of ['bracken', 'wetstraw', 'straw']) if (turn.has(item)) turn.drop(item);
+  turn.cue('leaves');
   turn.set({ heap: 'ready' });
   turn.say(
     what === 'bracken'

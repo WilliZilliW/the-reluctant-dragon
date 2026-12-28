@@ -2569,6 +2569,43 @@ export const texts: Texts = {
     'Lohikäärme tulee joka tiistai kylään lukemaan. Krouvari myy piirakoita ja kertoo kaikille pitäneensä hänestä alusta asti.',
   'The badger was not hurt. He has kept the lace.': 'Mäyrälle ei sattunut mitään. Se piti pitsit.',
 
+  // ---- sounds
+  'the fire crackles': 'tuli ritisee',
+  'a lark, very high up': 'kiuru, hyvin korkealla',
+  crickets: 'sirkkoja',
+  sparrows: 'varpusia',
+  'hens, all at once': 'kanoja, kaikki yhtä aikaa',
+  'three parishes, talking': 'kolmen pitäjän väki juttelee',
+  'the dragon snores': 'lohikäärme kuorsaa',
+  'the door creaks': 'ovi narahtaa',
+  'the lid of a pot': 'padan kansi',
+  'a rustle of cloth': 'kangas kahahtaa',
+  'a dry rustle': 'kuivaa kahinaa',
+  'a splash': 'loiskahdus',
+  'somebody large eats politely': 'joku iso syö kohteliaasti',
+  'a claw on a slate': 'kynsi raapii kivitaulua',
+  'a very large sneeze': 'hyvin iso aivastus',
+  'the hill giggles': 'kukkula hihittää',
+  tss: 'tss',
+  'the straw flares up': 'oljet leimahtavat',
+  tock: 'kot',
+  'a horse with his mouth full': 'hevonen, suu täynnä',
+  'a snort': 'tuhahdus',
+  'a sheep': 'lammas',
+  'hoofs, very fast': 'kavioita, hyvin nopeita',
+  'something very like a roar': 'jotain, mikä kuulostaa aivan karjunnalta',
+  'everybody gasps': 'kaikki haukkovat henkeä',
+  'everybody cheers': 'kaikki hurraavat',
+  'cheers and clapping': 'hurraahuutoja ja taputuksia',
+  'a heavy thump': 'raskas tömähdys',
+  'an owl': 'pöllö',
+  'a shutter opens': 'ikkunaluukku aukeaa',
+  'a lute and a guitar, calm': 'luuttu ja kitara, rauhallisesti',
+  'the lute and the guitar again': 'taas luuttu ja kitara',
+  'the lute and the guitar, as at the beginning': 'luuttu ja kitara, niin kuin alussa',
+  'recorders, a guitar and drums, cheerful': 'nokkahuiluja, kitara ja rumpuja, iloisesti',
+  'a lute and a drum, very brave': 'luuttu ja rumpu, hyvin urheasti',
+
   // ---- in pictures
   'HERE LAYS THE DRAGON\nWHAT WAS SLAYED.': 'TÄSSÄ MAKAA LOHI KÄÄRME\nKUKA TAPETTIIN.',
 
@@ -2576,9 +2613,29 @@ export const texts: Texts = {
   'The story': 'Tarina',
   'After “The Reluctant Dragon” by Kenneth Grahame, from “Dream Days”, 1898.':
     'Perustuu Kenneth Grahamen tarinaan ”The Reluctant Dragon” kirjasta ”Dream Days” (1898). Suomenkielinen nimi on Mikko Vuorisen suomennoksesta (BTJ, 2007). Pelin teksti on kirjoitettu tätä peliä varten.',
-  'Pictures and sounds': 'Kuvat ja äänet',
+  Pictures: 'Kuvat',
   'The pictures were painted by a computer, with the free model FLUX.2 klein 4B by Black Forest Labs, over drawings that were made for this game.':
     'Kuvat on maalannut tietokone ilmaisella mallilla FLUX.2 klein 4B (Black Forest Labs) tätä peliä varten tehtyjen piirrosten päälle.',
-  'What has no picture yet is drawn by the engine. There are no sounds yet.':
-    'Sen, mistä ei ole vielä kuvaa, piirtää pelimoottori. Ääniä ei vielä ole.',
+  'What has no picture yet is drawn by the engine.': 'Sen, mistä ei ole vielä kuvaa, piirtää pelimoottori.',
+  'Sounds and music': 'Äänet ja musiikki',
+  '“sparrows.wav” by ERH, CC BY 3.0, shortened: https://freesound.org/s/30338/':
+    '”sparrows.wav”, ERH, CC BY 3.0, lyhennetty: https://freesound.org/s/30338/',
+  '“Snoring.wav” by RSilveira_88, CC BY 3.0, shortened: https://freesound.org/s/216368/':
+    '”Snoring.wav”, RSilveira_88, CC BY 3.0, lyhennetty: https://freesound.org/s/216368/',
+  '“cape-swoosh” by CosmicEmbers, CC BY 3.0, shortened: https://freesound.org/s/161415/':
+    '”cape-swoosh”, CosmicEmbers, CC BY 3.0, lyhennetty: https://freesound.org/s/161415/',
+  '“writing-chalk-long-01.wav” by newagesoup, CC BY 3.0, shortened: https://freesound.org/s/377833/':
+    '”writing-chalk-long-01.wav”, newagesoup, CC BY 3.0, lyhennetty: https://freesound.org/s/377833/',
+  '“Match extinguish-2.wav” by SophronsineSoundDesign, CC BY 3.0, shortened: https://freesound.org/s/274309/':
+    '”Match extinguish-2.wav”, SophronsineSoundDesign, CC BY 3.0, lyhennetty: https://freesound.org/s/274309/',
+  '“sheep bleats 01 160830_0957.wav” by klankbeeld, CC BY 3.0, shortened: https://freesound.org/s/360455/':
+    '”sheep bleats 01 160830_0957.wav”, klankbeeld, CC BY 3.0, lyhennetty: https://freesound.org/s/360455/',
+  '“Midnight Tale” by Kevin MacLeod (incompetech.com), CC BY 4.0, shortened: https://incompetech.com/music/royalty-free/music.html':
+    '”Midnight Tale”, Kevin MacLeod (incompetech.com), CC BY 4.0, lyhennetty: https://incompetech.com/music/royalty-free/music.html',
+  '“Village Consort” by Kevin MacLeod (incompetech.com), CC BY 4.0, shortened: https://incompetech.com/music/royalty-free/music.html':
+    '”Village Consort”, Kevin MacLeod (incompetech.com), CC BY 4.0, lyhennetty: https://incompetech.com/music/royalty-free/music.html',
+  '“The Britons” by Kevin MacLeod (incompetech.com), CC BY 4.0, shortened: https://incompetech.com/music/royalty-free/music.html':
+    '”The Britons”, Kevin MacLeod (incompetech.com), CC BY 4.0, lyhennetty: https://incompetech.com/music/royalty-free/music.html',
+  'And thank you: 29chaza, squashy555, rayjensen, musicradiocreative, kupper, jorgepotter, Anthousai, daboy291, gastonsaenz, TheBuilder15, meggiepie, j1987, lwdickens, bbrocer, oldedgar, SilentStrikeZ, hnhnh, dsp9000, JarredGibb, gibarroule, black_trillium, Max_Headroom, waxsocks, HowardV, Vesperia94, Ev-Dawg, 000600, howebzar, ahubbar1.':
+    'Ja kiitos: 29chaza, squashy555, rayjensen, musicradiocreative, kupper, jorgepotter, Anthousai, daboy291, gastonsaenz, TheBuilder15, meggiepie, j1987, lwdickens, bbrocer, oldedgar, SilentStrikeZ, hnhnh, dsp9000, JarredGibb, gibarroule, black_trillium, Max_Headroom, waxsocks, HowardV, Vesperia94, Ev-Dawg, 000600, howebzar, ahubbar1.',
 };

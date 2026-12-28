@@ -9,6 +9,18 @@ Everything in the game that was not made for it, and everything that a machine h
 | All words in both languages, the puzzles and the code of the game | Written for it | Claude (Anthropic), after what the maker asked for, December 2026 | The maker's to decide | |
 | The drawings that are painted over: the dragon, the Boy, the Downs | `src/show/drawn/` | Claude (Anthropic), in code, after the words of the story. No picture was used as a pattern | The maker's to decide | |
 | The paintings in `art/*/paintings/` and what is cut out of them in `public/art/` | Painted on this computer over the drawings above, with the words in `art/scene.ts` and `art/plan-*.ts` | The model [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) by Black Forest Labs, run by Claude, December 2026. No name of an artist or a studio in the words | The model is under Apache-2.0. A picture that a machine has made may have no copyright of its own | Colours moved towards those of the drawing, cut out, made larger. In the full look a horn that had grown on the dragon's forehead was painted over by hand (`MENDED` in `art/scene.ts`) |
+| “sparrows.wav”, heard as sparrows | [freesound.org/s/30338](https://freesound.org/s/30338/) | ERH | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Cut, made louder or softer |
+| “Snoring.wav”, heard as snoring | [freesound.org/s/216368](https://freesound.org/s/216368/) | RSilveira_88 | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Cut, made louder or softer |
+| “cape-swoosh”, heard as cloth | [freesound.org/s/161415](https://freesound.org/s/161415/) | CosmicEmbers | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Cut, made louder or softer |
+| “writing-chalk-long-01.wav”, heard as slate | [freesound.org/s/377833](https://freesound.org/s/377833/) | newagesoup | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Cut, made louder or softer, part of it slower |
+| “Match extinguish-2.wav”, heard as tss | [freesound.org/s/274309](https://freesound.org/s/274309/) | SophronsineSoundDesign | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Cut, made louder or softer |
+| “sheep bleats 01 160830_0957.wav”, heard as baa | [freesound.org/s/360455](https://freesound.org/s/360455/) | klankbeeld | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Cut, made louder or softer |
+| “Midnight Tale”, heard as tale, hill, home | [incompetech.com](https://incompetech.com/music/royalty-free/music.html) | Kevin MacLeod (incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Cut, made louder or softer |
+| “Village Consort”, heard as street | [incompetech.com](https://incompetech.com/music/royalty-free/music.html) | Kevin MacLeod (incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Cut, made louder or softer |
+| “The Britons”, heard as round-one, round-two, round-three | [incompetech.com](https://incompetech.com/music/royalty-free/music.html) | Kevin MacLeod (incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Cut, made louder or softer |
+| 29 other recordings, each with its maker and its address in [art/recordings/SOURCES.md](art/recordings/SOURCES.md) | freesound.org | Whoever made them, named there and on the last page of the game | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | Cut, made louder or softer. Those of the dragon are played slower |
+
+The recordings of Freesound were fetched on 28 December 2026 from a copy at huggingface.co of [FSD50K](https://zenodo.org/records/4060432), a collection that the Universitat Pompeu Fabra has made of them. The licences are those that it gives for each recording.
 
 - [Phaser](https://phaser.io), MIT
 

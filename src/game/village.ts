@@ -94,6 +94,7 @@ export const village: Hotspot[] = [
       turn.say(
         charlotte('Do you want the curtain? You can have it. I’ve been looking through it since Tuesday.'),
       );
+      turn.cue('cloth');
       turn.give('lace');
       turn.say(happens('She reaches in through the window and pulls. It comes down with a sigh.'));
     },
@@ -111,6 +112,7 @@ export const village: Hotspot[] = [
         turn.say('There’s a piece missing, and I know a horse who’d like to know where it went.');
       else if (turn.has('garland')) turn.say('One’s enough. I’m not getting married.');
       else {
+        turn.cue('leaves');
         turn.give('garland');
         turn.say(
           'Oak leaves, all along the front of the inn. I take an arm’s length. The horse is watching my hands.',
@@ -190,6 +192,7 @@ export const village: Hotspot[] = [
       if (!needsStraw(turn.state)) turn.say('Straw, for the stable. It’s so dry that it whispers.');
       else if (turn.has('straw')) turn.say('My arms are full of it already. So is my collar.');
       else {
+        turn.cue('leaves');
         turn.give('straw');
         turn.say('An armful of straw, as dry as a sermon. It would burn if you looked at it.');
       }
@@ -210,6 +213,7 @@ export const village: Hotspot[] = [
       ]),
     use: {
       straw: (turn) => {
+        turn.cue('dips');
         turn.swap('straw', 'wetstraw');
         turn.say(
           'In, and round, and out again. Now it’s wet straw. My father would have something to say, but he’s in bed.',
@@ -254,6 +258,7 @@ export const village: Hotspot[] = [
     use: {
       garland: (turn) => {
         turn.drop('garland');
+        turn.cue('munches');
         turn.say(
           happens('He starts at one end, and goes on till he comes to my hand.'),
           'Well, he likes it. It’s lucky there’s more.',
@@ -332,8 +337,9 @@ export const village: Hotspot[] = [
           'One, two, three, four, five, six.',
           keeper('Six! Ha! And the *seventh?* Where’s the seventh? Gone! Like a pea!'),
           george('One hen is still a hen. I am sorry.'),
-          happens('Somewhere quite near something says *tock*.'),
         );
+        turn.cue('tock');
+        turn.say(happens('Somewhere quite near something says *tock*.'));
       },
     },
   },
@@ -401,7 +407,10 @@ export const village: Hotspot[] = [
     label: 'Home',
     kind: 'go',
     way: 'left',
-    click: (turn) => turn.go({ view: 'cottage' }),
+    click: (turn) => {
+      turn.cue('door');
+      turn.go({ view: 'cottage' });
+    },
   },
   {
     id: 'to the hill',
