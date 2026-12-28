@@ -85,7 +85,7 @@ const onPaper =
   };
 
 const BARE =
-  'Everything else in the picture is plain empty paper of one even colour: no ground, no shadow at the feet, no frame, no letters.';
+  'Everything else in the picture is plain empty paper of one even colour, clean up to the outline of the feet and up to the edges.';
 
 export const planFor = ({ id, style, light, paper, even, tone, seeds = {} }: LookOf): ArtPlan => {
   const last: Paint[] = tone ? [tone] : [];
@@ -99,7 +99,7 @@ export const planFor = ({ id, style, light, paper, even, tone, seeds = {} }: Loo
     places: {
       downs: {
         words:
-          'The chalk Downs in the south of England at sunset, about the year 1500. On the left, far below, a small village with a church tower in a wide vale, thin smoke rising straight up from every chimney, white roads, orchards. A thatched cottage with a light in its window. Eight sheep sit in a half circle in the grass and look up the hill. A big old flat slab of grey sarsen stone, rough and crooked, with lichen on it. On the left one narrow path of white chalk comes down from the cottage and joins another one from the lower left corner, beside a wooden signpost with nothing written on it, and both lose themselves in the grass in the middle. On the right a natural dark cave in a broken bank of white chalk with grass hanging over it, and pointed dark junipers. In front of the cave and in the whole lower right corner is unbroken short grass. A large pale full moon comes up behind the junipers. Long thin soft clouds. In front a patch of white clover in short grass. Nobody is there, no person and no other animal.',
+          'The chalk Downs in the south of England at sunset, about the year 1500. On the left, far below, a small village with a church tower in a wide vale, thin smoke rising straight up from every chimney, white roads, orchards. A thatched cottage with a light in its window. Eight sheep sit in a half circle in the grass and look up the hill. A big old flat slab of grey sarsen stone, rough and crooked, with lichen on it. On the left one narrow path of white chalk comes down from the cottage and joins another one from the lower left corner, beside a signpost of bare smooth wood, and both lose themselves in the grass in the middle. On the right a natural dark cave in a broken bank of white chalk with grass hanging over it, and pointed dark junipers. In front of the cave and in the whole lower right corner is unbroken short grass. A large pale full moon comes up behind the junipers. Long thin soft clouds. In front a patch of white clover in short grass. The hill is quiet and deserted, with the sheep alone on it.',
         draw: [...downsInTheEvening(even), ...last],
         seed: seeds.downs ?? 4,
       },
@@ -116,7 +116,7 @@ export const planFor = ({ id, style, light, paper, even, tone, seeds = {} }: Loo
       },
       dragon: {
         light: 'soft light from the right',
-        words: `A very large, old, gentle dragon of the fairy tales rests with his forepaws stretched out in front of him, seen from the side, and looks to the right. He has no wings. A long heavy body with a round belly, a strong curved neck, a long scaly head with a broad round snout and one small tooth that looks out, a kind, sleepy, amused look under heavy scaly eyelids. Both his ears are long, pointed and webbed like the fins of a fish, blue outside and pale pink inside, with three ribs, and are laid back over his neck. He is covered with scales from the snout to the tail, deep blue on his back, sides, legs and head, turning into tender green on the throat and the belly. One row of ochre-yellow pointed plates goes from his forehead over the back of his head, his neck and his back to the end of his tail, and the tail is rolled up and ends in a yellow spike. Big soft paws with four pale claws, muscles and folds of skin under the scales. ${BARE}`,
+        words: `A very large, old, gentle, wingless dragon of the fairy tales, with a smooth broad back, rests with his forepaws stretched out in front of him, seen from the side, and looks to the right.  A long heavy body with a round belly, a strong curved neck, a long scaly head with a broad round snout and one small tooth that looks out, a kind, sleepy, amused look under heavy scaly eyelids. Both his ears are long and pointed, of thin skin stretched between three ribs, blue outside and pale pink inside, and are laid back over his neck. He is covered with scales from the snout to the tail, deep blue on his back, sides, legs and head, turning into tender green on the throat and the belly. One row of ochre-yellow pointed plates goes from his forehead over the back of his head, his neck and his back to the end of his tail, and the tail is rolled up and ends in a yellow spike. Big soft paws with four pale claws, muscles and folds of skin under the scales. ${BARE}`,
         draw: [onPaper(paper), ...sheetsOf(id).dragon.map(drawn), ...last],
         seed: seeds.dragon ?? 4,
       },

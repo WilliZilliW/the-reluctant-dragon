@@ -1,7 +1,7 @@
 import type { Art } from '../engine/play';
 import type { DrawnPuppet } from '../engine/view/figures';
+import { plainLook } from '../engine/view/look';
 import { type Cut, loadImage, painted } from '../engine/view/painted';
-import { plainLook } from '../engine/view/picture';
 import { dressed } from '../engine/view/plain';
 import type { Facts } from '../game/state';
 import { figures } from './figures';

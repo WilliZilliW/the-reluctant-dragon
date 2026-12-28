@@ -3,6 +3,7 @@ import type { Goal, Presentation } from '../engine/play';
 import { arranged, crossed, type Facts, type State } from '../game/state';
 import { bodies, cast, colours } from './cast';
 import { cues } from './cues';
+import { arts } from './looks';
 
 /** The ground is a strip along the lower edge. */
 const ground: Floor = {
@@ -73,6 +74,7 @@ const goals = ({ flags }: State): Goal[] => {
  * those are built who move.
  */
 export const presentation: Presentation<Facts> = {
+  arts,
   title: 'The Reluctant Dragon',
   tagline: 'After the story by Kenneth Grahame',
   bodies,

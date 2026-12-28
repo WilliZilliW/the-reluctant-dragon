@@ -45,19 +45,16 @@ const built = beast({
 /** Room for a tail that lies on the ground and rolls up at its end, measured from the middle of the body. */
 const roundTail = { w: 480, h: 360, joint: [480, 170] as [number, number] };
 
-/** With an empty drawing instead of none: the engine loses count of parts that have no drawing at all. */
-const hidden = ['plain', 'none'];
-
 /** The tail is longer than the two pieces of the engine: a third one with the spike hangs on them. */
 const end = built.bones.find(({ id }) => id === 'tail-end') as Bone;
 const bones: Bone[] = built.bones.flatMap((bone) => {
   if (bone.id === 'tail-end') return [];
   if (bone.id !== 'tail') return [bone];
   return [
-    { ...end, id: 'tail-tip', parent: 'tail-end', at: [0, TAIL], turn: 24, shows: hidden },
-    { ...end, shows: hidden },
-    { ...bone, shows: hidden },
-    { ...bone, id: 'tail-curled', at: [0, 0], turn: 0, box: roundTail, shows: ['none', 'curled'] },
+    { ...end, id: 'tail-tip', parent: 'tail-end', at: [0, TAIL], turn: 24 },
+    end,
+    bone,
+    { ...bone, id: 'tail-curled', at: [0, 0], turn: 0, box: roundTail, shows: ['', 'curled'] },
   ];
 });
 
@@ -68,9 +65,9 @@ const lies: Pose = together(built.moves.lies?.frames.at(-1)?.[1], {
   neck: { turn: -2 },
   head: { turn: 10 },
   // The one that hangs is put away, and the one that is rolled up comes out.
-  tail: { shows: 'none' },
-  'tail-end': { shows: 'none' },
-  'tail-tip': { shows: 'none' },
+  tail: { shows: '' },
+  'tail-end': { shows: '' },
+  'tail-tip': { shows: '' },
   'tail-curled': { shows: 'curled' },
   'near-fore-shin': { turn: -6 },
   'near-fore-foot': { turn: 14 },
@@ -504,7 +501,6 @@ export const dragonSkin: DrawBone = (ctx, { id, box }, shows) => {
       return;
     }
     case 'tail': {
-      if (shows === 'none') return;
       tailPiece(ctx, top, below, [78, 50], 6);
       return;
     }
@@ -513,12 +509,10 @@ export const dragonSkin: DrawBone = (ctx, { id, box }, shows) => {
       return;
     }
     case 'tail-end': {
-      if (shows === 'none') return;
       tailPiece(ctx, top, below, [50, 29], 6);
       return;
     }
     case 'tail-tip': {
-      if (shows === 'none') return;
       // The spike at the end.
       shape(
         ctx,

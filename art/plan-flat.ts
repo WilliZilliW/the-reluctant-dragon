@@ -30,7 +30,7 @@ const INKS = [
 export const plan = planFor({
   id: 'flat',
   style:
-    'a page of an English children’s picture book of the 1880s, printed in colour from wood blocks: firm even dark brown outlines, flat muted colours in a few tints of sage green, ochre, slate blue and cream, simple clear decorative shapes, no gradients and almost no shading',
+    'a page of an English children’s picture book of the 1880s, printed in colour from wood blocks: firm even dark brown outlines, flat muted colours in a few tints of sage green, ochre, slate blue and cream, simple clear decorative shapes, each filled evenly with one colour up to its outline',
   light: 'the flat calm colours of a summer evening, with a yellow sky at the horizon',
   paper: '#f0e4c4',
   even: true,
