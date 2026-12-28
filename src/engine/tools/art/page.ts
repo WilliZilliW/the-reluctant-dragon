@@ -1,4 +1,6 @@
-import { jobsOf } from '../../view/art-plan';
+import { headIn, shotsOf } from '../../core/film';
+import { type Drawn, jobsOf } from '../../view/art-plan';
+import type { DrawnPuppet } from '../../view/figures';
 import { cutFilms, cutItems, cutPlaces, cutSheets, type Out, png } from './cutting';
 import { filmsOf, finishedPlace, H, itemsOf, likePaper, placeOf, plan, sheetsOf, thingsOf, W } from './drawn';
 import { contact } from './looks';
@@ -61,18 +63,25 @@ async function sources(): Promise<Record<string, string>> {
   for (const [name, puppet] of Object.entries(plan.figures ?? {}))
     made[`sources/figure-${name}.png`] = png(contact(puppet));
   const films: Record<string, string[]> = {};
+  const heads: NonNullable<Drawn['heads']> = {};
   for (const [name, film] of Object.entries(plan.films ?? {})) {
-    const { look, films: all } = await filmsOf(name, film);
-    for (const { name: one, drawn } of [look, ...all]) made[`sources/film-${one}.png`] = png(drawn.picture);
+    const { look, films: all, heads: faces } = await filmsOf(name, film);
+    for (const { name: one, drawn } of [look, ...all, ...faces])
+      made[`sources/film-${one}.png`] = png(drawn.picture);
     tooPale(`The figure ${name}`, look.drawn.mask);
     if (all.length === 0)
       notes.push(
         `${name} is first painted from all sides, and that goes into every other sheet. Paint it, and run \`sources\` again`,
       );
     films[name] = all.map((one) => one.name);
+    heads[name] = faces.map(({ name: one, drawn }) => ({
+      name: one,
+      faces: drawn.film.shots.map(({ shot }) => shot),
+      size: drawn.film.size,
+    }));
   }
   if (notes.length > 0) made.notes = JSON.stringify(notes);
-  made['jobs.json'] = JSON.stringify(jobsOf(plan, { sheets: names, films, things, items }), null, 1);
+  made['jobs.json'] = JSON.stringify(jobsOf(plan, { sheets: names, films, heads, things, items }), null, 1);
   return made;
 }
 
@@ -86,5 +95,17 @@ async function cut(): Promise<Record<string, string>> {
   return { ...out.made, cut: `${JSON.stringify(out.cut)}\n`, notes: JSON.stringify(out.notes) };
 }
 
-Object.assign(window, { sources, cut, made: {}, out: { cut: plan.cut, out: plan.out, folder: plan.folder } });
+/** For the check: where the heads are in the drawings. */
+const headsOf = (name: string) => {
+  const puppet = plan.figures?.[name] as DrawnPuppet;
+  return shotsOf(puppet, plan.films?.[name] ?? {}).map((shot) => headIn(puppet, shot));
+};
+
+Object.assign(window, {
+  headsOf,
+  sources,
+  cut,
+  made: {},
+  out: { cut: plan.cut, out: plan.out, folder: plan.folder },
+});
 document.title = 'ready';

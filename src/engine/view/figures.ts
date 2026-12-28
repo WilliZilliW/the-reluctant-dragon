@@ -599,9 +599,11 @@ export class Figures {
     return this.all.has(id);
   }
 
-  placeOf(id: string): (Spot & { scale: number; faces: Faces; tall: number }) | undefined {
+  placeOf(id: string): (Spot & { scale: number; faces: Faces; tall: number; foot: number }) | undefined {
     const figure = this.all.get(id);
-    return figure && { ...figure.at, scale: figure.scale, faces: figure.faces, tall: figure.tall };
+    if (!figure) return undefined;
+    const { at, scale, faces, tall, foot } = figure;
+    return { ...at, scale, faces, tall, foot };
   }
 
   /** The colour of the light on somebody. */

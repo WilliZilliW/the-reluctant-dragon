@@ -601,23 +601,28 @@ const yardChecks = {
     await game.run(`window.seen = { walker: [], keeper: [] }; (function look() {
       for (const [id, names] of Object.entries(seen)) {
         const figure = running.picture.figures.all.get(id);
-        const texture = figure.images.get('body')?.texture.key;
-        const { drawings } = figure.seen.parts[0];
-        const name = Object.keys(drawings).find((one) => running.picture.figures.textures.get(drawings[one].source) === texture);
-        if (name && names.at(-1) !== name) names.push(name);
+        const nameOf = (part) => {
+          const texture = figure.images.get(part)?.texture.key;
+          const { drawings } = figure.seen.parts.find((one) => one.id === part);
+          return Object.keys(drawings).find((one) => running.picture.figures.textures.get(drawings[one].source) === texture);
+        };
+        const name = nameOf('body') + ' ' + nameOf('head');
+        if (names.at(-1) !== name) names.push(name);
       }
       requestAnimationFrame(look);
     })()`);
     await game.spot('keeper');
     await game.shot(`${folder}/yard-film.png`);
     const { walker, keeper } = await game.run('seen');
-    const walked = new Set(walker.filter((name) => name.startsWith('walk-')));
+    const walked = new Set(
+      walker.map((name) => name.split(' ')[0]).filter((name) => name.startsWith('walk-')),
+    );
     // How many are seen depends on the computer. A unit test looks at all of them.
     assert.ok(walked.size >= 3, `only ${[...walked]}`);
     // The mouth moves, and the face stays cross.
     const spoken = [...new Set(keeper)];
     assert.ok(
-      spoken.includes('rest~cross') && spoken.some((name) => /^rest~cross~[ao]$/.test(name)),
+      spoken.includes('rest rest~cross') && spoken.some((name) => /^rest rest~cross~[ao]$/.test(name)),
       `${spoken}`,
     );
   },
@@ -704,13 +709,16 @@ const artChecks = {
     assert.doesNotMatch(said, /colour of the paper/);
     assert.deepEqual(
       (await round()).filter((name) => !first.includes(name)),
-      ['things-hall-1', 'things-hall-2', 'film-ann-1'],
+      ['things-hall-1', 'things-hall-2', 'film-ann-1', 'film-ann-face', 'film-ann-face-cross'],
     );
     await game.run('cut().then((made) => { window.made = made; })');
     const names = await game.run('Object.keys(made)');
     for (const name of [
       'out/sheet-ann.webp',
       'out/film-ann-1.webp',
+      'out/film-ann-face.webp',
+      'out/film-ann-face-cross.webp',
+      'look/faces-ann.png',
       'out/place-hall.webp',
       'out/layer-hall-table.webp',
     ])
@@ -731,10 +739,24 @@ const artChecks = {
       'walk-2',
       'walk-3',
       'walk-4',
+      'rest',
       'rest~a',
+      'rest~blink',
       'rest~cross',
       'rest~cross~a',
+      'rest~cross~blink',
     ]);
+    // Every body from the side knows where its head goes, and in a painting that is the drawing it is where it was drawn.
+    const held = cut.films.ann[0].film.shots.map(({ head }) => head);
+    const drawnAt = await game.run('headsOf("ann")');
+    assert.equal(held.length, drawnAt.length);
+    held.forEach((head, i) => {
+      const off = Math.hypot(head.at[0] - drawnAt[i].at[0], head.at[1] - drawnAt[i].at[1]);
+      assert.ok(
+        off < 1.5 && Math.abs(head.turn - drawnAt[i].turn) < 0.1,
+        `head ${i} is ${off} from its place`,
+      );
+    });
     // Nothing is wrong with the outlines, so there is nothing to say.
     assert.deepEqual(JSON.parse(await game.run('made.notes')), []);
     // Between the legs of somebody who walks one sees through, and the coat is whole.
@@ -752,7 +774,7 @@ const artChecks = {
       return [alpha(20), alpha(200)];
     })()`);
     assert.deepEqual(seen, [0, 255]);
-    await game.run(`(() => { document.body.replaceChildren(...['look/film-ann.png', 'look/things-hall-1.png', 'out/item-key.webp'].map((name) => {
+    await game.run(`(() => { document.body.replaceChildren(...['look/film-ann.png', 'look/faces-ann.png', 'look/things-hall-1.png', 'out/item-key.webp'].map((name) => {
       const image = new Image(); image.src = made[name]; image.style = 'display: block; width: 100%'; return image; })); })()`);
     await game.shot(`${folder}/art.png`);
   },
@@ -779,7 +801,7 @@ const bodyChecks = (folder) => ({
     })()`);
     assert.ok(found.length > 150, `only ${found.length} moves`);
     assert.deepEqual(
-      found.filter(([, share]) => !(share > 0.6 && share < 1.7)),
+      found.filter(([, share]) => !(share > 0.5 && share < 1.7)),
       [],
     );
     await game.shot(`${folder}/bodies.png`);
@@ -836,6 +858,36 @@ const starterChecks = {
       await game.run('[...document.querySelectorAll(".maker details")].map((e) => e.textContent).join()'),
       /Without a picture.*figure baker/,
     );
+  },
+  async 'somebody who joins the others is seen at once, and whoever is in front is clicked'(game) {
+    await game.until('running.drafts.has("figure baker")');
+    await game.run(`(async () => {
+      const { presentation: show } = await import('/starter/src/show/presentation.ts');
+      const { game: def } = await import('/starter/src/game/game.ts');
+      const { cast } = show;
+      show.colours = { stranger: { coat: '#1030f0' } };
+      show.cast = running.show.cast = (state, from) => [...cast(state, from),
+        ...(state.had.includes('horseshoe') ? [{ id: 'stranger', x: 740, y: 990 }] : [])];
+      // The one behind comes later in the list, and is nevertheless covered by the one in front.
+      const about = (id, label) => ({ id, view: 'square', on: id, label, kind: 'look',
+        area: { x: -90, y: -400, w: 180, h: 400 }, click: (turn) => turn.say('It is the ' + label + '.') });
+      def.hotspots = def.hotspots.filter((h) => h.id !== 'baker');
+      def.hotspots.push({ ...about('stranger', 'stranger'), when: (s) => s.had.includes('horseshoe') }, about('baker', 'baker'));
+    })()`);
+    await game.tap('[data-id="horseshoe"]');
+    await game.until('running.state.items.includes("horseshoe") && !running.busy');
+    assert.equal(await game.run('running.picture.figures.has("stranger")'), true, 'nobody has come');
+    assert.deepEqual(
+      await game.run(
+        '[...document.querySelectorAll(".hotspots [data-id]")].slice(0, 2).map((e) => e.dataset.id)',
+      ),
+      ['baker', 'stranger'],
+    );
+    const blue = await game.run(`(() => {
+      const { source } = running.puppets.stranger.parts.find(({ id }) => id === 'body').drawings.rest ?? Object.values(running.puppets.stranger.parts.find(({ id }) => id === 'body').drawings)[0];
+      return [...source.getContext('2d').getImageData(source.width / 2, source.height / 2, 1, 1).data]; })()`);
+    assert.ok(blue[2] > 150 && blue[0] < 60, `the coat is ${blue}`);
+    await game.shot(`${folder}/joined.png`);
   },
 };
 

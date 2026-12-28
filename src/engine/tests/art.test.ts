@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { BEASTS, beast } from '../core/animals';
+import { undrawn } from '../core/body';
 import { apartFrom, fromLab, toLab } from '../core/colour';
-import { filmed, poseOf, shotsOf } from '../core/film';
+import { facesOf, filmed, headIn, headOf, poseOf, type Shot, shotsOf } from '../core/film';
 import { layOut, missingIn, mouthsOf, type Puppet, poseAt, together } from '../core/puppet';
 import { largestScale, layOutSheets, spread } from '../core/sheet';
 import { jobsOf } from '../view/art-plan';
@@ -71,13 +73,21 @@ describe('a sheet', () => {
   });
 });
 
-/** An arm that waves, with a face. */
+/** An arm that waves, and a head with a face. */
 const doll: Puppet<string> = {
   parts: [
     { id: 'arm', at: [0, -50], drawings: { plain: { source: 'arm', joint: [0, 0] } } },
+    { id: 'head', at: [0, -80], drawings: { plain: { source: 'head', joint: [0, 0] } } },
+    {
+      id: 'eyes',
+      parent: 'head',
+      at: [0, -15],
+      drawings: Object.fromEntries(['open', 'shut'].map((n) => [n, { source: n, joint: [0, 0] }])),
+    },
     {
       id: 'mouth',
-      at: [0, -90],
+      parent: 'head',
+      at: [0, -10],
       drawings: Object.fromEntries(['shut', 'a', 'o', 'down'].map((n) => [n, { source: n, joint: [0, 0] }])),
     },
   ],
@@ -91,7 +101,7 @@ const doll: Puppet<string> = {
       flows: true,
       frames: [
         [0, {}],
-        [1, { arm: { turn: 80 } }],
+        [1, { arm: { turn: 80 }, head: { turn: 12, y: 4 } }],
       ],
     },
     waves: {
@@ -112,20 +122,34 @@ const doll: Puppet<string> = {
       ],
     },
   },
-  moods: { cross: { mouth: { shows: 'down' } } },
+  moods: { cross: { mouth: { shows: 'down' }, head: { turn: 5 }, arm: { turn: 3 } } },
   talk: { part: 'mouth', shows: ['a', 'o', 'shut'] },
+  blink: { eyes: { shows: 'shut' } },
 };
 
 describe('a figure that is drawn frame by frame', () => {
-  const shots = shotsOf(doll, {
-    moves: { walk: 4, waves: 1, sits: 1 },
-    moods: ['cross'],
-    mouths: ['a', 'o'],
-  });
-  const film = filmed(doll, shots, ({ name }) => ({ source: name, joint: [0, 0] as [number, number] }));
-  const seen = (...poses: Parameters<typeof together>) => layOut(film, together(...poses))[0]?.shows;
+  const of = { moves: { walk: 4, waves: 1, sits: 1 }, moods: ['cross'], mouths: ['a', 'o'] };
+  const shots = shotsOf(doll, of);
+  const faces = facesOf(doll, of);
+  const joint: [number, number] = [0, 0];
+  const film = filmed(
+    doll,
+    shots,
+    (shot) => {
+      const head = headIn(doll, shot) as { at: [number, number]; turn: number };
+      return { source: shot.name, joint, holds: { head } };
+    },
+    Object.fromEntries(faces.map(({ name }) => [name, { source: name, joint }])),
+  );
+  const [walk, rest] = [film.moves.walk, film.moves.rest] as [
+    Puppet['moves'][string],
+    Puppet['moves'][string],
+  ];
+  const laid = (...poses: Parameters<typeof together>) =>
+    Object.fromEntries(layOut(film, together(...poses)).map((one) => [one.id, one]));
+  const face = (...poses: Parameters<typeof together>) => laid(...poses).head?.shows;
 
-  it('has a drawing for every position, mood and mouth', () => {
+  it('has a drawing for every position, and a head for every mood, mouth and shut eye', () => {
     expect(shots.map(({ name }) => name)).toEqual([
       'rest',
       'walk-1',
@@ -134,11 +158,16 @@ describe('a figure that is drawn frame by frame', () => {
       'walk-4',
       'waves',
       'sits',
+    ]);
+    expect(faces.map(({ name }) => name)).toEqual([
+      'rest',
       'rest~a',
       'rest~o',
+      'rest~blink',
       'rest~cross',
       'rest~cross~a',
       'rest~cross~o',
+      'rest~cross~blink',
     ]);
     // A gesture is drawn where the hand is there, and whoever sits down has sat down.
     expect(shots.filter(({ name }) => ['waves', 'sits'].includes(name)).map(({ at }) => at)).toEqual([
@@ -148,17 +177,26 @@ describe('a figure that is drawn frame by frame', () => {
   });
 
   it('is drawn in the position of the one with joints', () => {
-    const { pose } = poseOf(
-      doll,
-      shots.find(({ name }) => name === 'rest~cross~o') as (typeof shots)[number],
-    );
-    expect(pose.mouth?.shows).toBe('o');
     expect(poseOf(doll, shots.find(({ name }) => name === 'waves') as never).pose.arm?.turn).toBe(-90);
   });
 
+  it('has its heads painted upright, with nothing below the neck', () => {
+    const head = headOf(doll);
+    expect(head.parts.map(({ id }) => id)).toEqual(['head', 'eyes', 'mouth']);
+    const { seen, pose } = poseOf(head, faces.find(({ name }) => name === 'rest~cross~o') as never);
+    expect(
+      Object.fromEntries(layOut(seen, pose).map(({ id, shows, x, y, turn }) => [id, [shows, x, y, turn]])),
+    ).toEqual({
+      head: ['plain', 0, 0, 0],
+      eyes: ['open', 0, -15, 0],
+      mouth: ['o', 0, -10, 0],
+    });
+    const shut = poseOf(head, faces.find(({ name }) => name === 'rest~cross~blink') as never);
+    expect(shut.pose.eyes?.shows).toBe('shut');
+  });
+
   it('walks in as many steps as there are drawings', () => {
-    const { walk } = film.moves as { walk: Puppet['moves'][string] };
-    expect([0, 199, 201, 450, 799, 801].map((ms) => seen(poseAt(walk, ms)))).toEqual([
+    expect([0, 199, 201, 450, 799, 801].map((ms) => laid(poseAt(walk, ms)).body?.shows)).toEqual([
       'walk-1',
       'walk-1',
       'walk-2',
@@ -169,28 +207,82 @@ describe('a figure that is drawn frame by frame', () => {
     expect([film.stride, walk.ms]).toEqual([80, 800]);
   });
 
-  it('speaks in its mood, and keeps to what there is', () => {
-    const talks = mouthsOf(film.talk as NonNullable<Puppet['talk']>);
-    const rest = poseAt(film.moves.rest as never, 0);
-    expect(talks.map((mouth) => seen(rest, film.moods?.cross, mouth))).toEqual([
-      'rest~cross~a',
-      'rest~cross~o',
-      'rest~cross',
+  it('carries its head along, in steps as well', () => {
+    const at = (ms: number, ...more: Parameters<typeof together>) => {
+      const { x, y, turn } = laid(poseAt(walk, ms), ...more).head as { x: number; y: number; turn: number };
+      return [x, y, turn];
+    };
+    expect([0, 199, 201, 450].map((ms) => at(ms))).toEqual([
+      [0, -80, 0],
+      [0, -80, 0],
+      [0, -79, 3],
+      [0, -78, 6],
     ]);
-    expect(seen(rest, talks[0])).toBe('rest~a');
-    // Nobody has drawn a cross walk.
-    expect(seen(poseAt(film.moves.walk as never, 0), film.moods?.cross, talks[0])).toBe('walk-1');
+    // A mood holds the head in its own way, whatever the body does.
+    expect(at(450, film.moods?.cross)).toEqual([0, -78, 11]);
+    expect(film.parts.map(({ id }) => id)).toEqual(['head', 'body']);
+  });
+
+  it('speaks and blinks in its mood, also while it walks', () => {
+    const talks = mouthsOf(film.talk as NonNullable<Puppet['talk']>);
+    for (const body of [poseAt(rest, 0), poseAt(walk, 300)]) {
+      expect(talks.map((mouth) => face(body, film.moods?.cross, mouth))).toEqual([
+        'rest~cross~a',
+        'rest~cross~o',
+        'rest~cross',
+      ]);
+      expect(face(body, talks[0])).toBe('rest~a');
+      expect([face(body, film.blink), face(body, film.moods?.cross, film.blink)]).toEqual([
+        'rest~blink',
+        'rest~cross~blink',
+      ]);
+      // Nobody has drawn somebody who speaks with shut eyes.
+      expect(face(body, film.moods?.cross, talks[0], film.blink)).toBe('rest~cross~a');
+    }
+  });
+
+  it('can be an animal that speaks with its jaw', () => {
+    const cat = undrawn(beast(BEASTS.cat));
+    const heads = facesOf(cat, { moods: ['cross'], mouths: ['a', 'e'] });
+    const turnOf = (name: string) => {
+      const { seen, pose } = poseOf(headOf(cat), heads.find((shot) => shot.name === name) as never);
+      return layOut(seen, pose).find(({ id }) => id === 'jaw')?.turn ?? 0;
+    };
+    expect(turnOf('rest~a') - turnOf('rest')).toBe(20);
+    expect(turnOf('rest~cross~e') - turnOf('rest~cross')).toBe(10);
+    const painted = filmed(
+      cat,
+      shotsOf(cat, {}),
+      ({ name }) => ({ source: name, joint, holds: { head: { at: [40, -60] } } }),
+      Object.fromEntries(heads.map(({ name }) => [name, { source: name, joint }])),
+    );
+    // Wide open, a little, and shut in between.
+    expect(painted.talk).toEqual({ part: 'head', adds: ['a', 'e', 'a', 'e', 'e', ''] });
+    expect(missingIn(painted)).toEqual([]);
+  });
+
+  it('is whole in every position as long as nobody has painted its faces', () => {
+    const plain = filmed(doll, shots, ({ name }) => ({ source: name, joint }));
+    expect(plain.parts.map(({ id }) => id)).toEqual(['body']);
+    expect([plain.moods, plain.talk, plain.blink]).toEqual([undefined, undefined, undefined]);
+    expect(missingIn(plain)).toEqual([]);
   });
 
   it('is not begun with what nobody has', () => {
-    expect(() => shotsOf(doll, { moods: ['merry'] })).toThrow('No mood merry');
+    expect(() => facesOf(doll, { moods: ['merry'] })).toThrow('No mood merry');
     expect(() => shotsOf(doll, { moves: { flies: 3 } })).toThrow('No move flies');
-    expect(() => shotsOf(doll, { moves: { walk: 4 }, faces: ['walk'] })).toThrow(/one drawing/);
+    const ghost = { ...doll, parts: doll.parts.filter(({ id }) => id === 'arm') };
+    expect(() => facesOf(ghost, { mouths: ['a'] })).toThrow(/name `head`/);
+    expect(facesOf(ghost, {})).toEqual([]);
+    expect(() => facesOf(doll, { moods: ['cross'], mouths: ['cross'] })).toThrow(
+      'Two faces with the name cross',
+    );
   });
 });
 
 describe('what is asked of whoever paints', () => {
   it('has the same words about the style in every picture', () => {
+    const faces = facesOf(doll, { moods: ['cross'], mouths: ['o'] });
     const jobs = jobsOf(
       {
         folder: 'art/ink',
@@ -201,7 +293,24 @@ describe('what is asked of whoever paints', () => {
         sheets: { all: { who: ['ann'], words: 'Ann in parts.', like: ['paintings/place-hall.webp'] } },
         films: { ann: { words: 'Ann.' } },
       },
-      { sheets: { all: ['all-1', 'all-2'] }, films: { ann: ['ann-1'] } },
+      {
+        sheets: { all: ['all-1', 'all-2'] },
+        films: { ann: ['ann-1'] },
+        heads: {
+          ann: [
+            { name: 'ann-face', faces: faces.slice(0, 3), size: [640, 400] },
+            { name: 'ann-face-cross', faces: [faces[0] as Shot, ...faces.slice(3)], size: [640, 400] },
+          ],
+        },
+      },
+    );
+    const [calm, cross] = jobs.slice(-2);
+    expect([calm?.w, calm?.h]).toEqual([640, 400]);
+    expect(calm?.prompt).toContain(
+      'The second one speaks with the mouth small and round, with open eyes. The third one has both eyes shut.',
+    );
+    expect(cross?.prompt).toMatch(
+      /still calm.*angry.*The second one is silent.*The fourth one has both eyes shut/,
     );
     expect(jobs.every(({ prompt }) => / as an ink drawing[.,]/.test(prompt))).toBe(true);
     expect(jobs.map(({ out, images }) => [out, images.length])).toEqual([
@@ -210,6 +319,8 @@ describe('what is asked of whoever paints', () => {
       ['paintings/sheet-all-2.webp', 2],
       ['paintings/film-ann-look.webp', 1],
       ['paintings/film-ann-1.webp', 1],
+      ['paintings/film-ann-face.webp', 1],
+      ['paintings/film-ann-face-cross.webp', 1],
     ]);
   });
 });

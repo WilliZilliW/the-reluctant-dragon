@@ -240,14 +240,18 @@ export function filledIn<F extends Flags>(
         await art.load(state, progress);
         met = state;
       },
-      paint: (state, changes) => art.paint(state, changes) ?? place(state, pass),
+      paint: (state, changes) => {
+        // Somebody may join the others without anything being loaded.
+        met = state;
+        return art.paint(state, changes) ?? place(state, pass);
+      },
       puppets: () => {
         const drawn = art.puppets?.();
         const cast: Cast[] = met && show.cast ? show.cast(met) : [];
         for (const { id, puppet = id } of cast) {
           if (drawn?.[puppet] || made.has(puppet)) continue;
           const body: Body = show.bodies?.[puppet] ?? person();
-          made.set(puppet, dressed(body, plain(colours(puppet))));
+          made.set(puppet, dressed(body, plain({ ...colours(puppet), ...show.colours?.[puppet] })));
         }
         for (const { id, puppet = id } of cast) if (!drawn?.[puppet]) drafts.add(`figure ${puppet}`);
         // The same object as long as nothing has changed.

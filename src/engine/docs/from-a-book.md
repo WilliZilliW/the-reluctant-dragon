@@ -150,9 +150,10 @@ What the ready bodies can do, for planning scenes (`tests/room/bodies.html` show
 
 | Body | Moves | Feelings |
 |---|---|---|
-| `person()`, also in a gown | rest, walk, run, sneaks, says, explains, points, gives, takes, takesLow, takesHigh, uses, thinks, shrugs, waves, bows, nods, refuses, starts, laughs, sighs, scratches, pushes, climbs, sits, falls | glad, merry, cross, sad, afraid, amazed, sly, proud |
-| `beast()`: horse, bull, dog, cat, pig, or any other shape | rest, walk, trot, run, grazes, eats, sniffs, nods, shakes, calls, starts, rears, paws, butts, sits, lies | glad, cross, sad, afraid, amazed |
-| `bird()`: hen, crow, owl, goose, heron | rest, walk, flies, hops, pecks, nods, calls, flaps, looks, starts | the same |
+| `person()`, also in a gown | rest, walk, run, sneaks, says, explains, points, gives, takes, takesLow, takesHigh, uses, thinks, shrugs, waves, bows, nods, refuses, starts, laughs, sighs, scratches, pushes, climbs, sits, kneels, lies, sleeps, falls | glad, merry, cross, sad, afraid, amazed, sly, proud |
+| `beast()`: horse, bull, dog, cat, pig, dragon, or any other shape | rest, walk, trot, run, grazes, eats, sniffs, nods, shakes, calls, starts, rears, paws, butts, sits, lies, sleeps | glad, cross, sad, afraid, amazed |
+| The same with `wings`: a dragon, a griffin, a winged horse | also flies, flaps | the same |
+| `bird()`: hen, crow, owl, goose, heron | rest, walk, flies, hops, pecks, nods, calls, flaps, looks, starts, sleeps | the same |
 | `riding(person, beast)`: a knight, a messenger | whatever the animal does on its feet, and whatever the person does with head and hands | those of the person |
 
 Anything else that somebody does is a move of the game's own, or a drawing.

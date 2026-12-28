@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { BEASTS, BIRDS, beast, bird } from '../core/animals';
 import { type Body, missingInBody, undrawn } from '../core/body';
 import { person } from '../core/person';
-import { layOut, type Pose, type Puppet, poseAt, together } from '../core/puppet';
+import { layOut, mouthsOf, type Pose, type Puppet, poseAt, together } from '../core/puppet';
 import { riding } from '../core/ride';
 
 const BODIES: Record<string, Body> = {
@@ -93,7 +94,7 @@ describe.each(Object.entries(BODIES))('%s', (_, body) => {
 });
 
 it('the guide tells what the bodies can do, all of it and nothing else', () => {
-  const guide = readFileSync('docs/from-a-book.md', 'utf8');
+  const guide = readFileSync(join(import.meta.dirname, '../docs/from-a-book.md'), 'utf8');
   const told = (name: string) =>
     (guide.split('\n').find((line) => line.startsWith(`| \`${name}()\``)) ?? '').split('|').slice(2, 4);
   for (const [name, body] of [
@@ -127,6 +128,32 @@ it('whoever rides sits on the back of the animal in every move, and speaks with 
     expect.arrayContaining(['run', 'waves', 'nods', 'mount-nods', 'rears']),
   );
   expect(both.moods?.glad).toHaveProperty('rider-mouth');
+});
+
+it('an animal speaks with its jaw, and one with wings flies', () => {
+  const dragon = beast(BEASTS.dragon);
+  const puppet = undrawn(dragon);
+  const jaws = mouthsOf(dragon.talk as NonNullable<Puppet['talk']>).map(
+    (mouth) => layOut(puppet, mouth).find(({ id }) => id === 'jaw')?.turn ?? 0,
+  );
+  const shut = layOut(puppet, {}).find(({ id }) => id === 'jaw')?.turn ?? 0;
+  expect(Math.max(...jaws) - shut).toBeGreaterThan(15);
+  expect(jaws).toContain(shut);
+  expect(Object.keys(dragon.moves)).toEqual(expect.arrayContaining(['flies', 'flaps', 'sleeps']));
+  expect(Object.keys(beast(BEASTS.dog).moves)).not.toContain('flies');
+  const feet = soles(dragon, poseAt(dragon.moves.flies as Puppet['moves'][string], 300));
+  for (const { id, ball } of feet) expect(ball[1], id).toBeLessThan(-0.2 * dragon.tall);
+});
+
+it('whoever sleeps has shut eyes, and lies on the ground without going into it', () => {
+  for (const [name, body] of Object.entries(BODIES)) {
+    const { sleeps } = body.moves;
+    if (!sleeps) continue;
+    const laid = layOut(undrawn(body), poseAt(sleeps, sleeps.ms * 0.4));
+    expect(laid.find(({ id }) => id === 'eyes')?.shows, name).toBe('shut');
+    const head = laid.find(({ id }) => id === 'head');
+    expect(head?.y ?? 0, name).toBeLessThan(0);
+  }
 });
 
 it('people are seen from all sides, and turn the same moves to every one of them', () => {

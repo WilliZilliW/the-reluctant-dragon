@@ -22,7 +22,7 @@ What the interface of a point-and-click adventure should do, where that is said,
 | The name shows as soon as the pointer is where a click counts, also outside the drawn thing | R 7, J | ✓ |
 | Every click is answered, also one that does nothing | R 8 | ✓ a ring where nothing is |
 | The game can be played through without the right button | D 9 | ✓ it only adds. The name tells about it the first times |
-| Few tries end in a reply that is the same for everything. In the old games it was seven in ten | D 10 | ◐ a game can write them all. A machine that counts them: 4 |
+| Few tries end in a reply that is the same for everything. In the old games it was seven in ten | D 10 | ✓ a game can write them all, and `npm run review` counts them |
 | A second click makes it faster | V 11 | ✓ |
 
 ## Carried things

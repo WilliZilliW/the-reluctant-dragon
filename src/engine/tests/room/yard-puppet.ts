@@ -1,4 +1,4 @@
-import { shotsOf } from '../../core/film';
+import { facesOf, headIn, headOf, headParts, shotsOf } from '../../core/film';
 import type { Drawing } from '../../core/puppet';
 import type { DrawnPuppet } from '../../view/figures';
 import { drawFilm, fromFilm } from '../../view/films';
@@ -178,16 +178,22 @@ export const jointed = (coat: string, skin: string): DrawnPuppet => ({
 /** The same figure in whole drawings that nobody has painted over, as `tools/art.mjs` lays them out. */
 export function filmedLike(coat: string, skin: string): DrawnPuppet {
   const puppet = jointed(coat, skin);
-  const shots = shotsOf(puppet, {
-    moves: { walk: 8, wave: 4 },
-    moods: ['glad', 'cross'],
-    mouths: ['a', 'o'],
-  });
-  const films = drawFilm(puppet, shots, { w: 1344, h: 752 }, { sheets: 2 });
+  const of = { moves: { walk: 8, wave: 4 }, moods: ['glad', 'cross'], mouths: ['a', 'o'] };
+  const size = { w: 1344, h: 752 };
+  const above = headParts(puppet);
+  const headless: DrawnPuppet = {
+    ...puppet,
+    parts: puppet.parts.map((one) => (above.has(one.id) ? { ...one, drawings: {} } : one)),
+  };
+  const bodies = drawFilm(headless, shotsOf(puppet, of), size, { sheets: 2 });
+  for (const { film } of bodies) for (const one of film.shots) one.head = headIn(puppet, one.shot);
+  const heads = drawFilm(headOf(puppet), facesOf(puppet, of), size);
+  for (const { film } of heads) film.heads = true;
+  const all = [...bodies, ...heads];
   return fromFilm(
     puppet,
-    films.map(({ film }) => film),
-    films.map(({ mask }) => mask),
+    all.map(({ film }) => film),
+    all.map(({ mask }) => mask),
   );
 }
 

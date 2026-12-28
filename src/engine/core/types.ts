@@ -103,7 +103,8 @@ export interface HotspotDef<F extends Flags = Flags> {
   area: Area;
   /**
    * The name of a figure that this belongs to. The area is then measured from the feet of the figure at its full
-   * size, and follows it. It lies under all other hotspots, so that it never covers one.
+   * size, and follows it. It lies under all hotspots that follow nobody, so that it never covers one. Of two figures the
+   * one in front is clicked, and of several hotspots on one figure the later one in the list.
    */
   on?: string;
   stand?: Stand;

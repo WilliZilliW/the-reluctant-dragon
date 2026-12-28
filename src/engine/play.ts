@@ -61,6 +61,7 @@ import { namesOf, type PadPress, Pads } from './view/pad';
 import { Panels } from './view/panel';
 import { paper } from './view/paper';
 import { createPictureGame, type Look, type Picture, type PictureScene } from './view/picture';
+import type { Colours } from './view/plain';
 import { type DrawPuzzle, PuzzleBoard } from './view/puzzle-board';
 import { type SavedGame, savesPage, sureButton } from './view/saves-page';
 import { ALL_KEYS, keyName, settingsForm } from './view/settings-form';
@@ -157,6 +158,11 @@ export interface Presentation<F extends Flags> {
   arts?: Art<F>[];
   /** How those are built who have no drawings yet, by the names of the puppets. A person without this. */
   bodies?: Record<string, Body>;
+  /**
+   * The colours in which the engine draws them until then, by the same names. Whatever is left out it chooses itself. A
+   * puzzle about somebody in a red coat needs this, or it can not be solved without pictures.
+   */
+  colours?: Record<string, Partial<Colours>>;
   /** Pictures of what can be carried. One that depends on the state shows what has happened to the thing. */
   icons?: Record<string, Icon<F>>;
   sounds?: Record<string, SoundFile>;
@@ -1257,6 +1263,7 @@ class Player<F extends Flags> implements Running<F> {
     const { figures, camera } = this.picture;
     camera.wish = this.show.camera?.(state);
     if (this.show.cast) {
+      this.dress(this.art);
       figures.floor = this.show.floor?.(state);
       const all = figures.cast(this.show.cast(state, this.from), ms, cut);
       const { hero } = this;

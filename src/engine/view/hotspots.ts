@@ -26,7 +26,7 @@ export interface HotspotEvents {
   /** The button is held down where there is no hotspot. Comes again and again, with the place where the pointer is. */
   drive?: (x: number, y: number) => void;
   /** Where a figure is, for the hotspots that follow one. */
-  figure?: (id: string) => { x: number; y: number; scale: number } | undefined;
+  figure?: (id: string) => { x: number; y: number; scale: number; foot: number } | undefined;
   /** Puts a name into the language of the player. */
   say: (name: string) => string;
   /** The pointer or the keyboard focus is on a hotspot, or on none. */
@@ -172,11 +172,18 @@ export class HotspotLayer {
 
   /** Moves the hotspots of figures to where the figures are. */
   follow(): void {
-    for (const { shape, on } of this.following) {
+    const feet = this.following.map(({ shape, on }) => {
       const at = this.events.figure?.(on);
       shape.toggleAttribute('hidden', !at);
       if (at) shape.setAttribute('transform', `translate(${at.x} ${at.y}) scale(${at.scale})`);
-    }
+      return { shape, foot: at?.foot ?? 0 };
+    });
+    // Whoever stands in front of somebody else is also the one who is clicked. On one figure the later one is on top.
+    const order = feet.toSorted((a, b) => a.foot - b.foot).map(({ shape }) => shape);
+    if (order.every((shape, i) => this.root.children[i] === shape)) return;
+    const held = order.find((shape) => shape === document.activeElement);
+    this.root.prepend(...order);
+    held?.focus({ preventScroll: true });
   }
 
   /** Tells the name of a hotspot and marks it, as for a finger that has touched it. */

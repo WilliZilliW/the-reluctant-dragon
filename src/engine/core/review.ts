@@ -88,6 +88,33 @@ const itemsIn = (action: Action): string[] => {
 const missing = (what: string, all: Iterable<string>, met: ReadonlySet<string>): string[] =>
   [...all].filter((one) => !met.has(one)).map((one) => `${what} ${one}`);
 
+/** The same talks, but they tell every time that the lines of a question are asked for. */
+const listened = <F extends Flags>(
+  talks: GameDef<F>['talks'],
+  heard: (node: string) => void,
+): GameDef<F>['talks'] =>
+  talks &&
+  Object.fromEntries(
+    Object.entries(talks).map(([id, { nodes, ...talk }]) => [
+      id,
+      {
+        ...talk,
+        nodes: Object.fromEntries(
+          Object.entries(nodes).map(([name, { lines, ...node }]) => [
+            name,
+            {
+              ...node,
+              lines: (state: Readonly<GameState<F>>) => {
+                heard(`${id}/${name}`);
+                return typeof lines === 'function' ? lines(state) : (lines ?? []);
+              },
+            },
+          ]),
+        ),
+      },
+    ]),
+  );
+
 export function review<F extends Flags>(
   def: GameDef<F>,
   goal: (state: Readonly<GameState<F>>) => boolean = def.over ??
@@ -135,10 +162,12 @@ export function review<F extends Flags>(
   let stuck: GameState<F> | undefined;
   /** What is there from the beginning, and has not to be found. */
   const carried = new Set<string>();
+  // What somebody says before a talk is over leaves no state behind in which it is open.
+  const heeded = { ...def, talks: listened(def.talks, (node) => met.nodes.add(node)) };
   for (const level of levels) {
     const begin = from ?? newGame(def, level || undefined).state;
     for (const item of begin.items) carried.add(item);
-    const found: Exploration<F> = explore(def, goal, { ...options, from: [begin], each });
+    const found: Exploration<F> = explore(heeded, goal, { ...options, from: [begin], each });
     const where = level && `${level}: `;
     // What the opening says is heard only when a game begins, and not by a machine that begins after it.
     if (!from)

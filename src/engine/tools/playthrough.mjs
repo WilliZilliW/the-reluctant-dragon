@@ -195,15 +195,16 @@ async function act(action, state) {
 const LOOK = `(() => {
   const found = [];
   const seen = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && !e.closest('[hidden]') && getComputedStyle(e).visibility !== 'hidden'; };
-  for (const e of document.querySelectorAll('.captions .line:not([hidden]), .options button, .goal, .topics .chip, .puzzle button, .hud button')) {
+  const wide = (e) => { const all = document.createRange(); all.selectNodeContents(e); return all.getBoundingClientRect().width; };
+  for (const e of document.querySelectorAll('.captions .line:not([hidden]), .options button, .goal, .topics .chip, .puzzle button, .hud button, .ending-panel button')) {
     if (!seen(e)) continue;
     const b = e.getBoundingClientRect();
     const words = (e.getAttribute('aria-label') ?? e.textContent).trim().slice(0, 60);
-    if (e.scrollWidth > e.clientWidth + 2) found.push('does not fit: ' + words);
+    if (wide(e) > b.width + 2) found.push('does not fit: ' + words);
     if (b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1) found.push('outside the window: ' + words);
     if (e.matches('button') && Math.min(b.width, b.height) < 43.5) found.push('too small to hit: ' + words);
   }
-  if (running.busy || running.state.talk || running.state.puzzle !== null || running.state.box !== null) return found;
+  if (running.busy || running.panels.open || running.state.talk || running.state.puzzle !== null || running.state.box !== null) return found;
   for (const e of document.querySelectorAll('.hotspots [data-id]')) {
     const b = e.getBoundingClientRect();
     // What is outside a wide place comes into sight when somebody goes there.

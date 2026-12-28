@@ -3,7 +3,7 @@ import { type Pose, poseAt } from './puppet';
 
 const RIDER = 'rider-';
 /** Moves that need feet on the ground. */
-const ON_FOOT = /^(rest|walk|run|sneaks|climbs|sits|falls|pushes|takesLow)$/;
+const ON_FOOT = /^(rest|walk|run|sneaks|climbs|sits|kneels|lies|sleeps|falls|pushes|takesLow)$/;
 /** How somebody sits in the saddle with the reins in their hands, in degrees. */
 const SITS: Record<string, number> = {
   'near-thigh': -56,

@@ -10,6 +10,11 @@ export interface Drawing<Source = unknown> {
   joint: [number, number];
   /** Pixels for one unit. More than one makes a drawing sharp in a window larger than the stage. */
   density?: number;
+  /**
+   * For figures that are drawn frame by frame: where a part that hangs on this one is as long as this drawing is seen, and
+   * how it is turned. The head in every position of a walk. By the name of the part, instead of its own `at`.
+   */
+  holds?: Record<string, { at: [number, number]; turn?: number }>;
 }
 
 export interface Part<Source = unknown> {
@@ -81,8 +86,11 @@ export interface Puppet<Source = unknown> {
   moves: Record<string, Move>;
   /** Faces for feelings. Any names. */
   moods?: Record<string, Pose>;
-  /** The drawings that take turns in one part while the figure speaks. */
-  talk?: { part: string; shows: string[] } | { part: string; adds: string[] };
+  /** The drawings that take turns in one part while the figure speaks, or how far a jaw is turned, in degrees. */
+  talk?:
+    | { part: string; shows: string[] }
+    | { part: string; adds: string[] }
+    | { part: string; turns: number[] };
   /** Shown for a moment every now and then. */
   blink?: Pose;
   /** How far two steps take it, in units. */
@@ -197,9 +205,11 @@ export function layOut(puppet: Puppet, pose: Pose): Laid[] {
     const bend = pose[part.id] ?? {};
     const parent = part.parent === undefined ? undefined : puppet.parts.find((p) => p.id === part.parent);
     if (part.parent !== undefined && !parent) throw new Error(`Unknown part: ${part.parent}`);
-    const base = parent ? place(parent) : { x: 0, y: 0, turn: 0 };
+    const base = parent ? place(parent) : { x: 0, y: 0, turn: 0, shows: '' };
+    const held = parent?.drawings[base.shows]?.holds?.[part.id];
+    const at = held?.at ?? part.at;
     const angle = (base.turn * Math.PI) / 180;
-    const [dx, dy] = [part.at[0] + (bend.x ?? 0), part.at[1] + (bend.y ?? 0)];
+    const [dx, dy] = [at[0] + (bend.x ?? 0), at[1] + (bend.y ?? 0)];
     const shows = bend.shows ?? part.shows;
     const seen = part.of
       ? `${showsOf(part.of)}/${shows ?? ''}`
@@ -209,7 +219,7 @@ export function layOut(puppet: Puppet, pose: Pose): Laid[] {
       shows: bend.adds ? exact(part.drawings, seen, bend.adds) : seen,
       x: base.x + dx * Math.cos(angle) - dy * Math.sin(angle),
       y: base.y + dx * Math.sin(angle) + dy * Math.cos(angle),
-      turn: base.turn + (part.turn ?? 0) + (bend.turn ?? 0),
+      turn: base.turn + (part.turn ?? 0) + (held?.turn ?? 0) + (bend.turn ?? 0),
       wide: bend.wide ?? 1,
       tall: bend.tall ?? 1,
     };
@@ -226,7 +236,9 @@ export function layOut(puppet: Puppet, pose: Pose): Laid[] {
 export const mouthsOf = (talk: NonNullable<Puppet['talk']>): Pose[] =>
   'shows' in talk
     ? talk.shows.map((shows) => ({ [talk.part]: { shows } }))
-    : talk.adds.map((word) => ({ [talk.part]: { adds: [word] } }));
+    : 'turns' in talk
+      ? talk.turns.map((turn) => ({ [talk.part]: { turn } }))
+      : talk.adds.map((word) => ({ [talk.part]: { adds: [word] } }));
 
 /** For tests: names of parts, drawings and moves that a puppet uses but does not have. */
 export function missingIn(puppet: Puppet): string[] {

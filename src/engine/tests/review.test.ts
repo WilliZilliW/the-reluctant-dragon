@@ -120,6 +120,31 @@ describe('the review', () => {
     expect(found.beside).toEqual(['item feather is never used for anything']);
   });
 
+  it('knows what is said as a talk ends, and what is never said', () => {
+    const talks: GameDef<F> = {
+      ...game,
+      hotspots: [
+        ...game.hotspots,
+        spot('neighbour', { when: ({ flags }) => !flags.bell, click: (t) => t.talk('neighbour') }),
+      ],
+      talks: {
+        neighbour: {
+          start: 'hello',
+          nodes: {
+            hello: { lines: ['Yes?'], options: [{ text: 'Goodbye.', next: 'bye' }] },
+            bye: { lines: ['Goodbye.'] },
+            lost: { lines: ['Nobody hears this.'] },
+          },
+        },
+      },
+    };
+    expect(review(talks).faults).toEqual([
+      'never seen: window',
+      'never carried: coin',
+      'never said: neighbour/lost',
+    ]);
+  });
+
   it('is written for people', () => {
     const text = written(found);
     expect(text).toContain('WRONG (2)');

@@ -72,6 +72,8 @@ The first four are basic in every game, so they come first.
 - [x] Grey pictures made from the description of the game by itself, so that every game can be played before it has any art, and a list of what is still grey
 - [x] Skeletons and movements for the usual bodies: a person from the side, the front and the back, somebody in a long gown, an animal on four legs, a bird. A new person is then only drawings
 - [x] Art tools for any style: places, parts or whole positions of people, and things are drawn, painted over in the style and cut out again, with checks that a person looks the same in every picture
+- [x] Sounds and music calculated from a plan, without recordings, with a page to listen to them. Nobody has listened to them yet
+- [x] A last page, and who has made the game
 - [x] A machine that plays any game through on the screen, from what `explore` finds
 - [x] The puzzle chart of a game drawn from the game itself, and things that are never used
 - [x] For testing with people: what they did and how long it took, kept only on their own computer, and a file with it and the save that they can send

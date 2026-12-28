@@ -1,4 +1,5 @@
-import { filmed, poseOf, type Shot } from '../core/film';
+import { filmed, HEAD, poseOf, type Shot } from '../core/film';
+import type { Drawing } from '../core/puppet';
 import { type Lying, largestScale, layOutSheets, type SheetSize, spread } from '../core/sheet';
 import type { DrawnPuppet } from './figures';
 import { stamp } from './plain';
@@ -11,6 +12,8 @@ export interface FilmShot {
   size: [w: number, h: number];
   /** The point on the ground between the feet, measured from `at`. */
   foot: [x: number, y: number];
+  /** Where the head goes, in units measured from the ground between the feet, if it has a drawing of its own. */
+  head?: { at: [x: number, y: number]; turn: number };
 }
 
 /** A sheet with whole figures in several positions, as it is written into a file. */
@@ -19,6 +22,8 @@ export interface Film {
   /** Pixels for one unit of the figure. */
   scale: number;
   shots: FilmShot[];
+  /** They are the heads of the figure, and `foot` is the joint of the neck. */
+  heads?: true;
 }
 
 export interface DrawnFilm extends Omit<DrawnSheet, 'sheet'> {
@@ -90,7 +95,7 @@ type Piece = { w: number; h: number };
  * Draws a figure in many positions on sheets, to be painted over. All stand on the same line in their row.
  *
  * `finished` has the positions that have been painted already. They are drawn into the sheets as they are, and the first of
- * them comes on every sheet: whoever paints the others sees who it is.
+ * them comes on every sheet: whoever paints the others sees who it is. `most` is how many pixels a unit gets if there is room.
  */
 export function drawFilm(
   puppet: DrawnPuppet,
@@ -100,7 +105,8 @@ export function drawFilm(
     sheets = 1,
     paper = '#e9e2d0',
     finished = new Map(),
-  }: { sheets?: number; paper?: string; finished?: Map<string, Finished> } = {},
+    most = 2,
+  }: { sheets?: number; paper?: string; finished?: Map<string, Finished>; most?: number } = {},
 ): DrawnFilm[] {
   const reaches = shots.map((shot) => reachOf(puppet, shot));
   const [top, bottom] = [Math.min(...reaches.map((r) => r[1])), Math.max(...reaches.map((r) => r[3]))];
@@ -109,7 +115,7 @@ export function drawFilm(
   const paperSize = { gap: 28, ...size, inOrder: true };
   const known = shots.findIndex((shot) => finished.has(keyOf(shot)));
   const lay = (scale: number) => inRows(pieces, paperSize, scale, known < 0 ? undefined : known);
-  let scale = largestScale(pieces, paperSize, sheets, 2);
+  let scale = largestScale(pieces, paperSize, sheets, most);
   while (lay(scale)[1].some(({ sheet }) => sheet >= sheets)) scale = Number((scale - 0.01).toFixed(2));
   const [which, lying] = lay(scale);
   return Array.from({ length: Math.max(...lying.map(({ sheet }) => sheet)) + 1 }, (_, i) => {
@@ -151,16 +157,17 @@ export function fromFilm(
   films: Film[],
   images: (HTMLImageElement | HTMLCanvasElement)[],
 ): DrawnPuppet {
-  const placed = new Map(
-    films.flatMap((film, i) => film.shots.map((one) => [keyOf(one.shot), { film, i, one }])),
-  );
-  // One of them can be on several sheets.
-  const shots = [...placed.values()].map(({ one }) => one.shot);
-  return filmed(puppet, shots, (shot) => {
-    const found = placed.get(keyOf(shot));
-    const image = found && images[found.i];
-    if (!found || !image) return undefined;
-    const { film, one } = found;
+  const drawings = (heads: boolean) =>
+    new Map(
+      films.flatMap((film, i) =>
+        (film.heads ?? false) === heads
+          ? film.shots.map((one) => [keyOf(one.shot), { film, one, image: images[i] }] as const)
+          : [],
+      ),
+    );
+  const cutOut = (found: { film: Film; one: FilmShot; image?: HTMLImageElement | HTMLCanvasElement }) => {
+    const { film, one, image } = found;
+    if (!image) return undefined;
     const larger = ('naturalWidth' in image ? image.naturalWidth : image.width) / film.size[0];
     const [w, h] = one.size.map((side) => Math.round((side + 2 * SPARE) * larger)) as [number, number];
     const [source, ctx] = canvasOf(w, h);
@@ -169,6 +176,24 @@ export function fromFilm(
       source,
       joint: [(one.foot[0] + SPARE) * larger, (one.foot[1] + SPARE) * larger],
       density: film.scale * larger,
-    };
-  });
+      ...(one.head && { holds: { [HEAD]: one.head } }),
+    } satisfies Drawing<HTMLCanvasElement>;
+  };
+  const [placed, heads] = [drawings(false), drawings(true)];
+  // One of them can be on several sheets.
+  const shots = [...placed.values()].map(({ one }) => one.shot);
+  return filmed<HTMLImageElement | HTMLCanvasElement>(
+    puppet,
+    shots,
+    (shot) => {
+      const found = placed.get(keyOf(shot));
+      return found && cutOut(found);
+    },
+    Object.fromEntries(
+      [...heads.values()].flatMap((found) => {
+        const drawing = cutOut(found);
+        return drawing ? [[found.one.shot.name, drawing]] : [];
+      }),
+    ),
+  );
 }

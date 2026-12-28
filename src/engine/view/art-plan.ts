@@ -1,4 +1,4 @@
-import type { FilmOf } from '../core/film';
+import type { FilmOf, Shot } from '../core/film';
 import type { DrawnPuppet } from './figures';
 import type { Layer } from './layers';
 import type { Paint } from './picture';
@@ -111,14 +111,46 @@ export interface Drawn {
   sheets?: Record<string, string[]>;
   /** Their sheets, once there is a painting of the figure from all sides that goes into them. */
   films?: Record<string, string[]>;
+  /** The sheets with their faces, and which face comes after which. */
+  heads?: Record<string, { name: string; faces: Shot[]; size: [w: number, h: number] }[]>;
   /** For every place, the things on each of its further pictures. Only when the place itself has been painted. */
   things?: Record<string, string[][]>;
   /** The things on each sheet of carried ones. */
   items?: string[][];
 }
 
+/** The moods of the ready bodies, as one has to tell them to somebody who paints. The other names are used as they are. */
+const FEELINGS: Record<string, string> = {
+  glad: 'glad, with a warm smile',
+  merry: 'laughing heartily, with half-shut eyes and a broad grin',
+  cross: 'angry, with the brows pulled down and together, a hard look and the corners of the mouth down',
+  sad: 'sad, with the inner ends of the brows raised, tired eyes and the corners of the mouth down',
+  afraid: 'terrified, with eyes wide open, raised brows and a small round mouth',
+  amazed: 'astonished, with eyes wide open, brows high up and a round mouth',
+  sly: 'sly, with a crooked smile, narrowed eyes and one raised brow',
+  proud: 'proud and haughty, with lowered lids, raised brows and pressed lips',
+};
+const feeling = (mood: string): string => FEELINGS[mood] ?? mood;
+
+const MOUTHS: Record<string, string> = {
+  a: 'speaks with the mouth wide open',
+  o: 'speaks with the mouth small and round',
+  e: 'speaks with the mouth half open, so that the teeth are seen',
+};
+
+/** One of the dolls in words. */
+function faceIn({ mouth, shut }: Shot, i: number): string {
+  const which = ['second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'][i] ?? `${i + 2}th`;
+  if (shut) return `The ${which} one has both eyes shut.`;
+  if (mouth === undefined) return `The ${which} one is silent and looks ahead with open eyes.`;
+  return `The ${which} one ${MOUTHS[mouth] ?? `speaks, with the mouth as in ${mouth}`}, with open eyes.`;
+}
+
 /** The words for a painter who paints over a drawing and must not move anything in it. */
-export function jobsOf(plan: ArtPlan, { sheets = {}, films = {}, things = {}, items = [] }: Drawn): Job[] {
+export function jobsOf(
+  plan: ArtPlan,
+  { sheets = {}, films = {}, heads = {}, things = {}, items = [] }: Drawn,
+): Job[] {
   const [w, h] = plan.size ?? [1344, 752];
   const jobs: Job[] = [];
   const manner = (like: string[]) =>
@@ -182,13 +214,25 @@ export function jobsOf(plan: ArtPlan, { sheets = {}, films = {}, things = {}, it
       });
     film(
       `${name}-look`,
-      `Repaint these simple dolls as ${plan.style}${even}. One and the same figure is seen from the side, from the front and from behind. ${words}`,
+      `Repaint these simple dolls as ${plan.style}${even}. One and the same figure is seen from the side with the face turned a little towards us, so that both eyes are seen, then from the front and from behind. ${words}`,
     );
     for (const one of films[name] ?? [])
       film(
         one,
         `One and the same figure is seen in several positions, like the pictures of a film. Some of them are finished, and the others are only simple flat dolls. Paint every doll as well, as ${plan.style}${even}, so that it is exactly the same one as the finished ones, with the same face, hair, clothes and colours. The finished ones stay as they are. ${words}`,
       );
+    for (const { name: one, faces, size } of heads[name] ?? []) {
+      const mood = faces.at(-1)?.mood;
+      const [first, ...dolls] = faces;
+      jobs.push({
+        out: `paintings/film-${one}.webp`,
+        images: [`sources/film-${one}.png`],
+        prompt: `The head of one and the same figure is seen ${faces.length} times. The first one is finished and shows who it is${first && mood ? ', but it is still calm' : ''}. The others are only simple flat dolls. Paint every doll as well, as ${plan.style}${even}, so that it is exactly the same one as the finished one, with the same age, hair, nose, skin and colours, seen from the same side. Every one of the others is ${mood ? feeling(mood) : 'calm'}, and that is seen from far away. ${dolls.map(faceIn).join(' ')} Paint the brows, the eyes and the mouth of every doll where they are and as they are drawn. Only heads and necks, without shoulders. Keep the size and the place exactly as they are. There are no more heads than in the drawing. The background stays plain empty paper of one colour, without letters. ${words}`,
+        w: size[0],
+        h: size[1],
+        seed,
+      });
+    }
   }
   return jobs;
 }

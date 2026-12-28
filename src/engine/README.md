@@ -126,7 +126,7 @@ What the player carries needs only a name, a picture and `look`. The rest is the
 
 A game that has somebody to walk around in it gives four things more. The test yard in `tests/room/` is a small example of each.
 
-1. **How they look**: a `Puppet` for everybody, in `puppets` of the look. A part has drawings and a joint, and hangs on another part. A move is a list of positions, and what is between them follows by itself. A figure drawn frame by frame is a puppet with one part whose drawing changes.
+1. **How they look**: a `Puppet` for everybody, in `puppets` of the look. A part has drawings and a joint, and hangs on another part. A move is a list of positions, and what is between them follows by itself. A figure drawn frame by frame is a puppet with a body whose drawing changes, and a head with a drawing for every face.
 2. **Who is where**: `cast` gives everybody in a state of the game, and `hero` tells which one is the player's. The rules know nothing about places on the ground, so nothing depends on where somebody happened to walk.
 3. **Where they can go**: `floor` gives the outline of the ground, what stands on it, and how large somebody is near and far.
 4. **What stands in front**: `layers` of a picture, each with the height where it meets the ground.

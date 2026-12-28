@@ -43,6 +43,8 @@ export interface BeastShape {
   curl?: number;
   /** How thick a leg is. */
   limb?: number;
+  /** How long the wings are, as a part of the height, for whoever has four legs and flies all the same. */
+  wings?: number;
 }
 
 /** Shapes to begin with. Any number can be changed. */
@@ -118,6 +120,22 @@ export const BEASTS = {
     curl: 110,
     limb: 0.15,
   },
+  dragon: {
+    long: 1.3,
+    deep: 0.46,
+    legs: 0.5,
+    neck: 0.7,
+    leans: 34,
+    head: 0.56,
+    skull: 0.48,
+    ears: 0.26,
+    horns: 0.42,
+    tail: 1.1,
+    raised: 62,
+    curl: 14,
+    limb: 0.14,
+    wings: 1.4,
+  },
 } satisfies Record<string, BeastShape>;
 
 /** Somebody on four legs, seen from the side. */
@@ -137,6 +155,7 @@ export function beast(shape: BeastShape = {}): Body {
     raised = 18,
     curl = -12,
     limb = 0.11,
+    wings = 0,
   } = shape;
   const size = {
     leg: tall * legs,
@@ -199,7 +218,25 @@ export function beast(shape: BeastShape = {}): Body {
   };
   // The body hangs on its middle, over the legs.
   const middle: [number, number] = [0, -size.leg - size.deep * 0.35];
+  const wing = (name: string, front: number): Bone[] =>
+    wings > 0
+      ? [
+          {
+            id: `${name}-wing`,
+            parent: 'body',
+            at: [size.long * 0.26, -size.deep * 0.3],
+            front,
+            box: {
+              w: tall * wings,
+              h: tall * wings * 0.5,
+              joint: [tall * wings * 0.94, tall * wings * 0.12],
+            },
+            shows: ['folded', 'spread'],
+          },
+        ]
+      : [];
   const bones: Bone[] = [
+    ...wing('far', -1),
     ...oneLeg('far-hind'),
     ...oneLeg('far-fore'),
     {
@@ -291,6 +328,7 @@ export function beast(shape: BeastShape = {}): Body {
       : []),
     ...oneLeg('near-hind').map((bone) => ({ ...bone, front: 10 })),
     ...oneLeg('near-fore').map((bone) => ({ ...bone, front: 10 })),
+    ...wing('near', 11),
   ];
 
   interface Act {
@@ -303,6 +341,8 @@ export function beast(shape: BeastShape = {}): Body {
     ears?: number;
     tail?: number;
     eyes?: string;
+    /** Degrees that the wings are raised. They are spread when there is a number. */
+    wings?: number;
     /** A leg somewhere else than under the body: forward and up, as parts of the leg. */
     lifts?: Partial<Record<Name, [forward: number, up: number]>>;
   }
@@ -317,8 +357,11 @@ export function beast(shape: BeastShape = {}): Body {
     ears = 0,
     tail: t = 0,
     eyes,
+    wings: raise,
     lifts = {},
   }: Act): Pose => {
+    const oneWing = (name: string, less: number): Pose =>
+      raise === undefined ? {} : { [`${name}-wing`]: { shows: 'spread', turn: neat(raise * less - tilt) } };
     const [f, b] = [fore * size.leg, hind * size.leg];
     const tilt = Math.atan2(f - b, 2 * hip) / (PI / 180);
     return over(
@@ -337,6 +380,8 @@ export function beast(shape: BeastShape = {}): Body {
         'tail-end': { turn: neat(curl + t * 0.7) },
         ...(eyes && { eyes: { shows: eyes } }),
       },
+      oneWing('near', 1),
+      oneWing('far', 0.86),
     );
   };
 
@@ -377,6 +422,47 @@ export function beast(shape: BeastShape = {}): Body {
   const told = (ms: number, frames: [number, Act][], more: Partial<Move> = {}): Move =>
     played({ ...more, ms, frames }, act);
   const down = within(leans + 78, 0, 128) - leans;
+  const lying: Act = {
+    fore: 0.7,
+    hind: 0.7,
+    neck: 4,
+    tail: 30,
+    lifts: {
+      'near-hind': [0.34, 0],
+      'far-hind': [0.34, 0],
+      'near-fore': [0.86, 0],
+      'far-fore': [0.82, 0],
+    },
+  };
+  /** How far the neck bends until the chin of somebody who lies is on the ground. */
+  const shoulder = size.leg * 0.3 + size.deep * 0.47;
+  const chin = Math.acos(within((high * 0.5 - shoulder) / size.neck, -0.7, 1)) / (PI / 180) - leans;
+  const asleep = (up: number): Act => ({
+    ...lying,
+    fore: 0.7 - up * 0.02,
+    hind: 0.7 - up * 0.02,
+    neck: chin - up * 2,
+    head: -4,
+    tail: 24,
+    ears: -20,
+    eyes: 'shut',
+  });
+  /** In the air, with the legs under it. */
+  const above = (up: number, raise: number, more: Act = {}): Act => ({
+    fore: -up,
+    hind: -up * 0.92,
+    neck: 10,
+    head: 4,
+    tail: 26,
+    wings: raise,
+    lifts: {
+      'near-hind': [-0.34, up + 0.12],
+      'far-hind': [-0.28, up + 0.16],
+      'near-fore': [0.12, up + 0.36],
+      'far-fore': [0.18, up + 0.4],
+    },
+    ...more,
+  });
 
   return {
     tall: tall + size.neck * 0.8,
@@ -554,24 +640,40 @@ export function beast(shape: BeastShape = {}): Body {
             0.75,
             { fore: 0.62, hind: 0.5, neck: 6, lifts: { 'near-hind': [0.24, 0], 'far-hind': [0.24, 0] } },
           ],
-          [
-            1,
-            {
-              fore: 0.7,
-              hind: 0.7,
-              neck: 4,
-              tail: 30,
-              lifts: {
-                'near-hind': [0.34, 0],
-                'far-hind': [0.34, 0],
-                'near-fore': [0.86, 0],
-                'far-fore': [0.82, 0],
-              },
-            },
-          ],
+          [1, lying],
         ],
         { stays: true },
       ),
+      sleeps: told(
+        4800,
+        [
+          [0, asleep(0)],
+          [0.45, asleep(1)],
+          [1, asleep(0)],
+        ],
+        { loop: true },
+      ),
+      ...(wings > 0 && {
+        flaps: told(1500, [
+          [0, {}],
+          [0.15, { fore: 0.08, hind: 0.08 }],
+          [0.32, { fore: -0.02, neck: -8, wings: 70 }],
+          [0.5, { neck: -4, wings: -14 }],
+          [0.68, { fore: -0.02, neck: -8, wings: 64 }],
+          [0.84, { wings: 6 }],
+          [1, {}],
+        ]),
+        flies: rounds(
+          900,
+          Array.from({ length: FRAMES + 1 }, (_, i) => {
+            const t = i / FRAMES;
+            // It comes up when the wings go down.
+            return act(
+              above(0.95 - 0.09 * wave(t + 0.2), 26 + 46 * cos(2 * PI * t), { tail: 24 + 5 * wave(t) }),
+            );
+          }),
+        ),
+      }),
     }),
     moods: {
       glad: { ears: { turn: -4 }, tail: { turn: 16 }, eyes: { shows: 'half' } },
@@ -586,6 +688,7 @@ export function beast(shape: BeastShape = {}): Body {
       afraid: { ears: { turn: -52 }, neck: { turn: -8 }, tail: { turn: -18 }, eyes: { shows: 'wide' } },
       amazed: { ears: { turn: 12 }, neck: { turn: -6 }, eyes: { shows: 'wide' } },
     },
+    talk: { part: 'jaw', turns: [15, 5, 20, 0, 11, 2] },
     blink: { eyes: { shows: 'shut' } },
     idles: { moves: ['shakes', 'sniffs'], every: [7000, 18000] },
   };
@@ -886,6 +989,15 @@ export function bird(shape: BirdShape = {}): Body {
         [0.88, { head: 16, neck: 6 }],
         [1, {}],
       ]),
+      sleeps: told(
+        4200,
+        [
+          [0, { drop: 0.1, lean: 3, neck: -20, head: 34, eyes: 'shut' }],
+          [0.45, { drop: 0.08, lean: 2, neck: -18, head: 32, eyes: 'shut' }],
+          [1, { drop: 0.1, lean: 3, neck: -20, head: 34, eyes: 'shut' }],
+        ],
+        { loop: true },
+      ),
       starts: told(900, [
         [0, {}],
         [0.15, { drop: 0.2, eyes: 'wide' }],

@@ -15,7 +15,7 @@ import {
   wave,
   within,
 } from './body';
-import type { Move, Pose } from './puppet';
+import type { Bend, Move, Pose } from './puppet';
 
 const { cos, max, PI } = Math;
 
@@ -52,6 +52,8 @@ interface Act {
   up?: [near: number, far: number];
   nearHand?: string;
   farHand?: string;
+  /** How far the legs lie on the ground in front, 0 to 1. Only a gown has to know. */
+  out?: number;
   /** Seen from the front, the lower arms go out to the sides and not across the body. */
   open?: boolean;
   /** Anything else, by the names of the parts. */
@@ -229,6 +231,20 @@ export function person(shape: PersonShape = {}): Body {
     ];
   };
 
+  /** A gown hangs down, and goes along with the legs of somebody who sits on the ground or lies. */
+  const skirtFrom = (x: number, down: number, feet: number, drop: number, out: number): Bend => {
+    const wide = 1 - 0.56 * out;
+    const hip = size.leg - down;
+    const [ax, ay] = [(feet - x) * out, hip - size.wide * 0.85 * wide * out];
+    return {
+      x: neat(x),
+      y: neat(down),
+      turn: neat((-Math.atan2(ax, Math.max(ay, size.leg * 0.02)) * 180) / Math.PI),
+      tall: neat(out === 0 ? 1 - drop * 0.95 : Math.hypot(ax, ay) / size.leg),
+      wide: neat(wide),
+    };
+  };
+
   /** From the words of an actor to the turns of the parts. */
   const side = ({
     drop = 0,
@@ -241,6 +257,7 @@ export function person(shape: PersonShape = {}): Body {
     up,
     nearHand,
     farHand,
+    out = 0,
     and = {},
   }: Act): Pose => {
     const down = drop * size.leg;
@@ -262,7 +279,7 @@ export function person(shape: PersonShape = {}): Body {
           };
     return over(
       moved ? { ...legsTo(near, fn, up?.[0] ?? 0), ...legsTo(far, ff, up?.[1] ?? 0) } : {},
-      gown && moved ? { skirt: { x: neat(x), y: neat(down), tall: neat(1 - drop * 0.95) } } : {},
+      gown && moved ? { skirt: skirtFrom(x, down, ((fn + ff) / 2) * size.leg, drop, out) } : {},
       { body: { turn: lean, x: neat(x), y: neat(down) }, ...(head !== 0 && { head: { turn: head } }) },
       arm('near', n, nearHand),
       arm('far', f, farHand),
@@ -315,6 +332,17 @@ export function person(shape: PersonShape = {}): Body {
       );
     };
 
+  const flatOut = (breath: number, eyes?: string): Act => ({
+    drop: 0.76,
+    shift: -0.5,
+    lean: -88,
+    head: 6,
+    near: [4 + 3 * breath, 12],
+    far: [2 + 3 * breath, 10],
+    feet: [0.45, 0.41],
+    out: 1,
+    and: { body: { wide: 1 + 0.035 * breath }, ...(eyes && { eyes: { shows: eyes } }) },
+  });
   type Told = Omit<Move, 'frames'> & { frames: [number, Act][] };
   const acts: Record<string, Told> = {
     // A whole breath, and never quite still.
@@ -648,6 +676,51 @@ export function person(shape: PersonShape = {}): Body {
         [1, { drop: 0.52, shift: -0.34, lean: -2, near: [26, 48], far: [22, 52], feet: [0.14, 0.08] }],
       ],
     },
+    // On one knee, the other foot in front.
+    kneels: {
+      ms: 1000,
+      stays: true,
+      frames: [
+        [0, {}],
+        [0.4, { lean: 14, drop: 0.2, near: [14, 14], far: [18, 20], feet: [-0.34, 0.3], up: [0.02, 0] }],
+        [1, { lean: 4, drop: 0.5, near: [10, 36], far: [24, 44], feet: [-0.44, 0.38], head: 4 }],
+      ],
+    },
+    // On the back, with the arms beside the body.
+    lies: {
+      ms: 1900,
+      stays: true,
+      frames: [
+        [0, {}],
+        [0.12, { lean: 10, drop: 0.05, feet: [0.06, 0.02] }],
+        [
+          0.45,
+          { drop: 0.74, shift: -0.4, lean: 12, near: [-10, 20], far: [20, 40], feet: [0.2, 0.12], out: 0.35 },
+        ],
+        [
+          0.6,
+          {
+            drop: 0.76,
+            shift: -0.46,
+            lean: -4,
+            near: [-24, 16],
+            far: [-10, 20],
+            feet: [0.42, 0.36],
+            out: 0.95,
+          },
+        ],
+        [1, flatOut(0)],
+      ],
+    },
+    sleeps: {
+      ms: 4600,
+      loop: true,
+      frames: [
+        [0, flatOut(0, 'shut')],
+        [0.42, flatOut(1, 'shut')],
+        [1, flatOut(0, 'shut')],
+      ],
+    },
     falls: {
       ms: 900,
       stays: true,
@@ -665,6 +738,7 @@ export function person(shape: PersonShape = {}): Body {
             far: [110, 30],
             feet: [0.32, 0.22],
             up: [0.3, 0.18],
+            out: 0.5,
           },
         ],
         [
@@ -678,11 +752,21 @@ export function person(shape: PersonShape = {}): Body {
             far: [120, 20],
             feet: [0.4, 0.3],
             up: [0.02, 0],
+            out: 1,
           },
         ],
         [
           1,
-          { drop: 0.78, shift: -0.5, lean: -80, head: 4, near: [140, 14], far: [118, 24], feet: [0.4, 0.3] },
+          {
+            drop: 0.78,
+            shift: -0.5,
+            lean: -80,
+            head: 4,
+            near: [140, 14],
+            far: [118, 24],
+            feet: [0.4, 0.3],
+            out: 1,
+          },
         ],
       ],
     },

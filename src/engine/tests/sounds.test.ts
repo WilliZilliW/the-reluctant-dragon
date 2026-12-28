@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LOUD, madeOf, soundJobs, soundsOf } from '../core/sound-plan';
 import { ALWAYS, ONCE, type OnceName, ready, step } from '../core/sounds';
@@ -208,7 +209,7 @@ describe('the plan', () => {
 });
 
 it('the guide to sounds names all that there is, and nothing else', () => {
-  const guide = readFileSync('docs/sound.md', 'utf8');
+  const guide = readFileSync(join(import.meta.dirname, '../docs/sound.md'), 'utf8');
   const listed = (after: string) => {
     const from = guide.indexOf(after) + after.length;
     return guide.slice(from, guide.indexOf('.', from)).replaceAll('`', '').split(', ').sort();

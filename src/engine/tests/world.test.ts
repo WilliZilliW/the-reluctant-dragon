@@ -23,7 +23,7 @@ describe('the test world', () => {
 
   it('has nothing that is hard to hit, also where a place is larger than the screen', () => {
     const sizes = { street: STREET, tower: TOWER, gallery: { w: 3840, h: 1080 } };
-    expect(hardToHit(world, visited, sizes)).toEqual([]);
+    expect(hardToHit(world, visited, { sizes })).toEqual([]);
     expect(hardToHit(world, visited)).toContain('tower-door is outside');
   });
 });

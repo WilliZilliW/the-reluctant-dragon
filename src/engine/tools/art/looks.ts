@@ -1,4 +1,5 @@
-import { type Pose, poseAt } from '../../core/puppet';
+import { HEAD } from '../../core/film';
+import { layOut, mouthsOf, type Pose, poseAt, together } from '../../core/puppet';
 import type { DrawnPuppet } from '../../view/figures';
 import { stamp } from '../../view/plain';
 import { canvasOf, strangers } from './paint-over';
@@ -33,6 +34,43 @@ export function contact(puppet: DrawnPuppet): HTMLCanvasElement {
         (Math.floor(i / across) + 1) * (tall + 40) - 24,
         scale,
       );
+    });
+  });
+}
+
+/** Every face as large as it goes, one mood in a row: at rest, with every position of the mouth, and with shut eyes. */
+export function everyFace(puppet: DrawnPuppet): HTMLCanvasElement {
+  const rest = poseAt(puppet.moves.rest as DrawnPuppet['moves'][string], 0);
+  const head = layOut(puppet, rest).find(({ id }) => id === HEAD);
+  if (!head) throw new Error('It has no head of its own');
+  const rows = [undefined, ...Object.values(puppet.moods ?? {})];
+  // The same mouth can come several times when somebody speaks, and the last one is the shut one.
+  const mouths = puppet.talk ? mouthsOf(puppet.talk).slice(0, -1) : [];
+  const same = (a: Pose, b: Pose) => JSON.stringify(a) === JSON.stringify(b);
+  const across: (Pose | undefined)[] = [
+    undefined,
+    ...mouths.filter((mouth, i) => mouths.findIndex((other) => same(mouth, other)) === i),
+    ...(puppet.blink ? [puppet.blink] : []),
+  ];
+  const side = 300;
+  // From the neck up to the hair, and a little of the shoulders.
+  const scale = (side * 0.72) / (puppet.tall + head.y);
+  return canvasOf(across.length * side, rows.length * side, (ctx) => {
+    ctx.fillStyle = '#b9b2a4';
+    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    rows.forEach((mood, y) => {
+      across.forEach((mouth, x) => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x * side, y * side, side, side);
+        ctx.clip();
+        const ground: [number, number] = [
+          (x + 0.5) * side - head.x * scale,
+          (y + 0.82) * side - head.y * scale,
+        ];
+        stamp(ctx, puppet, together(rest, mood, mouth), ...ground, scale);
+        ctx.restore();
+      });
     });
   });
 }

@@ -5,6 +5,7 @@ import { apart } from '../core/apart';
 import { emphasis } from '../core/emphasis';
 import { explore } from '../core/explore';
 import { hintEntries } from '../core/hints';
+import { person } from '../core/person';
 import {
   canCombine,
   hotspotsFor,
@@ -17,7 +18,9 @@ import {
 import { type SaveStore, saveSlot } from '../core/save';
 import { DEFAULT_SETTINGS, loadSettings, storeSettings } from '../core/settings';
 import type { Action, GameState, Turn } from '../core/types';
+import type { Presentation } from '../play';
 import { readingTime } from '../view/captions';
+import { missingOnStage } from '../view/staged';
 import { hardToHit } from '../view/targets';
 import { type RoomFlags, room } from './room/room';
 
@@ -312,6 +315,66 @@ describe('hotspots', () => {
       'under is mostly covered: 0 square units free',
       'behind the buttons is mostly covered: 0 square units free',
     ]);
+  });
+});
+
+describe('the stage and the rules', () => {
+  const lamp = room.hotspots.find((h) => h.id === 'lamp') as (typeof room.hotspots)[number];
+  const here = (id: string, on: string, stand?: { x: number; y: number; move?: string }) => ({
+    ...lamp,
+    id,
+    on,
+    stand,
+    area: { x: -90, y: -300, w: 180, h: 300 },
+  });
+  const def = {
+    ...room,
+    hotspots: [
+      here('hat', 'ghost'),
+      here('other', 'other', { x: 300, y: 200 }),
+      here('friend', 'friend', { x: 300, y: 900, move: 'swims' }),
+    ],
+  };
+  const show: Presentation<RoomFlags> = {
+    title: 'Stage',
+    hero: 'hero',
+    bodies: { hero: person(), nobody: person() },
+    floor: () => ({
+      area: [
+        [0, 1080],
+        [0, 700],
+        [1920, 700],
+        [1920, 1080],
+      ],
+    }),
+    cast: () => [
+      { id: 'hero', x: 1000, y: 900 },
+      { id: 'friend', x: 712, y: 892, follows: { who: 'cat' } },
+      { id: 'other', x: 720, y: 900 },
+    ],
+    loops: () => ({ rain: 1 }),
+    cues: { storm: () => {} },
+  };
+  const visited = [newGame(def).state];
+
+  it('are compared, and everything that is missing is told', () => {
+    expect(missingOnStage(def, show, { visited, cues: new Set(['thunder']) }).sort()).toEqual(
+      [
+        'friend follows cat, who is not in room',
+        'hat follows ghost, who is not in room',
+        'hero: no move swims',
+        'nobody has made the cue thunder',
+        'other: the hero can not stand at 300, 200 in room',
+        'the body of nobody is never seen',
+        'the cue storm is never seen',
+        'there is no sound rain, for the background of room',
+      ].sort(),
+    );
+  });
+
+  it('tell who stands so far behind somebody else that nobody can click them', () => {
+    expect(hardToHit(def, visited, show)).toEqual([expect.stringMatching(/^friend is mostly covered/)]);
+    expect(hardToHit(def, visited)).toEqual([]);
   });
 });
 

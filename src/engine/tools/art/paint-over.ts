@@ -35,7 +35,7 @@ export const blurred = (image: HTMLCanvasElement, by: number): HTMLCanvasElement
     ctx.drawImage(image, 0, 0);
   });
 
-const labAt = (pixels: Uint8ClampedArray, i: number): Lab =>
+export const labAt = (pixels: Uint8ClampedArray, i: number): Lab =>
   toLab(pixels[i] as number, pixels[i + 1] as number, pixels[i + 2] as number);
 
 /**
@@ -81,6 +81,22 @@ export function edged(mask: HTMLCanvasElement, by = 1): HTMLCanvasElement {
       data.data[i] = Math.min(Math.max(((soft[i] as number) / 255 - 0.45) / 0.5, 0), 1) * 255;
     ctx.putImageData(data, 0, 0);
   });
+}
+
+/** The smallest box round everything that is drawn. */
+export function boundsOf(canvas: HTMLCanvasElement): [number, number, number, number] | undefined {
+  const pixels = pixelsOf(canvas);
+  const { width, height } = canvas;
+  let [left, top, right, bottom] = [width, height, -1, -1];
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++)
+      if ((pixels[(y * width + x) * 4 + 3] as number) > 5) {
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.min(top, y);
+        bottom = y;
+      }
+  return right < 0 ? undefined : [left, top, right - left + 1, bottom - top + 1];
 }
 
 /** To the size at which it is shown. What gets soft on the way is sharpened a little. */

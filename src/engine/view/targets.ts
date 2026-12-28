@@ -1,5 +1,7 @@
 import { hotspotsFor } from '../core/rules';
 import type { Flags, GameDef, GameState, HotspotDef, PuzzleDef } from '../core/types';
+import { scaleAt } from '../core/walk';
+import type { Presentation } from '../play';
 import { boundsOf } from './hotspots';
 import { STAGE_HEIGHT, STAGE_WIDTH } from './stage-size';
 
@@ -44,20 +46,46 @@ function problemsOf<F extends Flags>(spots: HotspotDef<F>[], size: Size, heroes:
   });
 }
 
+/** Where the hotspots of figures are while everybody stands where the cast puts them, and who is in front of whom. */
+function onFigures<F extends Flags>(
+  spots: HotspotDef<F>[],
+  state: GameState<F>,
+  { cast, floor }: Pick<Presentation<F>, 'cast' | 'floor'>,
+): HotspotDef<F>[] {
+  const all = new Map(cast?.(state).map((one) => [one.id, one]));
+  return spots
+    .flatMap((spot) => {
+      const at = all.get(spot.on ?? '');
+      if (!at) return [];
+      const scale = at.scale ?? scaleAt(floor?.(state), at.y);
+      const { x, y, w, h } = boundsOf(spot.area);
+      const area = { x: at.x + x * scale, y: at.y + y * scale, w: w * scale, h: h * scale };
+      return [{ spot: { ...spot, area }, foot: at.foot ?? at.y }];
+    })
+    .sort((a, b) => a.foot - b.foot)
+    .map(({ spot }) => spot);
+}
+
 /**
  * For tests: the hotspots that are too small, outside the picture or behind something, in any of the states. `sizes` has
- * the views that are larger than the stage.
+ * the views that are larger than the stage. With the `cast` and the `floor` of the presentation also those that follow
+ * somebody are looked at, in the place where they stand to begin with.
  */
 export function hardToHit<F extends Flags>(
   def: GameDef<F>,
   states: GameState<F>[],
-  sizes: Record<string, Size> = {},
+  {
+    cast,
+    floor,
+    sizes = {},
+  }: Pick<Presentation<F>, 'cast' | 'floor'> & { sizes?: Record<string, Size> } = {},
 ): string[] {
   const sets = new Map<string, { spots: HotspotDef<F>[]; size: Size }>();
   for (const state of states) {
-    // Those that follow a figure lie under all others, and where they are is not known before the game runs.
-    const spots = hotspotsFor(def, state).filter((h) => h.on === undefined);
-    sets.set(spots.map((h) => h.id).join(), { spots, size: sizes[state.view] ?? STAGE });
+    const all = hotspotsFor(def, state);
+    const spots = [...onFigures(all, state, { cast, floor }), ...all.filter((h) => h.on === undefined)];
+    const key = spots.map(({ id, area }) => `${id} ${JSON.stringify(area)}`).join();
+    sets.set(key, { spots, size: sizes[state.view] ?? STAGE });
   }
   const heroes = Object.keys(def.heroes ?? {}).length;
   return [...new Set([...sets.values()].flatMap(({ spots, size }) => problemsOf(spots, size, heroes)))];
