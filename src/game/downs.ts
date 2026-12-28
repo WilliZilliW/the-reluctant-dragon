@@ -290,7 +290,7 @@ export const downs: Hotspot[] = [
     when: early,
     on: 'dragon',
     area: { points: HIM },
-    stand: { x: 890, y: 750, face: 'right' },
+    stand: { x: 878, y: 750, face: 'right' },
     label: 'the dragon',
     kind: 'act',
     person: true,
@@ -440,7 +440,7 @@ function zones(): Hotspot[] {
     click,
   });
   return [
-    zone('nose', 'his nose', box(-527, -478, 141, 120), [890, 750], (turn) => {
+    zone('nose', 'his nose', box(-527, -478, 141, 120), [878, 750], (turn) => {
       turn.cue('sneeze');
       turn.say(
         happens('He sneezes. Something small and hot goes past my ear.'),

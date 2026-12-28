@@ -85,7 +85,7 @@ function inCottage({ flags }: State, from?: string): Cast[] {
 
 function onHill({ flags, variant }: State): Cast[] {
   if (variant === 'fight') return atFight(flags);
-  const lies = dragon({ x: 1390, y: 750, scale: 0.92, mood: flags.fed ? 'glad' : 'hungry' });
+  const lies = dragon({ x: 1372, y: 750, scale: 0.92, mood: flags.fed ? 'glad' : 'hungry' });
   if (flags.part < 3) return [boy({ x: 300, y: 760, faces: 'right' }), lies];
   // The evening before the fight all three of them sit in the clover.
   const together = variant === 'evening';
