@@ -11,8 +11,8 @@ How the way goes: `src/engine/docs/from-a-book.md`. What the maker has said is i
 - [x] G1 GATE: the plan                     (approved 28 December 2026, with four remarks: CLAUDE.md)
 - [x] 7  Playable without pictures         (every part, with its talks, `npm run check` clean)
 - [x] 8  Texts, wrong tries, hints         (read again as a whole once; nobody else has read them)
-- [ ] G2 GATE: the maker plays it
-- [ ] 9  Three looks for one scene
+- [x] G2 GATE: the maker plays it         (passed 28 December 2026, with four remarks: CLAUDE.md)
+- [x] 9  Three looks for one scene
 - [ ] G3 GATE: the style
 - [ ] 10 Pictures and figures
 - [ ] 11 Sound
@@ -46,7 +46,7 @@ All puzzles come from it. The villagers' stories are dreadful and untrue. The sm
 | Charlotte, his niece, the Boy's age | To see the dragon. To have one | Will not be a Princess | Questions, one after another, straight at it. The only one who believes nothing. Her name is from the frame of the book |
 | The badger | To sleep | | Does not |
 
-The dragon: four legs, long and heavy, deep-blue scales, sea-green below, pointed ears, a spiky tail, no wings, as big as a barn. That is nearly how the book has him, and it keeps him away from the film. The horns come from the ready body of the engine; to be decided at gate G3.
+The dragon: four legs, long and heavy, deep-blue scales, sea-green below, pointed ears, a spiky tail, no wings, as big as a barn. That is nearly how the book has him, and it keeps him away from the film. He has no horns: his ears are long, soft and laid back, and there is one eye that he keeps shut until supper.
 
 What goes on between them, under the jokes: **the dragon was alone for a very long time and says so once. St George is alone every time, afterwards, and says so once.** At the end the Boy asks him to stay for breakfast in his mother's name, before she has said it. **The three of them liking each other is the heart of the game** (the maker, G1): the evening in the clover before the fight has no puzzle in it, the dragon can only do his part by looking at the Boy, and in the end each sees another one home.
 
@@ -177,7 +177,7 @@ Not used, and not to be seen: a notebook, verbs, containers, clocks, several her
 | Words in all | About 5,500 | **About 12,000.** About 3,600 of them are answers to wrong tries, and nobody hears all of those |
 | Words on the way | About half | **About 2,400 on the shortest way.** About 2,500 more if one clicks everything once in every scene and asks everything |
 | Time, first try | 20 minutes | **Not measured.** Whoever knows the way needs perhaps a quarter of an hour. Counted from the words, a first try is likely to be nearer half an hour than twenty minutes. What goes first, if it is too long: the questions that only make jokes in the talks of part 3, then the round with the Princess and the pie |
-| Pictures | About 25 | Not begun |
+| Pictures | About 25 | One place in three looks. The list is under “The pictures” |
 
 ## The style, for stage 9
 
@@ -188,6 +188,49 @@ Given: ink and watercolour, an English picture book of the 1890s. The three look
 3. **Full.** Fine hatching with the pen, watercolour up to the edges, light and air
 
 The scene for it: the Downs in the evening, with the dragon, the Boy and the supper.
+
+## The pictures
+
+**What a text says has happened is seen** (the maker, G2). So everything in the right column is a drawing of its own, and not a state that only the words know.
+
+### Places
+
+| Place | Pictures of the whole | What comes, goes or changes in it (`things`) |
+|---|---|---|
+| The Downs | Evening (parts 1 and the end of 3); afternoon (parts 2 and 3); the morning of the fight in three lights: a clear early one, one full of smoke, a high bright one | The pot of the supper after he has eaten; the black spot, then the heap of straw, then straw with wet leaves on it; the spear in the grass; the crowd, sitting and bored, leaning forward, on its feet with its hats in the air; the smoke, which lies thick over the hill in the second round, hangs in rags in the third and is gone at the end |
+| The cottage | Evening; afternoon; night with one candle | Father's boots; the pot on the hearth; smoke out of the hearth; bracken, wet and gone; the flannel by the fire and gone; the table laid for five |
+| The village street | Afternoon with flags; night with torches | The lace curtain in the window and the bare window; the half-door open and shut; the garland, the bell rope and what hangs on it; the seventh hen in the helmet; straw, dry and wet; the badger in the stable |
+
+### Figures
+
+Each position of somebody is a painting of its own (the maker, stage 9). A painter invents again whatever the drawing does not show, so everything in this table is drawn on the doll in `src/show/drawn/`, stands in the words of the plan of the look, and is compared in every new painting with the first one.
+
+| Who | What never changes | What changes because the story says so |
+|---|---|---|
+| The Boy | Straw-coloured hair, standing up at the crown in five points; brown eyes; freckles; ochre smock to above the knee with rows of fine stitches across the chest; broad cream collar; cream cuffs; **one** pocket on his right side with one button and the green book in it; brown breeches; grey stockings; brown boots with two laces and a pale sole | |
+| The dragon | No wings, no horns; long ears, laid back, pink inside; heavy lids, amber eyes; deep blue above, green on throat and belly; yellow plates from the back of the head to the end of the tail, eleven of them on his back; yellow spike at the end of the tail; four pale claws on each foot; three folds at the foot of his neck | One eye shut until he has eaten; **the red flannel, twice round the folds of his neck and tied at the back,** from part 3 to the end; lying, standing, rearing, asleep |
+| St George | Fair, tired, clean-shaven; plain grey armour without a crest; no cross, nothing red; the hat that he takes off | On foot; on the horse, with the spear |
+| Mother | Tall, brown hair put up; blue-grey dress; white apron with one pocket; sleeves rolled up | Shawl in the night |
+| Father | Grey beard; brown shepherd's coat | A quilt with a hat on the bedpost until the last scene |
+| The innkeeper | Very broad and short; bald on top; leather apron; a bunch of keys on the left | The basket of pies in the fight |
+| Charlotte | Red-brown plait, one; dusty pink dress, patched at the knee; no shoes | |
+| The badger | Grey, with the black and white face | **In the lace curtain, tied under the chin,** as the Princess. Under it one sees his feet |
+| The horse | White, heavy, grey mane, plain saddle | |
+| The hens | Seven, brown, one of them darker | One in the helmet |
+
+Nothing on anybody is red, except the flannel. That is what the crowd wants to see, so nobody may see it before.
+
+### The three rounds of the fight, at first sight
+
+| Round | Light and smoke | The crowd | The dragon |
+|---|---|---|---|
+| 1 | Clear early morning, long shadows. One sees everything, which is what they complain about | Sits on rugs with folded arms, eats | A nose and one eye in the cave |
+| 2 | White smoke over the whole hill, knee-high in front and thicker behind. The sun is a pale disc | Leans forward. The Princess in lace is above the smoke, alone on the stone | Out of the cave and on his feet, dark in the smoke |
+| 3 | The smoke hangs in rags, and there is a warm high light | On its feet | His head goes up, and the red flannel is the brightest thing in the picture |
+
+### Where faces may be
+
+In a talk nothing lies over a face (the maker, G2). In the smallest window five answers and a long line above them reach up to y 548 of 1080, in two columns (`src/style.css`). So the place where people stand on the Downs is higher up than before: feet between y 690 and 810, and the chins of children above y 548. The cottage and the street still have the old low ground, and get the same when they are drawn. The width of the answers is free of targets then, because nothing can be clicked while somebody talks.
 
 ## Chosen by Claude, because the maker has not said it
 
@@ -201,7 +244,7 @@ The scene for it: the Downs in the evening, with the dragon, the Boy and the sup
 ## Not known yet
 
 - Whether twenty minutes is right
-- Whether the free painter can draw a **scaly animal with four legs** and keep it the same in twenty positions, in ink and wash. It is the riskiest thing in the whole plan, so it is tried before anything else in stage 9
+- Whether the free painter can keep a **scaly animal with four legs** the same in twenty positions, in ink and wash. DRAGONRESULT
 - Where the sounds and the music come from. The documents tell how loud they should be, not where to get them. To be decided in stage 11: made by code, or free recordings with a line in CREDITS.md
 - Whether the fight is clear with one figure on a horse and three rounds
 - The registers of titles in the EU and the UK

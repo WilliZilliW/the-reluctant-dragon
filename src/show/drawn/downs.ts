@@ -20,11 +20,17 @@ function dice(seed: number): () => number {
 /** Without any gradient, for a look with few flat colours. */
 let even = false;
 
+const between = (one: string, two: string): string =>
+  `#${[1, 3, 5]
+    .map((i) => (Number.parseInt(one.slice(i, i + 2), 16) + Number.parseInt(two.slice(i, i + 2), 16)) >> 1)
+    .map((n) => n.toString(16).padStart(2, '0'))
+    .join('')}`;
+
 function flat(ctx: Ctx, d: string, from: [number, number, string], to: [number, number, string]): void {
   const colours = ctx.createLinearGradient(from[0], from[1], to[0], to[1]);
-  colours.addColorStop(0, even ? to[2] : from[2]);
+  colours.addColorStop(0, from[2]);
   colours.addColorStop(1, to[2]);
-  ctx.fillStyle = colours;
+  ctx.fillStyle = even ? between(from[2], to[2]) : colours;
   ctx.fill(new Path2D(d));
 }
 
@@ -48,6 +54,14 @@ const bands: Paint = (ctx) => {
   }
   shape(ctx, 'M170 246 a60 60 0 1 0 0.1 0 Z', '#f0e4c4', 0);
 };
+
+/** Without a hard edge, or the painter makes a piece of paper of it. */
+function softly(ctx: Ctx, by: number, draw: () => void): void {
+  ctx.save();
+  if (!even) ctx.filter = `blur(${by}px)`;
+  draw();
+  ctx.restore();
+}
 
 const sky: Paint = (ctx) => {
   if (even) {
@@ -77,21 +91,30 @@ const sky: Paint = (ctx) => {
   ctx.beginPath();
   ctx.arc(170, 306, 46, 0, 7);
   ctx.fill();
-  for (const [x, y, w, h, colour] of [
-    [250, 96, 300, 26, '#f7dcae'],
-    [330, 128, 220, 16, '#eebd8c'],
-    [640, 176, 330, 22, '#f3cf9f'],
-    [560, 206, 190, 13, '#e9b48c'],
-    [40, 186, 210, 18, '#fbe3ac'],
-    [1040, 84, 250, 20, '#cfc3c4'],
-    [1640, 118, 230, 18, '#a9a9bf'],
-  ] as const)
-    shape(
-      ctx,
-      `M${x} ${y} C${x + w * 0.2} ${y - h * 1.2} ${x + w * 0.34} ${y - h * 0.2} ${x + w * 0.5} ${y - h * 0.9} C${x + w * 0.68} ${y - h * 1.5} ${x + w * 0.8} ${y - h * 0.2} ${x + w} ${y} C${x + w * 0.7} ${y + h * 0.5} ${x + w * 0.3} ${y + h * 0.6} ${x} ${y} Z`,
-      colour,
-      0,
-    );
+  // Long thin evening clouds, lit from below.
+  softly(ctx, 5, () => {
+    for (const [x, y, w, h, colour] of [
+      [230, 92, 420, 15, '#f7dcae'],
+      [330, 118, 330, 11, '#eebd8c'],
+      [180, 134, 210, 8, '#f7dcae'],
+      [600, 172, 430, 13, '#f3cf9f'],
+      [540, 200, 300, 9, '#e9b48c'],
+      [20, 190, 260, 10, '#fbe3ac'],
+      [1010, 70, 320, 12, '#cfc3c4'],
+      [1090, 92, 200, 8, '#d8c0b8'],
+      [1610, 110, 290, 11, '#a9a9bf'],
+    ] as const)
+      for (const [dx, dy, dw] of [
+        [0, 0, 1],
+        [0.14, -0.8, 0.5],
+        [0.45, 0.7, 0.6],
+      ] as const) {
+        ctx.fillStyle = colour;
+        ctx.beginPath();
+        ctx.ellipse(x + w * (dx + dw / 2), y + h * dy, (w * dw) / 2, h * 0.7, 0, 0, 7);
+        ctx.fill();
+      }
+  });
 };
 
 const moon: Paint = (ctx) => {
@@ -108,17 +131,18 @@ const moon: Paint = (ctx) => {
   ctx.beginPath();
   ctx.arc(1440, 168, 70, 0, 7);
   ctx.fill();
-  ctx.fillStyle = 'rgb(222 216 202 / 45%)';
-  for (const [x, y, r] of [
-    [1420, 148, 13],
-    [1452, 184, 17],
-    [1466, 146, 8],
-    [1424, 194, 8],
-  ] as const) {
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, 7);
-    ctx.fill();
-  }
+  softly(ctx, 7, () => {
+    ctx.fillStyle = 'rgb(206 204 206 / 60%)';
+    for (const [x, y, w, h] of [
+      [1418, 150, 26, 16],
+      [1456, 180, 24, 20],
+      [1430, 200, 18, 9],
+    ] as const) {
+      ctx.beginPath();
+      ctx.ellipse(x, y, w, h, 0.4, 0, 7);
+      ctx.fill();
+    }
+  });
 };
 
 /** A round tree or bush. */
@@ -167,18 +191,18 @@ const vale: Paint = (ctx) => {
   // Far away the next hills.
   flat(
     ctx,
-    'M0 318 C140 292 300 300 430 280 C560 262 700 300 860 292 C1000 286 1150 300 1300 290 C1360 288 1400 292 1420 290 L1420 560 L0 560 Z',
+    'M0 318 C140 292 300 300 430 280 C560 262 700 300 860 292 C1000 286 1150 300 1300 290 C1400 286 1500 292 1600 290 L1600 560 L0 560 Z',
     [0, 270, '#a9b0a8'],
     [0, 400, '#c0bb98'],
   );
   flat(
     ctx,
-    'M0 346 C160 326 330 340 480 322 C620 306 780 332 1000 326 C1120 322 1220 332 1400 326 L1400 620 L0 620 Z',
+    'M0 346 C160 326 330 340 480 322 C620 306 780 332 1000 326 C1120 322 1300 332 1600 326 L1600 620 L0 620 Z',
     [0, 320, '#93a58c'],
     [0, 620, '#a9b178'],
   );
   const fields =
-    'M0 358 C200 342 380 352 560 340 C700 334 800 346 960 344 C1080 340 1200 350 1400 346 L1400 640 L0 640 Z';
+    'M0 358 C200 342 380 352 560 340 C700 334 800 346 960 344 C1080 340 1300 350 1600 346 L1600 640 L0 640 Z';
   inside(ctx, fields, () => {
     for (const [d, colour] of [
       ['M0 350 L210 340 L250 392 L0 404 Z', '#c9ba74'],
@@ -311,35 +335,39 @@ const junipers: Paint = (ctx) => {
 /** A cave in a bank of chalk, with grass hanging over it. */
 const cave: Paint = (ctx) => {
   const chalk =
-    'M1500 640 C1490 560 1500 470 1540 400 C1580 340 1650 310 1720 312 C1800 314 1860 356 1890 420 C1915 480 1920 560 1920 660 Z';
+    'M1452 668 C1448 620 1476 590 1470 540 C1466 490 1502 470 1508 424 C1516 384 1562 372 1586 340 C1622 306 1690 316 1738 304 C1794 300 1826 332 1868 344 C1896 372 1904 420 1920 440 L1920 680 Z';
   flat(ctx, chalk, [1500, 400, '#ece0c0'], [1920, 640, '#b9ac94']);
   inside(ctx, chalk, () => {
+    // Broken and weathered, and not built by anybody.
     for (const d of [
-      'M1500 470 C1540 462 1550 480 1590 470',
-      'M1506 540 C1530 530 1552 548 1574 540',
-      'M1500 600 C1524 590 1548 606 1570 598',
-      'M1838 420 C1860 412 1880 428 1910 420',
-      'M1862 500 C1880 492 1896 508 1920 500',
-      'M1868 580 C1884 572 1900 588 1920 580',
+      'M1476 560 l26 -18 l-4 -30 M1512 640 l-10 -34 l22 -28 l-6 -34 M1530 470 l20 16 l-8 32 l16 24',
+      'M1560 392 l18 22 l-10 30 M1850 380 l-14 26 l20 24 l-6 30 M1884 470 l-14 30 l18 34 l-8 40 M1902 600 l-20 22',
     ])
-      line(ctx, d, 2.4, '#a3947a');
+      line(ctx, d, 2.2, '#a3947a');
+    for (const d of [
+      'M1470 540 l34 -30 l10 46 l-24 40 Z',
+      'M1540 420 l30 -30 l14 24 l-30 40 Z',
+      'M1862 420 l30 -10 l6 60 l-24 10 Z',
+    ])
+      shape(ctx, d, '#cfc2a4', 0);
   });
   line(
     ctx,
-    'M1500 640 C1490 560 1500 470 1540 400 C1580 340 1650 310 1720 312 C1800 314 1860 356 1890 420 C1915 480 1920 560 1920 660',
+    'M1452 668 C1448 620 1476 590 1470 540 C1466 490 1502 470 1508 424 C1516 384 1562 372 1586 340 C1622 306 1690 316 1738 304 C1794 300 1826 332 1868 344 C1896 372 1904 420 1920 440',
     2.6,
     BROWN,
   );
+  // Wide below, crooked, and higher on one side.
   const mouth =
-    'M1572 660 C1562 560 1584 460 1632 410 C1680 364 1766 362 1808 412 C1850 466 1866 560 1858 660 Z';
+    'M1540 676 C1548 640 1574 620 1572 574 C1570 530 1600 512 1610 470 C1620 424 1668 420 1700 392 C1736 372 1776 392 1800 420 C1836 446 1826 500 1850 540 C1868 580 1856 630 1884 680 Z';
   flat(ctx, mouth, [1580, 420, '#4a3f48'], [1800, 600, '#241f2b']);
   line(ctx, mouth, 2.8, BROWN);
   // Grass and ivy over the edge.
   const roll = dice(11);
   for (let i = 0; i < 46; i++) {
     const t = i / 45;
-    const x = 1530 + t * 372;
-    const y = 404 - Math.sin(t * Math.PI) * 98 + (t > 0.6 ? (t - 0.6) * 90 : 0);
+    const x = 1512 + t * 390;
+    const y = 420 - Math.sin(Math.min(t * 1.25, 1) * Math.PI * 0.5) * 112 + (t > 0.75 ? (t - 0.75) * 230 : 0);
     const h = 16 + roll() * 26;
     line(
       ctx,
@@ -368,21 +396,12 @@ const cottage: Paint = (ctx) => {
 
 /** Paths of chalk: one to the cottage, and one that goes down to the village. */
 const paths: Paint = (ctx) => {
-  const chalk = '#eee2c2';
-  shape(
-    ctx,
-    'M126 642 C130 668 150 690 210 706 C330 738 470 744 560 770 C640 792 740 818 884 838 C760 850 620 826 520 800 C420 776 280 770 180 734 C120 712 108 676 114 642 Z',
-    chalk,
-    2,
-    '#a89a72',
-  );
-  shape(
-    ctx,
-    'M430 780 C330 790 200 800 110 846 C60 872 20 900 0 916 L0 990 C40 946 110 900 190 868 C300 826 420 822 520 812 Z',
-    chalk,
-    2,
-    '#a89a72',
-  );
+  // The one from the cottage meets the one from the village, and together they lose themselves in the grass.
+  const chalk =
+    'M126 642 C130 668 150 690 210 708 C310 736 400 748 470 766 C590 786 700 806 846 822 C730 836 640 824 560 812 C440 806 330 824 230 856 C130 892 50 946 0 1000 L0 916 C20 900 60 872 110 846 C190 806 280 794 372 786 C300 776 230 756 180 734 C120 712 108 676 114 642 Z';
+  shape(ctx, chalk, '#eee2c2', 2, '#a89a72');
+  for (const d of ['M60 900 q60 -44 140 -62', 'M300 800 q90 -14 180 -10', 'M200 716 q70 26 150 34'])
+    line(ctx, d, 2, '#cdbf98');
   // A post that points the way.
   shape(ctx, 'M205 846 L205 716 L217 716 L217 846 Z', '#8a6a48', 2.2, BROWN);
   shape(ctx, 'M224 724 L150 730 L132 746 L152 760 L224 752 Z', '#c4a26c', 2.2, BROWN);
@@ -430,31 +449,38 @@ const flock: Paint = (ctx) => {
 };
 
 const stone: Paint = (ctx) => {
-  ctx.translate(-24, 0);
-  shape(ctx, 'M590 706 C660 734 860 738 960 716 L880 690 Z', 'rgb(58 78 66 / 50%)', 0);
-  const side = 'M588 614 C584 660 596 694 612 704 C680 722 800 720 842 702 C856 680 856 640 850 608 Z';
-  flat(ctx, side, [590, 640, '#c9bda0'], [850, 700, '#7f7a78']);
+  shape(ctx, 'M556 704 C640 742 850 742 940 716 L850 688 Z', 'rgb(58 78 66 / 50%)', 0);
+  // An old slab that lies crooked, as high as a table and nearly flat on top.
+  const side =
+    'M560 622 L574 604 L604 640 L682 648 L742 636 L812 640 L836 604 C846 630 834 656 842 684 C828 704 800 700 780 712 C730 706 700 722 650 714 C610 716 588 700 566 698 C552 676 566 650 560 622 Z';
+  flat(ctx, side, [570, 640, '#c9bda0'], [840, 700, '#7f7a78']);
   line(ctx, side, 2.6, BROWN);
-  shape(
-    ctx,
-    'M588 616 C592 594 640 582 720 580 C800 578 848 590 850 608 C846 628 780 636 712 636 C640 636 592 632 588 616 Z',
-    '#ddd2b2',
-    2.6,
-    BROWN,
-  );
+  const top =
+    'M560 620 C566 604 590 604 606 592 C640 588 664 574 706 580 C744 570 776 584 802 582 C826 588 830 600 838 606 C832 626 812 630 800 642 C762 636 740 646 700 650 C664 652 640 640 610 644 C590 634 566 634 560 620 Z';
+  shape(ctx, top, '#ddd2b2', 2.6, BROWN);
   line(
     ctx,
-    'M640 640 C646 664 638 684 650 704 M744 640 C738 660 752 680 744 710 M806 634 l10 30',
+    'M622 646 l8 30 l-10 34 M716 650 l-12 26 l10 36 M790 644 l10 20 l-6 40 M574 640 l12 30',
     2,
     '#6d665f',
   );
-  line(ctx, 'M640 604 q20 8 44 4 M740 598 q24 8 52 2', 1.8, '#a89d80');
+  line(ctx, 'M640 606 l26 8 l18 -8 M736 604 l30 10 l12 14 M600 616 l14 8', 1.8, '#a89d80');
+  for (const [x, y, w] of [
+    [690, 622, 20],
+    [768, 598, 14],
+    [630, 684, 16],
+  ] as const) {
+    ctx.fillStyle = 'rgb(172 170 104 / 80%)';
+    ctx.beginPath();
+    ctx.ellipse(x, y, w, w * 0.45, 0.2, 0, 7);
+    ctx.fill();
+  }
   for (const [x, y] of [
-    [606, 694],
-    [828, 696],
-    [700, 712],
+    [580, 700],
+    [806, 706],
+    [684, 722],
   ] as const)
-    bush(ctx, x, y + 8, 15, '#8fa354', '#5f7a42');
+    bush(ctx, x, y, 13, '#8fa354', '#5f7a42');
 };
 
 function tuft(ctx: Ctx, x: number, y: number, h: number, colour: string, width = 2.2): void {

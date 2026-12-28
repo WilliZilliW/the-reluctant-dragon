@@ -29,6 +29,16 @@ By the maker:
 >
 > A try that would sensibly work deserves the same goal by another way, or an answer that tells why not.
 
+- 28 December 2026, gate G2: **the game without pictures is approved.** The words and the puzzles are not to become longer. It may stay as long as it is, and the minutes of a player are left for a person to measure. And in their own words:
+
+> What a text says has happened must be seen in the picture (this is a rule of ours). From stage 9 on: the flannel round the dragon's neck, the lace on the badger, smoke that stays as long as it is there, and three rounds of the fight that look different at first sight.
+>
+> In a talk nothing may lie over a face: not the answers and not the line.
+>
+> The horns of the ready dragon come from the engine. Decide the dragon's shape yourself from the book, not from the ready body, and keep it away from the film.
+
+- 28 December 2026, during stage 9: every position of a figure is painted as a whole picture of its own. The drawn doll shows every detail that has to stay the same, because whatever is not drawn is invented anew in each painting, and the words of the plan name the same details. No sheets of positions or faces before gate G3.
+
 What Claude has chosen stands in the plan under "Chosen by Claude", and the maker can turn any of it down.
 
 ## The engine
