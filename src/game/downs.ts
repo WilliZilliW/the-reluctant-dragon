@@ -290,7 +290,8 @@ export const downs: Hotspot[] = [
     when: early,
     on: 'dragon',
     area: { points: HIM },
-    stand: { x: 878, y: 750, face: 'right' },
+    // Not nearer: when he bows his head, his snout comes down as far as 840.
+    stand: { x: 745, y: 750, face: 'right' },
     label: 'the dragon',
     kind: 'act',
     person: true,

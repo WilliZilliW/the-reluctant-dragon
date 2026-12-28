@@ -144,9 +144,19 @@ const HENS: [x: number, y: number][] = [
   [1030, 750],
 ];
 
+/** On the day of the feast they are at the haystack: there is more to say in the street, and it would stand over them. */
+const AT_THE_HAY: [x: number, y: number][] = [
+  [1738, 742],
+  [1758, 790],
+  [1802, 734],
+  [1826, 782],
+  [1866, 746],
+  [1888, 792],
+];
+
 /** Six in the street. The seventh sits in the helmet. */
-const hens = ({ hens: how }: Facts): Cast[] =>
-  HENS.map(([x, y], n): Cast => {
+const hens = ({ hens: how, part }: Facts): Cast[] =>
+  (part === 3 ? AT_THE_HAY : HENS).map(([x, y], n): Cast => {
     const hen = { id: `hen${n}`, puppet: 'hen' };
     const [here, there] = n % 2 ? (['left', 'right'] as const) : (['right', 'left'] as const);
     if (how === 'six') return { ...hen, x: 702 + n * 66, y: 752, faces: 'left', move: 'pecks', walks: true };
@@ -158,7 +168,7 @@ const hens = ({ hens: how }: Facts): Cast[] =>
       byChance: true,
       does: [
         { move: 'pecks' },
-        { walk: { x: x + 70 - 28 * n, y: 712 + ((n * 23) % 46) } },
+        { walk: part === 3 ? { x: x + 14 - 7 * n, y } : { x: x + 70 - 28 * n, y: 712 + ((n * 23) % 46) } },
         { wait: [400, 2400] },
         { walk: { x, y } },
         { look: there },
