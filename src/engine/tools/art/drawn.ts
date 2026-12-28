@@ -1,12 +1,13 @@
 import { apartFrom, toLab } from '../../core/colour';
-import { facesOf, headOf, type Shot, shotsOf } from '../../core/film';
-import type { ArtPlan, FilmPlan, SheetPlan } from '../../view/art-plan';
+import { facesOf, headIn, type Shot, shotsOf } from '../../core/film';
+import { type ArtPlan, CLOSE, type FilmPlan, type SheetPlan } from '../../view/art-plan';
 import type { DrawnPuppet } from '../../view/figures';
 import { type DrawnFilm, drawFilm, keyOf, SPARE } from '../../view/films';
 import { loadImage } from '../../view/painted';
 import { drawSheets, FACE } from '../../view/sheets';
-import { inTwo, type Piece } from './heads';
+import type { Piece } from './heads';
 import { type Box, boundsOf, type Ctx, canvasOf, cutOut, inSize, pixelsOf, recoloured } from './paint-over';
+import { bestHead, closed, mostHidden, wearing } from './skins';
 
 /** Everything in the plan, drawn for whoever paints. The address says which plan: `?plan=/art/plan.ts`. */
 export const plan = (await import(/* @vite-ignore */ new URLSearchParams(location.search).get('plan') ?? ''))
@@ -34,16 +35,28 @@ export function sheetsOf(name: string, { who, sheets = 1 }: SheetPlan) {
   return drawn.map((one, i) => ({ ...one, name: drawn.length > 1 ? `${name}-${i + 1}` : name }));
 }
 
+/** How far round every drawing on a sheet is nothing else. A painted hand can be larger than the drawn one. */
+function roomIn({ film }: DrawnFilm): number {
+  let least = 60;
+  for (const [i, { at, size }] of film.shots.entries())
+    for (const other of film.shots.slice(i + 1)) {
+      const across = Math.max(other.at[0] - at[0] - size[0], at[0] - other.at[0] - other.size[0]);
+      const down = Math.max(other.at[1] - at[1] - size[1], at[1] - other.at[1] - other.size[1]);
+      least = Math.min(least, Math.max(across, down) / 2);
+    }
+  return Math.max(SPARE, Math.floor(least));
+}
+
 /** Every position on a painted sheet, cut out of it. */
-export function shotsOn(raw: HTMLCanvasElement, { film, mask: small }: DrawnFilm) {
+export function shotsOn(raw: HTMLCanvasElement, { film, mask: small }: DrawnFilm, spare = SPARE) {
   const by = raw.width / film.size[0];
   const mask = inSize(small, raw.width, raw.height);
   return film.shots.map((one) => {
     const box = {
-      x: Math.round((one.at[0] - SPARE) * by),
-      y: Math.round((one.at[1] - SPARE) * by),
-      w: Math.round((one.size[0] + 2 * SPARE) * by),
-      h: Math.round((one.size[1] + 2 * SPARE) * by),
+      x: Math.round((one.at[0] - spare) * by),
+      y: Math.round((one.at[1] - spare) * by),
+      w: Math.round((one.size[0] + 2 * spare) * by),
+      h: Math.round((one.size[1] + 2 * spare) * by),
     };
     const { canvas, painted, drawn, covered } = cutOut(raw, mask, box);
     // It stands where its own feet are. Heads are compared with each other instead.
@@ -51,7 +64,7 @@ export function shotsOn(raw: HTMLCanvasElement, { film, mask: small }: DrawnFilm
     const tall = (painted[1] - painted[0]) / (drawn[1] - drawn[0]);
     const piece: Piece = {
       source: canvas,
-      joint: [(foot[0] + SPARE) * by, (foot[1] + SPARE) * by],
+      joint: [(foot[0] + spare) * by, (foot[1] + spare) * by],
       density: film.scale * by,
     };
     return { one: { ...one, foot }, box, canvas, piece, tall, covered };
@@ -65,66 +78,96 @@ interface Named {
 
 /**
  * What is painted of somebody who is drawn whole in every position: first one sheet with them from all sides. When there
- * is a painting of that, also the sheets with their positions and those with their faces, in which what is known from the
- * first one is finished already.
+ * is a painting of that, also the sheets with their positions, in which the figure is put together from the first painting,
+ * so that every detail of it is there already in every position, and its head, from which every face is painted.
  */
 export async function filmsOf(
   name: string,
   { sheets, ...of }: FilmPlan,
-): Promise<{ look: Named; films: Named[]; heads: Named[] }> {
+): Promise<{ look: Named; films: Named[]; faces: Shot[]; close?: Close }> {
   const puppet = plan.figures?.[name];
   if (!puppet) throw new Error(`No figure ${name}`);
   const size = { w: W, h: H };
   const { front, back } = puppet.sides ?? {};
   const still: Shot = { name: 'rest', move: 'rest', at: 0 };
+  const shots = shotsOf(puppet, of);
+  const open = mostHidden(puppet, still, shots);
   const all: Shot[] = [
     still,
+    ...(open ? [open] : []),
     ...(front ? [{ ...still, side: 'front' } as const] : []),
     ...(back ? [{ ...still, side: 'back' } as const] : []),
   ];
   const look = { name: `${name}-look`, drawn: drawFilm(puppet, all, size, { paper })[0] as DrawnFilm };
   const raw = await painting(`film-${look.name}`);
-  if (!raw) return { look, films: [], heads: [] };
-  const finished = new Map(
-    shotsOn(raw, look.drawn).map(({ one, piece }): [string, Piece] => [keyOf(one.shot), piece]),
+  if (!raw) return { look, films: [], faces: [] };
+  const painted = shotsOn(raw, look.drawn, roomIn(look.drawn)).map(({ one, piece }) => ({
+    shot: one.shot,
+    piece,
+  }));
+  const worn = wearing(puppet, painted);
+  const faces = facesOf(puppet, of);
+  // The painting that most of it comes from, and those from the front and from behind, need not be put together again.
+  const best = bestHead(
+    puppet,
+    painted.filter(({ shot }) => !shot.side),
   );
-  const shots = shotsOf(puppet, of);
-  const drawBodies = (n: number) => drawFilm(puppet, shots, size, { sheets: n, paper, finished });
+  const ready = new Map(
+    painted.filter((one) => one.shot.side || one === best).map(({ shot, piece }) => [keyOf(shot), piece]),
+  );
+  const drawBodies = (n: number) =>
+    drawFilm(puppet, shots, size, { sheets: n, paper, worn, painted: ready }).map(({ picture, ...one }) => {
+      const dolls = closed(one.dolls, one.mask, puppet.tall * one.film.scale);
+      (picture.getContext('2d') as Ctx).drawImage(dolls, 0, 0);
+      return { ...one, picture, dolls };
+    });
   let films = drawBodies(sheets ?? 1);
-  // As few sheets as it takes. On the stage one unit is one pixel, or more in a large window.
+  // Large enough for hands and faces: a painter gives a small figure mittens. Four or five come on a sheet then.
+  const large = look.drawn.film.scale * 0.9;
   if (sheets === undefined)
-    for (let n = 2; n < 9 && (films[0] as DrawnFilm).film.scale < 0.95; n++) films = drawBodies(n);
-  const head = inTwo(puppet, still, finished.get(keyOf(still)) as Piece)?.head;
+    for (let n = 2; n < 30 && (films[0] as DrawnFilm).film.scale < large; n++) films = drawBodies(n);
   return {
     look,
     films: films.map((drawn, i) => ({ name: `${name}-${i + 1}`, drawn })),
-    heads: head ? headsOf(name, facesOf(puppet, of), head) : [],
+    faces,
+    ...(faces.length > 0 && { close: closeOf(puppet, best) }),
   };
 }
 
-/** A part of the size is enough for a few heads, and is painted in half the time. In steps of 16, as models want it. */
-const SMALL = { w: Math.round((W * 0.76) / 16) * 16, h: Math.round((H * 0.76) / 16) * 16 };
-
-/**
- * One sheet for every mood, with the finished head beside those that have to be painted. Whoever paints many moods at once
- * mixes them up.
- */
-function headsOf(name: string, faces: Shot[], head: Piece): Named[] {
-  const puppet = headOf(plan.figures?.[name] as DrawnPuppet);
-  const [still] = faces;
-  if (!still) return [];
-  return [...new Set(faces.map(({ mood }) => mood))].map((mood) => {
-    const mine = faces.filter((face) => face.mood === mood);
-    const [drawn] = drawFilm(puppet, mood ? [still, ...mine] : mine, SMALL, {
-      paper,
-      finished: new Map([[keyOf(still), head]]),
-      most: 4,
-    });
-    const { film } = drawn as DrawnFilm;
-    film.heads = true;
-    return { name: [name, 'face', mood].filter(Boolean).join('-'), drawn: drawn as DrawnFilm };
-  });
+/** The head out of the first painting with its shoulders, large. Every face of somebody is painted from this picture. */
+export interface Close {
+  /** The position in that painting. */
+  shot: Shot;
+  /** What the painter gets to see. */
+  picture: HTMLCanvasElement;
+  /** Where the ground between the feet is in it, and how many pixels a unit has. */
+  joint: [x: number, y: number];
+  density: number;
 }
+
+function closeOf(puppet: DrawnPuppet, best?: { shot: Shot; piece: Piece }): Close | undefined {
+  const held = best && headIn(puppet, best.shot);
+  if (!best || !held) return undefined;
+  const high = puppet.tall + held.at[1];
+  // The hair, the nose and the shoulders are seen, and there is paper round them.
+  const density = CLOSE / (high * 1.9);
+  const angle = (held.turn * Math.PI) / 180;
+  const middle = [held.at[0] + Math.sin(angle) * high * 0.42, held.at[1] - Math.cos(angle) * high * 0.42];
+  const joint = middle.map((at) => CLOSE / 2 - at * density) as [number, number];
+  const { source, joint: feet, density: fine } = best.piece;
+  const picture = canvasOf(CLOSE, CLOSE, (ctx) => {
+    ctx.fillStyle = paper;
+    ctx.fillRect(0, 0, CLOSE, CLOSE);
+    ctx.translate(...joint);
+    ctx.scale(density / fine, density / fine);
+    ctx.drawImage(source, -feet[0], -feet[1]);
+  });
+  return { shot: best.shot, picture, joint, density };
+}
+
+/** `ann-face`, and for the others `ann-face-cross-a`. */
+export const faceName = (name: string, { name: face }: Shot): string =>
+  [name, 'face', ...face.split('~').slice(1)].join('-');
 
 export const placeOf = (name: string) => {
   const place = plan.places?.[name];

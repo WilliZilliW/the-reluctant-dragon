@@ -109,10 +109,12 @@ export interface Job {
 export interface Drawn {
   /** The names of the sheets. */
   sheets?: Record<string, string[]>;
+  /** What is on the first sheet of somebody who is painted whole. */
+  looks?: Record<string, Shot[]>;
   /** Their sheets, once there is a painting of the figure from all sides that goes into them. */
   films?: Record<string, string[]>;
-  /** The sheets with their faces, and which face comes after which. */
-  heads?: Record<string, { name: string; faces: Shot[]; size: [w: number, h: number] }[]>;
+  /** Their faces, once there is that painting: each is a picture of its own, painted from the head in it. */
+  heads?: Record<string, { name: string; face: Shot }[]>;
   /** For every place, the things on each of its further pictures. Only when the place itself has been painted. */
   things?: Record<string, string[][]>;
   /** The things on each sheet of carried ones. */
@@ -133,23 +135,33 @@ const FEELINGS: Record<string, string> = {
 const feeling = (mood: string): string => FEELINGS[mood] ?? mood;
 
 const MOUTHS: Record<string, string> = {
-  a: 'speaks with the mouth wide open',
-  o: 'speaks with the mouth small and round',
-  e: 'speaks with the mouth half open, so that the teeth are seen',
+  a: 'The mouth is wide open, as in the middle of a loud word.',
+  o: 'The mouth is open, small and round, as when somebody says "oh".',
+  e: 'The mouth is half open, so that the teeth are seen.',
 };
 
-/** One of the dolls in words. */
-function faceIn({ mouth, shut }: Shot, i: number): string {
-  const which = ['second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'][i] ?? `${i + 2}th`;
-  if (shut) return `The ${which} one has both eyes shut.`;
-  if (mouth === undefined) return `The ${which} one is silent and looks ahead with open eyes.`;
-  return `The ${which} one ${MOUTHS[mouth] ?? `speaks, with the mouth as in ${mouth}`}, with open eyes.`;
+/** How large the picture of one face is. */
+export const CLOSE = 512;
+
+/** What is different in one face from the calm one. */
+function faceIn({ mood, mouth, shut }: Shot): string {
+  const feels = mood ? `Now it is ${feeling(mood)}. That is seen from far away.` : 'It is still calm.';
+  if (shut) return `${feels} Both eyes are shut.`;
+  if (mouth === undefined) return `${feels} The mouth is ${mood === 'merry' ? 'as wide as that' : 'shut'}.`;
+  return `${feels} It speaks. ${MOUTHS[mouth] ?? `The mouth is as in ${mouth}.`}`;
 }
+
+const count = ['no', 'one', 'two', 'three', 'four', 'five'];
+const viewOf = ({ side, name }: Shot): string => {
+  if (side) return side === 'front' ? 'from the front' : 'from behind';
+  if (name !== 'rest') return 'from the same side once more in another position';
+  return 'from the side with the face turned a little towards us, so that both eyes are seen';
+};
 
 /** The words for a painter who paints over a drawing and must not move anything in it. */
 export function jobsOf(
   plan: ArtPlan,
-  { sheets = {}, films = {}, heads = {}, things = {}, items = [] }: Drawn,
+  { sheets = {}, looks = {}, films = {}, heads = {}, things = {}, items = [] }: Drawn,
 ): Job[] {
   const [w, h] = plan.size ?? [1344, 752];
   const jobs: Job[] = [];
@@ -200,39 +212,42 @@ export function jobsOf(
         h,
         seed,
       });
-  const real =
-    'Give the simple shapes real anatomy, hands, folds of cloth and hair, but keep every position, the direction in which each one looks, the size and the place exactly as they are. There are no more figures than in the drawing. The background stays plain empty paper of one colour: no ground, no shadow at their feet, no letters.';
+  const still =
+    'Keep every position, the direction in which each one looks, the size and the place exactly as they are. There are no more figures than in the drawing. The background stays one even colour, clean and empty: no ground, no shadow at their feet, no spots, no letters.';
   for (const [name, { words, seed = 4 }] of Object.entries(plan.films ?? {})) {
     const film = (one: string, prompt: string) =>
       jobs.push({
         out: `paintings/film-${one}.webp`,
         images: [`sources/film-${one}.png`],
-        prompt: `${prompt} ${real}`,
+        prompt: `${prompt} ${still}`,
         w,
         h,
         seed,
       });
+    const first = looks[name] ?? [];
     film(
       `${name}-look`,
-      `Repaint these simple dolls as ${plan.style}${even}. One and the same figure is seen from the side with the face turned a little towards us, so that both eyes are seen, then from the front and from behind. ${words}`,
+      `Repaint these simple dolls as ${plan.style}${even}. One and the same figure is seen ${count[first.length] ?? first.length} times: ${first.map(viewOf).join(', then ')}. Every one of them has exactly the same clothes, with the same pockets, buttons, seams and colours, and the same hair, face and shoes. ${words} Give the simple shapes real anatomy, hands, folds of cloth and hair.`,
     );
+    // What it looks like is in the picture. The words of the plan would only pull it away from there.
     for (const one of films[name] ?? [])
       film(
         one,
-        `One and the same figure is seen in several positions, like the pictures of a film. Some of them are finished, and the others are only simple flat dolls. Paint every doll as well, as ${plan.style}${even}, so that it is exactly the same one as the finished ones, with the same face, hair, clothes and colours. The finished ones stay as they are. ${words}`,
+        `Repaint this as ${plan.style}${even}. One and the same figure is seen in several positions, like the pictures of a film. It has been put together from cut pieces, so some edges are rough and the joints do not fit. Paint it whole in every position: natural shoulders, elbows, hips and knees, sleeves and legs of cloth with clean outlines and folds that go on from one piece to the next, and hands with five fingers. In every position it is exactly the same one, with the same face, the same hair, the same clothes with every pocket, button, collar and cuff where it is now, the same shoes and the same colours.`,
       );
-    for (const { name: one, faces, size } of heads[name] ?? []) {
-      const mood = faces.at(-1)?.mood;
-      const [first, ...dolls] = faces;
+    for (const { name: one, face } of heads[name] ?? [])
       jobs.push({
         out: `paintings/film-${one}.webp`,
-        images: [`sources/film-${one}.png`],
-        prompt: `The head of one and the same figure is seen ${faces.length} times. The first one is finished and shows who it is${first && mood ? ', but it is still calm' : ''}. The others are only simple flat dolls. Paint every doll as well, as ${plan.style}${even}, so that it is exactly the same one as the finished one, with the same age, hair, nose, skin and colours, seen from the same side. Every one of the others is ${mood ? feeling(mood) : 'calm'}, and that is seen from far away. ${dolls.map(faceIn).join(' ')} Paint the brows, the eyes and the mouth of every doll where they are and as they are drawn. Only heads and necks, without shoulders. Keep the size and the place exactly as they are. There are no more heads than in the drawing. The background stays plain empty paper of one colour, without letters. ${words}`,
-        w: size[0],
-        h: size[1],
+        images: [`sources/film-${name}-face.png`],
+        prompt: `${
+          face.name === 'rest'
+            ? `Paint this head once more, as ${plan.style}${even}, in finer detail. It is calm, looks ahead with open eyes and has a shut mouth.`
+            : `Change only the expression of this face. ${faceIn(face)} It stays ${plan.style}.`
+        } Everything else stays exactly as it is: the hair, the nose, the ears, the skin with every spot and wrinkle in it, the clothes, the outline, the size and the place of the head. The background stays empty.`,
+        w: CLOSE,
+        h: CLOSE,
         seed,
       });
-    }
   }
   return jobs;
 }

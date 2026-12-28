@@ -204,7 +204,7 @@ Build in this order, and run `npm run check` after each:
 2. The places, one file each: areas, labels, exits, where one stands. Areas do not overlap, and nothing is smaller than 83 units (44 pixels in the smallest window). Leave the lowest 130 units and the top left corner free of what matters: the buttons and the goals are there.
 3. The way through: only what is on the chart, with short texts.
 4. `over`, so that the tools know the end, and `situations` for the beginning of each chapter.
-5. `src/show/presentation.ts`: who stands where, the floor, `bodies` for each figure.
+5. `src/show/presentation.ts`: who stands where, the floor, `bodies` for each figure, and their `colours` where a colour matters. `missingOnStage` in the tests tells what the rules ask for and nobody has put on the stage.
 6. `npm run review`. Compare `docs/chart.md` with the chart of the plan. They must say the same.
 7. `npm run playtest`, and look at every picture it takes.
 
@@ -261,7 +261,7 @@ One place at a time, in the order in which they are seen. `running.drafts`, the 
 
 For each place: a sketch, the picture, its layers, the light, what moves by itself, what changes when the story goes on. Everything that a text says has happened is seen (P6, R3).
 
-For each figure: first one picture of it from all sides, then its parts or its positions. Bodies that can already walk, point, sit and nod are in `core/person.ts` and `core/animals.ts`: a new person needs only drawings, and in a painted style those bodies show the painter the positions. Compare every new picture of somebody with the first one and not with the last.
+For each figure: first one picture of it from all sides, then its parts or its positions. Bodies that can already walk, point, sit and nod are in `core/person.ts` and `core/animals.ts`: a new person needs only drawings, and in a painted style those bodies show the painter the positions. Compare every new picture of somebody with the first one and not with the last, part by part: the face, the hair, the hands, every pocket and button, the shoes, the colours, the proportions. Nothing changes that is not meant to (V1). The art tool compares them too, and what it finds is painted again.
 
 **Done when** `npm run playtest` names nothing that the engine had to draw, and every picture has a line in `CREDITS.md`.
 

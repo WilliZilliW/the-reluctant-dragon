@@ -48,7 +48,16 @@ export const plan: ArtPlan = {
 - **`things`** come and go: what can be taken, a door that opens. The place is painted without them. Name them like their hotspots, and they are seen as long as the hotspot can be clicked.
 - **`light`** of the plan falls on the places. People and loose things are painted in even light, because they go from one place to the next.
 - **`paper`** is what people and loose things lie on. Whatever has the same colour is cut away with it, so white clothes ask for a darker paper. `sources` warns about it.
-- **`films`** are people frame by frame. A walk has eight drawings, a gesture two or three, whatever is held one. The head is painted apart, once for every mood with a shut mouth, with every one of the `mouths` and with shut eyes, and goes on the body in every position. So somebody can be cross and speak in the middle of a step. Every mood is a picture of its own with four or five heads: a painter who gets all of them at once mixes them up. While somebody speaks or blinks, only the mouth or the eyes are taken from the other head, because painted hair never comes out the same twice and would flicker. From the front and from behind there is one face.
+- **`films`** are people frame by frame. A walk has eight drawings, a gesture two or three, whatever is held one. The head is painted apart, once for every mood with a shut mouth, with every one of the `mouths` and with shut eyes, and goes on the body in every position. So somebody can be cross and speak in the middle of a step. Every face is a small picture of its own, a minute or two each: a painter who gets several at once mixes them up. From the front and from behind there is one face.
+
+### Somebody stays the same
+
+Whoever paints a figure thirty times paints thirty people: a pocket goes, a button comes, the nose grows (V1). So nothing about a figure is painted more than once if it can be helped:
+
+- The first sheet shows the figure from all sides, and once more in the position in which most is seen of what is hidden at rest, such as the coat behind the arm. **This one sheet decides how somebody looks.** Look at it for a long time, and paint it again until it is right.
+- For all other positions the tool cuts the figure out of that sheet, part by part, and puts it together again like a puppet. Every part comes from the position in which most of it is seen. The painter only has to paint over the joints, and finds every pocket and every lock of hair in its place. Look at `sources/film-….png`: what is wrong there is painted too.
+- Every face is painted from the same finished head, and the words ask for nothing but another expression. Of what comes back only the brows, the eyes, the mouth and the skin round them are taken. The hair, the nose, the ears and the outline are those of the calm one in every mood.
+- `cut` then goes through every position part by part, from the hair to the shoes, and compares it with the first sheet. What has gone and what is new is told, and stands with a frame round it in `look/same-….png`. **A position with a changed detail is painted again**, with another `seed`, or is mended by hand.
 
 ### 2. Draw, paint, cut
 
@@ -60,7 +69,7 @@ python src/engine/tools/art/paint.py <the model> art/gouache
 npm run art -- cut       # cuts everything out and compares it with the plan
 ```
 
-There are two rounds because a painter paints best what is beside something finished. The things of a place are drawn into its painting. Somebody who is painted whole is painted first from all sides, and those finished ones stand on every further sheet among the dolls that are not. Their head is cut out of the same picture and stands beside the faces. A second picture given beside the first one, "it should look like this", does not work: the model puts both into the same picture.
+There are two rounds because a painter paints best what is beside something finished. The things of a place are drawn into its painting. Somebody who is painted whole is painted first from all sides, and is put together from that painting for every further sheet. A second picture given beside the first one, "it should look like this", does not work: the model puts both into the same picture.
 
 `paint.py` tells at its top which model it needs and how to get it. Any other painter will do, also a person: a painting of the same shape as `sources/<name>.png` goes into `paintings/<name>.webp`.
 
@@ -72,6 +81,7 @@ There are two rounds because a painter paints best what is beside something fini
 
 - `look/place-….png` has the drawing and the painting side by side, with frames where the painting has something else. Is there something that nobody asked for? A painter likes to add an animal, a door or a second moon, and the player will click on it. Below are the same in grey and out of focus: is it still clear what matters?
 - `look/film-….png` has the person in many positions and moods. Is it the same person in all of them? Are there two hands with five fingers? Can the moods be told apart in this size?
+- `look/same-….png` has every position beside the figure that was put together from the first sheet. Red frames are round what is gone, yellow ones round what is new. The tool sees large things better than small ones: go through it yourself from the hair to the shoes, one part at a time.
 - `look/faces-….png` has every face on its body, one mood in a row. Is the feeling the one that was asked for, and does nothing but the face change from one to the next? Is the neck whole?
 - In the game: press F2. Hotspots shows whether everything is still where the rules think it is. Walk everywhere: the feet must be on the ground, and the hero as large as the doors.
 

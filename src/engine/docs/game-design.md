@@ -178,6 +178,10 @@ These were forbidden until Vili changed it on 28 December 2026: some stories nee
 
 **L3. A thing that annoys now and then is forgiven, one that annoys all the time is not.** In long games the players' liking followed the play and not the faults of the interface, as long as those were rare. So the most frequent gestures are polished first. [Febretti], eight games
 
+## Pictures
+
+**V1. Somebody stays the same.** Every feature and every detail of a figure is the same in every position, in every mood and in every place: the face, the nose, the hair, the hands, the clothes with each pocket, button and patch, the shoes, the colours and the proportions. A pocket does not come and go, and a nose does not grow, unless the game wants it. What is meant to change, such as a torn sleeve, is then changed everywhere from that moment on. Decided by Vili on 28 December 2026.
+
 ## Where the sources disagree
 
 | Question                          | Views                                                                                    | Our choice                                                       |

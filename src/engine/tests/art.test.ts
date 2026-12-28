@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BEASTS, beast } from '../core/animals';
 import { undrawn } from '../core/body';
 import { apartFrom, fromLab, toLab } from '../core/colour';
-import { facesOf, filmed, headIn, headOf, poseOf, type Shot, shotsOf } from '../core/film';
+import { facesOf, filmed, headIn, headOf, poseOf, shotsOf } from '../core/film';
 import { layOut, missingIn, mouthsOf, type Puppet, poseAt, together } from '../core/puppet';
 import { largestScale, layOutSheets, spread } from '../core/sheet';
 import { jobsOf } from '../view/art-plan';
@@ -296,31 +296,27 @@ describe('what is asked of whoever paints', () => {
       {
         sheets: { all: ['all-1', 'all-2'] },
         films: { ann: ['ann-1'] },
-        heads: {
-          ann: [
-            { name: 'ann-face', faces: faces.slice(0, 3), size: [640, 400] },
-            { name: 'ann-face-cross', faces: [faces[0] as Shot, ...faces.slice(3)], size: [640, 400] },
-          ],
-        },
+        heads: { ann: faces.map((face) => ({ name: face.name.replace('rest', 'ann-face'), face })) },
       },
     );
-    const [calm, cross] = jobs.slice(-2);
-    expect([calm?.w, calm?.h]).toEqual([640, 400]);
-    expect(calm?.prompt).toContain(
-      'The second one speaks with the mouth small and round, with open eyes. The third one has both eyes shut.',
-    );
-    expect(cross?.prompt).toMatch(
-      /still calm.*angry.*The second one is silent.*The fourth one has both eyes shut/,
-    );
-    expect(jobs.every(({ prompt }) => / as an ink drawing[.,]/.test(prompt))).toBe(true);
+    const wordsOf = (name: string) =>
+      jobs.find(({ out }) => out === `paintings/film-ann-face${name}.webp`)?.prompt;
+    expect(jobs.at(-1)).toMatchObject({ images: ['sources/film-ann-face.png'], w: 512, h: 512 });
+    expect(wordsOf('')).toMatch(/^Paint this head once more.*calm/);
+    expect(wordsOf('~o')).toMatch(/^Change only the expression.*calm.*speaks.*small and round/);
+    expect(wordsOf('~cross')).toMatch(/angry.*mouth is shut/);
+    expect(wordsOf('~cross~blink')).toMatch(/angry.*Both eyes are shut/);
+    expect(jobs.every(({ prompt }) => / an ink drawing[.,]/.test(prompt))).toBe(true);
     expect(jobs.map(({ out, images }) => [out, images.length])).toEqual([
       ['paintings/place-hall.webp', 1],
       ['paintings/sheet-all-1.webp', 2],
       ['paintings/sheet-all-2.webp', 2],
       ['paintings/film-ann-look.webp', 1],
       ['paintings/film-ann-1.webp', 1],
-      ['paintings/film-ann-face.webp', 1],
-      ['paintings/film-ann-face-cross.webp', 1],
+      ...['', '~o', '~blink', '~cross', '~cross~o', '~cross~blink'].map((name) => [
+        `paintings/film-ann-face${name}.webp`,
+        1,
+      ]),
     ]);
   });
 });

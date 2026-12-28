@@ -685,12 +685,36 @@ const paintOver = `(async (made) => {
     const canvas = document.createElement('canvas');
     [canvas.width, canvas.height] = [image.width, image.height];
     const ctx = canvas.getContext('2d');
-    ctx.filter = 'hue-rotate(25deg) blur(1px)';
+    // Somebody who is put together from a painting keeps the colours of it.
+    ctx.filter = kind === 'film' && one !== 'ann-look' ? 'blur(1px)' : 'hue-rotate(25deg) blur(1px)';
     ctx.drawImage(image, 0, 0);
     ctx.filter = 'none';
     // A dark thing that nobody asked for.
     if (kind === 'place') ctx.fillRect(1000, 60, 120, 160);
-    given[kind + '-' + one] = canvas.toDataURL('image/webp', 0.95);
+    // A detail that is only in the painting, and has to be found again in every other position.
+    if (one === 'ann-look')
+      for (const [x, y] of await pointsOn('ann', one, 'body', 34, -92)) {
+        ctx.fillStyle = '#f0e020';
+        ctx.fillRect(x - 11, y - 11, 22, 22);
+      }
+    if (one !== 'ann-face') given[kind + '-' + one] = canvas.toDataURL('image/webp', 0.95);
+  }
+  // Every face is painted from the same head. This painter also puts a white lock into the hair, and only sometimes.
+  const faces = JSON.parse(made['jobs.json']).filter(({ images }) => images[0] === 'sources/film-ann-face.png');
+  for (const [i, { out }] of faces.entries()) {
+    const name = out.slice(10, -5);
+    const image = new Image();
+    image.src = await faceOn('ann', name.slice(5));
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = [image.width, image.height];
+    const ctx = canvas.getContext('2d');
+    ctx.filter = 'blur(1px)';
+    ctx.drawImage(image, 0, 0);
+    ctx.filter = 'none';
+    ctx.fillStyle = '#ffffff';
+    if (i % 2) ctx.fillRect(canvas.width * 0.36, canvas.height * 0.3, 14, 14);
+    given[name] = canvas.toDataURL('image/webp', 0.95);
   }
   window.given = given;
 })`;
@@ -709,15 +733,24 @@ const artChecks = {
     assert.doesNotMatch(said, /colour of the paper/);
     assert.deepEqual(
       (await round()).filter((name) => !first.includes(name)),
-      ['things-hall-1', 'things-hall-2', 'film-ann-1', 'film-ann-face', 'film-ann-face-cross'],
+      [
+        'things-hall-1',
+        'things-hall-2',
+        'film-ann-1',
+        'film-ann-face',
+        'film-ann-face-a',
+        'film-ann-face-blink',
+        'film-ann-face-cross',
+        'film-ann-face-cross-a',
+        'film-ann-face-cross-blink',
+      ],
     );
     await game.run('cut().then((made) => { window.made = made; })');
     const names = await game.run('Object.keys(made)');
     for (const name of [
       'out/sheet-ann.webp',
       'out/film-ann-1.webp',
-      'out/film-ann-face.webp',
-      'out/film-ann-face-cross.webp',
+      'out/film-ann-face-1.webp',
       'look/faces-ann.png',
       'out/place-hall.webp',
       'out/layer-hall-table.webp',
@@ -757,6 +790,12 @@ const artChecks = {
         `head ${i} is ${off} from its place`,
       );
     });
+    const look = async () => {
+      await game.run(`(() => { document.body.replaceChildren(...['look/film-ann.png', 'look/same-ann.png', 'look/faces-ann.png', 'look/things-hall-1.png', 'out/item-key.webp'].map((name) => {
+        const image = new Image(); image.src = made[name]; image.style = 'display: block; width: 50%'; return image; })); })()`);
+      await game.shot(`${folder}/art.png`);
+    };
+    await look();
     // Nothing is wrong with the outlines, so there is nothing to say.
     assert.deepEqual(JSON.parse(await game.run('made.notes')), []);
     // Between the legs of somebody who walks one sees through, and the coat is whole.
@@ -774,9 +813,33 @@ const artChecks = {
       return [alpha(20), alpha(200)];
     })()`);
     assert.deepEqual(seen, [0, 255]);
-    await game.run(`(() => { document.body.replaceChildren(...['look/film-ann.png', 'look/faces-ann.png', 'look/things-hall-1.png', 'out/item-key.webp'].map((name) => {
-      const image = new Image(); image.src = made[name]; image.style = 'display: block; width: 100%'; return image; })); })()`);
-    await game.shot(`${folder}/art.png`);
+    // Whoever paints one of the positions without that detail, or with another one, is told about it.
+    await game.run(`(async () => {
+      const image = new Image();
+      image.src = given['film-ann-1'];
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      [canvas.width, canvas.height] = [image.width, image.height];
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(image, 0, 0);
+      const pocket = await pointsOn('ann', 'ann-1', 'body', 34, -92);
+      window.colours = pocket.map(([x, y]) => [...ctx.getImageData(x, y, 1, 1).data]);
+      const beside = await pointsOn('ann', 'ann-1', 'body', 34, -55);
+      const [[x, y], [bx, by]] = [pocket[2], beside[2]];
+      ctx.drawImage(canvas, bx - 16, by - 16, 32, 32, x - 16, y - 16, 32, 32);
+      const [sx, sy] = (await pointsOn('ann', 'ann-1', 'near-shin', 0, 40))[3];
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(sx - 9, sy - 9, 18, 18);
+      given['film-ann-1'] = canvas.toDataURL('image/webp', 0.95);
+      window.made = await cut();
+    })()`);
+    for (const [r, g, b] of await game.run('colours'))
+      assert.ok(r > 130 && g > 170 && b < 110, `the yellow pocket is ${[r, g, b]} in one of the positions`);
+    const told = JSON.parse(await game.run('made.notes'));
+    assert.match(told.join('; '), /walk-2: something is gone from body/);
+    assert.match(told.join('; '), /walk-3: something is new on near-shin/);
+    assert.equal(told.length, 2, told.join('; '));
+    await look();
   },
 };
 const bodyChecks = (folder) => ({

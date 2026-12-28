@@ -1,4 +1,4 @@
-import { apartFrom, fromLab, type Lab } from '../../core/colour';
+import { apartFrom, type Lab } from '../../core/colour';
 import { headIn, headParts, poseOf, type Shot } from '../../core/film';
 import type { DrawnPuppet } from '../../view/figures';
 import { stamp } from '../../view/plain';
@@ -18,7 +18,7 @@ export interface Piece {
 }
 
 /** How far every pixel is from the nearest one with something in it. */
-function farFrom(canvas: HTMLCanvasElement): Float32Array {
+export function farFrom(canvas: HTMLCanvasElement): Float32Array {
   const { width: w, height: h } = canvas;
   const pixels = pixelsOf(canvas);
   const far = Float32Array.from({ length: w * h }, (_, i) => ((pixels[i * 4 + 3] as number) > 128 ? 0 : 1e6));
@@ -165,92 +165,4 @@ export function fitted(goal: Piece, one: Piece, turn = 0, sizes: number[] = [1])
     }
   }
   return best;
-}
-
-/** How different two painted faces are, only where the two drawings of them are different. */
-export function unlike(drawn: [Piece, Piece], painted: [Piece, Piece]): number {
-  const side = 120;
-  const bounds = boundsOf(drawn[0].source);
-  if (!bounds) return 0;
-  const by = (side * 0.6 * drawn[0].density) / Math.max(bounds[2], bounds[3]);
-  const [a, b, c, d] = [...drawn, ...painted].map((piece) => seenAt(piece, side, by, 0)) as [
-    (Lab | undefined)[],
-    (Lab | undefined)[],
-    (Lab | undefined)[],
-    (Lab | undefined)[],
-  ];
-  let [sum, count] = [0, 0];
-  a.forEach((one, i) => {
-    const [other, first, second] = [b[i], c[i], d[i]];
-    if (!one || !other || apartFrom(one, other) < 12) return;
-    count++;
-    sum += first && second ? apartFrom(first, second) : STRANGE;
-  });
-  return sum / Math.max(count, 1);
-}
-
-/**
- * Two faces of one mood are the same except for the mouth or the eyes. Painted hair never comes out the same twice, and
- * would flicker when somebody speaks, so only what is different in the drawings is taken from `other`, and the rest from
- * `base`. The two paintings have been fitted on each other. What comes out has the size and the joint of `slot`.
- */
-export function patched(
-  base: Piece,
-  other: Piece,
-  drawn: [base: Piece, other: Piece],
-  slot: Piece,
-): HTMLCanvasElement {
-  const { width: w, height: h } = slot.source;
-  const put = ({ source, joint, density }: Piece) =>
-    canvasOf(w, h, (ctx) => {
-      const by = slot.density / density;
-      ctx.setTransform(by, 0, 0, by, slot.joint[0] - joint[0] * by, slot.joint[1] - joint[1] * by);
-      ctx.drawImage(source, 0, 0);
-    });
-  const [a, b] = drawn.map((doll) => pixelsOf(put(doll))) as [Uint8ClampedArray, Uint8ClampedArray];
-  const different = canvasOf(w, h, (ctx) => {
-    const data = ctx.createImageData(w, h);
-    for (let i = 0; i < a.length; i += 4) {
-      const there = Math.abs((a[i + 3] as number) - (b[i + 3] as number)) > 100;
-      const colour = (a[i + 3] as number) > 128 && apartFrom(labAt(a, i), labAt(b, i)) > 12;
-      data.data[i + 3] = there || colour ? 255 : 0;
-    }
-    ctx.putImageData(data, 0, 0);
-  });
-  // The painter does not put a mouth exactly where the drawing has it.
-  const room = Math.max(w, h) * 0.045;
-  const wider = canvasOf(w, h, (ctx) => {
-    const data = ctx.createImageData(w, h);
-    const far = farFrom(different);
-    far.forEach((distance, i) => {
-      data.data[i * 4 + 3] = distance < room ? 255 : 0;
-    });
-    ctx.putImageData(data, 0, 0);
-  });
-  const share = pixelsOf(blurred(wider, room * 0.45));
-  const [under, over] = [put(base), put(other)].map(pixelsOf) as [Uint8ClampedArray, Uint8ClampedArray];
-  // The skin round it is a little lighter or darker in the other one.
-  const shift: Lab = [0, 0, 0];
-  let count = 0;
-  for (let i = 0; i < share.length; i += 4) {
-    const edge = share[i + 3] as number;
-    if (edge < 12 || edge > 128 || (under[i + 3] as number) < 250 || (over[i + 3] as number) < 250) continue;
-    const [one, two] = [labAt(under, i), labAt(over, i)];
-    for (const n of [0, 1, 2] as const) shift[n] += one[n] - two[n];
-    count++;
-  }
-  return canvasOf(w, h, (ctx) => {
-    const data = ctx.createImageData(w, h);
-    for (let i = 0; i < share.length; i += 4) {
-      const part = (share[i + 3] as number) / 255;
-      const [lower, upper] = [(under[i + 3] as number) * (1 - part), (over[i + 3] as number) * part];
-      if (lower + upper === 0) continue;
-      const lab = labAt(over, i).map((c, n) => c + (shift[n] as number) / Math.max(count, 1)) as Lab;
-      fromLab(lab).forEach((c, n) => {
-        data.data[i + n] = ((under[i + n] as number) * lower + c * upper) / (lower + upper);
-      });
-      data.data[i + 3] = lower + upper;
-    }
-    ctx.putImageData(data, 0, 0);
-  });
 }

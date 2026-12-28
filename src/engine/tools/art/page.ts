@@ -1,8 +1,23 @@
-import { headIn, shotsOf } from '../../core/film';
-import { type Drawn, jobsOf } from '../../view/art-plan';
+import { HEAD, headIn, poseOf, type Shot, shotsOf } from '../../core/film';
+import { type Laid, layOut } from '../../core/puppet';
+import { CLOSE, type Drawn, type FilmPlan, jobsOf } from '../../view/art-plan';
 import type { DrawnPuppet } from '../../view/figures';
+import { stamp } from '../../view/plain';
 import { cutFilms, cutItems, cutPlaces, cutSheets, type Out, png } from './cutting';
-import { filmsOf, finishedPlace, H, itemsOf, likePaper, placeOf, plan, sheetsOf, thingsOf, W } from './drawn';
+import {
+  faceName,
+  filmsOf,
+  finishedPlace,
+  H,
+  itemsOf,
+  likePaper,
+  paper,
+  placeOf,
+  plan,
+  sheetsOf,
+  thingsOf,
+  W,
+} from './drawn';
 import { contact } from './looks';
 import { type Box, canvasOf } from './paint-over';
 
@@ -64,24 +79,27 @@ async function sources(): Promise<Record<string, string>> {
     made[`sources/figure-${name}.png`] = png(contact(puppet));
   const films: Record<string, string[]> = {};
   const heads: NonNullable<Drawn['heads']> = {};
+  const looks: Record<string, Shot[]> = {};
   for (const [name, film] of Object.entries(plan.films ?? {})) {
-    const { look, films: all, heads: faces } = await filmsOf(name, film);
-    for (const { name: one, drawn } of [look, ...all, ...faces])
-      made[`sources/film-${one}.png`] = png(drawn.picture);
+    const { look, films: all, faces, close } = await filmsOf(name, film);
+    for (const { name: one, drawn } of [look, ...all]) made[`sources/film-${one}.png`] = png(drawn.picture);
     tooPale(`The figure ${name}`, look.drawn.mask);
     if (all.length === 0)
       notes.push(
         `${name} is first painted from all sides, and that goes into every other sheet. Paint it, and run \`sources\` again`,
       );
+    looks[name] = look.drawn.film.shots.map(({ shot }) => shot);
     films[name] = all.map((one) => one.name);
-    heads[name] = faces.map(({ name: one, drawn }) => ({
-      name: one,
-      faces: drawn.film.shots.map(({ shot }) => shot),
-      size: drawn.film.size,
-    }));
+    if (!close) continue;
+    made[`sources/film-${name}-face.png`] = png(close.picture);
+    heads[name] = faces.map((face) => ({ name: faceName(name, face), face }));
   }
   if (notes.length > 0) made.notes = JSON.stringify(notes);
-  made['jobs.json'] = JSON.stringify(jobsOf(plan, { sheets: names, films, heads, things, items }), null, 1);
+  made['jobs.json'] = JSON.stringify(
+    jobsOf(plan, { sheets: names, looks, films, heads, things, items }),
+    null,
+    1,
+  );
   return made;
 }
 
@@ -101,8 +119,44 @@ const headsOf = (name: string) => {
   return shotsOf(puppet, plan.films?.[name] ?? {}).map((shot) => headIn(puppet, shot));
 };
 
+/** For the check: where a point of a part is in every drawing on a sheet, in pixels. */
+const pointsOn = async (name: string, sheet: string, part: string, x: number, y: number) => {
+  const { look, films } = await filmsOf(name, plan.films?.[name] as FilmPlan);
+  const film = [look, ...films].find((one) => one.name === sheet)?.drawn.film;
+  return film?.shots
+    .filter(({ shot }) => !shot.side)
+    .map(({ shot, at, foot }) => {
+      const { seen, pose } = poseOf(plan.figures?.[name] as DrawnPuppet, shot);
+      const laid = layOut(seen, pose).find(({ id }) => id === part) as Laid;
+      const angle = (laid.turn * Math.PI) / 180;
+      const [dx, dy] = [x * Math.cos(angle) - y * Math.sin(angle), x * Math.sin(angle) + y * Math.cos(angle)];
+      return [at[0] + foot[0] + (laid.x + dx) * film.scale, at[1] + foot[1] + (laid.y + dy) * film.scale];
+    });
+};
+
+/** For the check: the drawing in the place of the painted head, with one of the faces. */
+const faceOn = async (name: string, face: string) => {
+  const puppet = plan.figures?.[name] as DrawnPuppet;
+  const { close, faces } = await filmsOf(name, plan.films?.[name] as FilmPlan);
+  const found = faces.find((one) => faceName(name, one) === face);
+  if (!close || !found) throw new Error(`No face ${face}`);
+  const { mood, mouth, shut } = found;
+  const { head } = poseOf(puppet, close.shot).pose;
+  const { seen, pose } = poseOf(puppet, { ...close.shot, mood, mouth, shut });
+  return png(
+    canvasOf(CLOSE, CLOSE, (ctx) => {
+      ctx.fillStyle = paper;
+      ctx.fillRect(0, 0, CLOSE, CLOSE);
+      const held = { ...pose, [HEAD]: { ...pose[HEAD], turn: head?.turn ?? 0 } };
+      stamp(ctx, seen as DrawnPuppet, held, ...close.joint, close.density);
+    }),
+  );
+};
+
 Object.assign(window, {
+  faceOn,
   headsOf,
+  pointsOn,
   sources,
   cut,
   made: {},
