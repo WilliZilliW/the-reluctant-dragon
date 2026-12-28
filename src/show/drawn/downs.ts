@@ -503,29 +503,35 @@ const grass: Paint = (ctx) => {
   }
 };
 
-/** The clover in front of him. White and pale pink, so that nothing here is red. */
+/** The clover in front of him. White and pale pink, so that nothing here is red. It grows thinner to all sides: a patch
+ * with a line round it is painted as a flower bed. */
 const clover: Paint = (ctx) => {
-  const patch =
-    'M900 806 C980 770 1120 780 1240 776 C1330 774 1400 796 1396 826 C1390 866 1260 880 1130 878 C1000 878 890 852 900 806 Z';
-  flat(ctx, patch, [900, 780, '#8fae5a'], [1390, 870, '#557a45']);
   const roll = dice(5);
-  inside(ctx, patch, () => {
-    for (let i = 0; i < 230; i++) {
-      const [x, y] = [890 + roll() * 510, 776 + roll() * 104];
-      ctx.fillStyle = roll() > 0.5 ? '#a9c46e' : '#4d7340';
-      for (const [dx, dy] of [
-        [-5, 0],
-        [5, 0],
-        [0, -6],
-      ] as const) {
-        ctx.beginPath();
-        ctx.ellipse(x + dx, y + dy, 5, 4.2, 0, 0, 7);
-        ctx.fill();
-      }
+  /** Mostly near the middle, and in three clumps that run into each other. */
+  const somewhere = (wide: number): [x: number, y: number] => {
+    const [cx, cy, w, h] = [
+      [1035, 822, 190, 50],
+      [1240, 812, 210, 44],
+      [1150, 846, 240, 40],
+    ][Math.floor(roll() * 3)] as [number, number, number, number];
+    const [turn, far] = [roll() * 7, roll() ** 0.7 * wide];
+    return [cx + Math.cos(turn) * w * far, cy + Math.sin(turn) * h * far];
+  };
+  const leaves = Array.from({ length: 620 }, () => somewhere(1)).sort((a, b) => a[1] - b[1]);
+  for (const [x, y] of leaves) {
+    ctx.fillStyle = ['#a9c46e', '#7f9f55', '#64894a', '#4d7340'][Math.floor(roll() * 4)] as string;
+    for (const [dx, dy] of [
+      [-6, 0],
+      [6, 0],
+      [0, -7],
+    ] as const) {
+      ctx.beginPath();
+      ctx.ellipse(x + dx, y + dy, 6.4, 5, 0, 0, 7);
+      ctx.fill();
     }
-  });
-  for (let i = 0; i < 46; i++) {
-    const [x, y] = [916 + roll() * 460, 784 + roll() * 84];
+  }
+  const flowers = Array.from({ length: 64 }, () => somewhere(1.12)).sort((a, b) => a[1] - b[1]);
+  flowers.forEach(([x, y], i) => {
     line(ctx, `M${x} ${y + 14} l0 -10`, 2, '#5b7d45');
     shape(
       ctx,
@@ -534,7 +540,7 @@ const clover: Paint = (ctx) => {
       1.2,
       '#8b7a70',
     );
-  }
+  });
 };
 
 /** Tall grass at the lower edge, dark against the light behind it. */
