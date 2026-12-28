@@ -37,7 +37,7 @@ import { figures } from '../src/show/figures';
  * `face` is told with every expression as well: what is not told there gets lost there.
  */
 const HILL =
-  'On the left, far below, a small village with a church tower in a wide vale, thin smoke rising straight up from every chimney, white roads, orchards. A thatched cottage. A big old flat slab of grey sarsen stone, rough and crooked, with lichen on it. On the left one narrow path of white chalk comes down from the cottage and joins another one from the lower left corner, beside a signpost of bare smooth wood, and both lose themselves in the grass in the middle. On the right a natural dark cave in a broken bank of white chalk with grass hanging over it, and pointed dark junipers. In front of the cave and in the whole lower right corner is unbroken short grass. In front white clover grows wild in loose clumps in the short grass and thins out to all sides. The top of the hill is bare grass against the sky, quiet and deserted.';
+  'On the left, far below, a small village with a church tower in a wide vale, thin smoke rising straight up from every chimney, white roads, orchards. A thatched cottage at the left edge. Left of the middle a big old flat slab of grey sarsen stone, rough and crooked, with lichen on it. On the left one narrow path of white chalk comes down from the cottage and joins another one from the lower left corner, beside a signpost of bare smooth wood, and both lose themselves in the grass in the middle. On the right a natural dark cave in a broken bank of white chalk with grass hanging over it, and pointed dark junipers. In front of the cave and in the whole lower right corner is unbroken short grass. In front white clover grows wild in loose clumps in the short grass and thins out to all sides. The top of the hill is bare grass against the sky, quiet and deserted.';
 const STREET =
   'The street of a small village in the south of England about the year 1500. On the left the square flint tower of a church with battlements, and a low churchyard wall before it. In the open arch of the tower a large bronze bell is seen. A bell rope comes out of the tower over a wooden arm and hangs beside the tower, tied up in a loop. In the middle the long front of an old half-timbered inn: oak timbers, warm cream plaster, a tiled roof, three small lattice windows on the upper floor, one large lattice window beside the door on the ground floor with an empty window box under it, and a wooden sign with a mug on it. On the right a small stable of boards with a tiled roof, dark inside, with the lower half of its door shut. In front of it a long stone trough full of water, and beside it a heap of golden straw. Behind the stable a white road leads up a green hill to a small thatched cottage. The road in front is trodden pale earth with stones in it, wide and empty.';
 /** Home, as it is at any hour. */
@@ -53,7 +53,9 @@ const SPEAR = {
   words: 'a long wooden spear with a steel point and a small yellow pennant, that lies in the grass',
   paint: [spear],
 };
-const FLOCK = 'Eight sheep sit in a half circle in the grass and look up the hill.';
+// Where they are has to be said: two painters put a second flock on the hill as long as it was not.
+const FLOCK =
+  'The only animals are eight sheep, that lie close together in a ring on the left, in the grass between the cottage and the slab of stone, and look up the hill to the right.';
 
 export const plan: ArtPlan = {
   folder: 'art/full',
