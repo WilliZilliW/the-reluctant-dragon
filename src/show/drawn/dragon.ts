@@ -444,8 +444,7 @@ export const dragonSkin: DrawBone = (ctx, { id, box }, shows) => {
       return;
     }
     case 'head': {
-      // Long and scaly, heavy at the back and round at the nose. The far brow looks over the near one.
-      shape(ctx, 'M34 -62 C42 -86 70 -92 88 -74 C96 -64 98 -54 96 -44 Z', top, 2.8);
+      // Long and scaly, heavy at the back and round at the nose. The forehead is smooth: a brow that stood out over it was painted as a horn.
       const all =
         'M-72 14 C-86 -36 -58 -80 -10 -86 C26 -90 52 -76 82 -56 C116 -38 150 -48 178 -36 C208 -22 214 8 196 24 C176 38 136 32 96 36 C48 42 8 58 -28 54 C-56 50 -68 36 -72 14 Z';
       shape(ctx, all, top, 0);

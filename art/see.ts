@@ -86,8 +86,8 @@ const see = {
   /** Cuts the paintings of one look for the game: `cut full`. */
   cut: async (id: string, from = 'paintings') => {
     const { plan } = (await import(`./plan-${id}.ts`)) as { plan: ArtPlan };
-    const { sheetsOf, drawn } = await import('./scene');
-    const { boundsOf, canvasOf, cutOut, inSize, larger, recoloured } = await import(
+    const { sheetsOf, drawn, MENDED } = await import('./scene');
+    const { boundsOf, canvasOf, cutOut, inSize, larger, movedBy, recoloured } = await import(
       '../src/engine/tools/art/paint-over'
     );
     const { loadImage } = await import('../src/engine/view/painted');
@@ -96,7 +96,10 @@ const see = {
     const painting = async (name: string) => {
       try {
         const image = await loadImage(`/${plan.folder}/${from}/place-${name}.webp`);
-        return inSize(image, image.width, image.height);
+        const found = inSize(image, image.width, image.height);
+        const ctx = found.getContext('2d');
+        if (ctx && from === 'paintings') MENDED[`${id} ${name}`]?.(ctx);
+        return found;
       } catch {
         return undefined;
       }
@@ -121,12 +124,17 @@ const see = {
       if (!raw) continue;
       const k = raw.width / 1920;
       for (const asked of all) {
-        const one = { ...asked, x: asked.found ?? asked.x };
-
-        const mask = canvasOf(raw.width, raw.height, (ctx) => {
-          ctx.scale(k, raw.height / 1080);
-          drawn(one)(ctx);
-        });
+        const maskOf = (one: typeof asked) =>
+          canvasOf(raw.width, raw.height, (ctx) => {
+            ctx.scale(k, raw.height / 1080);
+            drawn(one)(ctx);
+          });
+        const first = maskOf(asked);
+        const [bx, by, bw, bh] = boundsOf(first) as Box;
+        // Loose figures are painted a little beside where they were drawn.
+        const moved = movedBy(raw, first, { x: bx, y: by, w: bw, h: bh }, Math.min(bw, bh) * 0.5);
+        const one = { ...asked, x: asked.x + moved[0] / k, y: asked.y + moved[1] / k };
+        const mask = maskOf(one);
         const [x, y, w, h] = boundsOf(mask) as [number, number, number, number];
         const spare = 12;
         const [left, top] = [Math.max(x - spare, 0), Math.max(y - spare, 0)];
@@ -136,11 +144,18 @@ const see = {
           w: Math.min(x + w + spare, raw.width) - left,
           h: Math.min(y + h + spare, raw.height) - top,
         };
-        const canvas = tidy(cutOut(raw, mask, box).canvas, mask, box.x, box.y);
-        const [from, to] = one.between ?? [0, 1920];
-        const wipe = canvas.getContext('2d');
-        wipe?.clearRect(0, 0, from * k - box.x, box.h);
-        wipe?.clearRect(to * k - box.x, 0, box.w, box.h);
+        const alone = canvasOf(raw.width, raw.height, (ctx) => {
+          ctx.drawImage(raw, 0, 0);
+          if (!one.within) return;
+          const others = new Path2D('M0 0 H1344 V752 H0 Z');
+          others.addPath(new Path2D(one.within));
+
+          ctx.fillStyle = '#f7f3ea';
+          ctx.fill(others, 'evenodd');
+        });
+        const { canvas } = cutOut(alone, mask, box, one.who !== 'pot');
+        if (one.who === 'boy') noShadow(canvas);
+        tidy(canvas, alone, mask, box.x, box.y, one.who === 'dragon' ? 5 : 0);
         const density = one.by * k;
         if (one.who === 'pot') {
           made['out/thing-downs-pot.webp'] = whole(canvas);
@@ -168,30 +183,88 @@ const see = {
   },
 };
 
-/** Takes away what is not of the figure: the sleeve of the next one, and the hatched shadow that is painted under the feet. */
-function tidy(cut: HTMLCanvasElement, mask: HTMLCanvasElement, x: number, y: number): HTMLCanvasElement {
+/** The grey hatching that painters put under feet, also between two shoes. Whoever wears brown boots has no grey there. */
+function noShadow(cut: HTMLCanvasElement): void {
+  const ctx = cut.getContext('2d') as CanvasRenderingContext2D;
+  const top = Math.floor(cut.height * 0.915);
+  const data = ctx.getImageData(0, top, cut.width, cut.height - top);
+  for (let i = 0; i < data.data.length; i += 4) {
+    const [r, g, b] = [data.data[i] as number, data.data[i + 1] as number, data.data[i + 2] as number];
+    const grey = Math.max(r, g, b) - Math.min(r, g, b);
+    if (Math.max(r, g, b) > 82 && grey < 34) data.data[i + 3] = 0;
+  }
+  ctx.putImageData(data, 0, top);
+}
+
+/**
+ * Takes away what is far from the drawing, like the sleeve of the next one. With `leaks` it also gives back what was cut
+ * out of the middle: a light spot on a forehead has the colour of the paper, and a gap in the pen line lets it out. What
+ * is outside must then have room for a brush of that many pixels on its way in.
+ */
+function tidy(
+  cut: HTMLCanvasElement,
+  raw: HTMLCanvasElement,
+  mask: HTMLCanvasElement,
+  x: number,
+  y: number,
+  leaks: number,
+): void {
   const { width: w, height: h } = cut;
-  const spread = (by: number): Uint8ClampedArray => {
+  const dataOf = (one: HTMLCanvasElement) =>
+    (one.getContext('2d') as CanvasRenderingContext2D).getImageData(0, 0, w, h);
+  const layer = (blur: number, draw: (ctx: CanvasRenderingContext2D) => void) => {
     const [soft, ctx] = canvas(w, h);
     ctx.clearRect(0, 0, w, h);
-    ctx.filter = `blur(${by}px)`;
-    ctx.drawImage(mask, -x, -y);
-    return (soft.getContext('2d') as CanvasRenderingContext2D).getImageData(0, 0, w, h).data;
+    if (blur > 0) ctx.filter = `blur(${blur}px)`;
+    draw(ctx);
+    return dataOf(soft).data;
   };
-  const [near, close] = [spread(9), spread(2.5)];
-  const ctx = cut.getContext('2d') as CanvasRenderingContext2D;
-  const data = ctx.getImageData(0, 0, w, h);
+  const data = dataOf(cut);
   const { data: d } = data;
-  for (let i = 0; i < d.length; i += 4) {
-    const row = Math.floor(i / 4 / w);
-    const [r, g, b] = [d[i] as number, d[i + 1] as number, d[i + 2] as number];
-    const grey = Math.max(r, g, b) - Math.min(r, g, b) < 26 && r > 90;
-    const outside = 1 - Math.min((close[i + 3] as number) / 128, 1);
-    const keep = Math.min((near[i + 3] as number) / 14, 1) * (row > h * 0.9 && grey ? 1 - outside : 1);
-    d[i + 3] = (d[i + 3] as number) * keep;
+  const near = layer(9, (ctx) => ctx.drawImage(mask, -x, -y));
+  for (let i = 3; i < d.length; i += 4) d[i] = (d[i] as number) * Math.min((near[i] as number) / 14, 1);
+  if (leaks > 0) {
+    const disc: [number, number][] = [];
+    for (let dy = -leaks; dy <= leaks; dy++)
+      for (let dx = -leaks; dx <= leaks; dx++) if (dx * dx + dy * dy <= leaks * leaks) disc.push([dx, dy]);
+    const solid = (px: number, py: number) =>
+      px >= 0 && py >= 0 && px < w && py < h && (d[(py * w + px) * 4 + 3] as number) > 128;
+    const fits = (px: number, py: number) => disc.every(([dx, dy]) => !solid(px + dx, py + dy));
+    const been = new Uint8Array(w * h);
+    const outside = new Uint8Array(w * h);
+    const todo: [number, number][] = [];
+    const go = (px: number, py: number) => {
+      if (px < 0 || py < 0 || px >= w || py >= h || been[py * w + px]) return;
+      been[py * w + px] = 1;
+      if (fits(px, py)) todo.push([px, py]);
+    };
+    for (let px = 0; px < w; px++) for (const py of [0, h - 1]) go(px, py);
+    for (let py = 0; py < h; py++) for (const px of [0, w - 1]) go(px, py);
+    for (let at = todo.pop(); at; at = todo.pop()) {
+      const [px, py] = at;
+      for (const [dx, dy] of disc)
+        if (px + dx >= 0 && py + dy >= 0 && px + dx < w && py + dy < h) outside[(py + dy) * w + px + dx] = 1;
+      go(px + 1, py);
+      go(px - 1, py);
+      go(px, py + 1);
+      go(px, py - 1);
+    }
+    const [inner, ctx] = canvas(w, h);
+    const shape = ctx.createImageData(w, h);
+    outside.forEach((is, i) => {
+      shape.data[i * 4 + 3] = is ? 0 : 255;
+    });
+    ctx.putImageData(shape, 0, 0);
+    const whole = layer(0.8, (to) => to.drawImage(inner, 0, 0));
+    const painted = layer(0, (to) => to.drawImage(raw, -x, -y));
+    for (let i = 0; i < d.length; i += 4) {
+      const want = Math.min(Math.max(((whole[i + 3] as number) / 255 - 0.4) / 0.5, 0), 1) * 255;
+      if (want <= (d[i + 3] as number) + 8) continue;
+      for (const n of [0, 1, 2]) d[i + n] = painted[i + n] as number;
+      d[i + 3] = want;
+    }
   }
-  ctx.putImageData(data, 0, 0);
-  return cut;
+  (cut.getContext('2d') as CanvasRenderingContext2D).putImageData(data, 0, 0);
 }
 type Box = [number, number, number, number];
 export type See = typeof see;

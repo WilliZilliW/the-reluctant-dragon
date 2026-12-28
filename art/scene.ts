@@ -26,16 +26,17 @@ export interface LookOf {
 
 /** Who is where on a sheet, how large, and from which side. */
 export interface OnSheet {
-  /** Where the painter has put it, if that is somewhere else. */
-  found?: number;
-  /** Nothing of it is outside of these two, for somebody who touches the next one. */
-  between?: [left: number, right: number];
+  /** Nothing of it is outside of this, for somebody who touches the next one. On the scale of 1344 x 752. */
+  within?: string;
   who: 'boy' | 'dragon' | 'pot';
   x: number;
   y: number;
   by: number;
   side?: Shot['side'];
 }
+/** Where the sleeve of the one ends and that of the other begins, in the painting of the full look. */
+const SLEEVE =
+  '766 207 L767 222 L769 299 L768 332 L773 360 L778 384 L779.5 405 L778 418 L772 442 L768 473 L768 500 L769 520';
 export const sheetsOf = (id: string): Record<'boy' | 'dragon', OnSheet[]> => ({
   boy: [
     { who: 'boy', x: 230, y: 1020, by: 3.35 },
@@ -46,7 +47,7 @@ export const sheetsOf = (id: string): Record<'boy' | 'dragon', OnSheet[]> => ({
       y: 1020,
       by: 3.35,
       side: 'front',
-      ...(id === 'full' && { found: 940, between: [0, 1099] }),
+      ...(id === 'full' && { within: `M0 0 L766 0 L${SLEEVE} L769 752 L0 752 Z` }),
     },
     {
       who: 'boy',
@@ -54,13 +55,28 @@ export const sheetsOf = (id: string): Record<'boy' | 'dragon', OnSheet[]> => ({
       y: 1020,
       by: 3.35,
       side: 'back',
-      ...(id === 'full' && { found: 1264, between: [1101, 1920] }),
+      ...(id === 'full' && { within: `M1344 0 L766 0 L${SLEEVE} L769 752 L1344 752 Z` }),
     },
     // Its own middle is at 1003, 770.
     { who: 'pot', x: 1690, y: 840, by: 1.9 },
   ],
   dragon: [{ who: 'dragon', x: 1025, y: 985, by: 1.5 }],
 });
+
+/** What is mended by hand in a painting, on the scale of 1344 x 752. */
+export const MENDED: Record<string, Paint> = {
+  // Over the forehead a horn had grown out of the far brow of the first drawing.
+  'full dragon': (ctx) => {
+    ctx.fillStyle = '#fbf6ea';
+    ctx.fill(
+      new Path2D('M1136 44 L1176 44 L1176 112 L1167 128 C1156 124 1142 119 1131 113 L1124 102 L1120 84 Z'),
+    );
+    ctx.strokeStyle = '#4a3a36';
+    ctx.lineWidth = 1.8;
+    ctx.lineCap = 'round';
+    ctx.stroke(new Path2D('M1127 111 C1140 118 1153 123 1166 127'));
+  },
+};
 
 export const drawn = ({ who, x, y, by, side }: OnSheet): Paint => {
   const puppet = who === 'pot' ? undefined : (figures()[who] as DrawnPuppet);
