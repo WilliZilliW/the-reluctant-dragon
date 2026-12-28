@@ -1,7 +1,7 @@
 import type { Floor } from '../engine/core/walk';
 import type { Goal, Presentation } from '../engine/play';
 import { arranged, crossed, type Facts, type State } from '../game/state';
-import { bodies, cast } from './cast';
+import { bodies, cast, colours } from './cast';
 import { cues } from './cues';
 
 /** The ground is a strip along the lower edge, the same in all three places. */
@@ -61,6 +61,7 @@ export const presentation: Presentation<Facts> = {
   title: 'The Reluctant Dragon',
   tagline: 'After the story by Kenneth Grahame',
   bodies,
+  colours,
   hero: 'boy',
   cast,
   floor: () => ground,

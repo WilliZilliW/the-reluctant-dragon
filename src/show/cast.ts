@@ -1,52 +1,14 @@
 import { BEASTS, BIRDS, beast, bird } from '../engine/core/animals';
 import type { Body } from '../engine/core/body';
 import { person } from '../engine/core/person';
-import type { Pose } from '../engine/core/puppet';
 import { riding } from '../engine/core/ride';
 import type { Cast } from '../engine/view/figures';
+import type { Colours } from '../engine/view/plain';
 import type { Facts, State } from '../game/state';
 
 /** Who is where, and how they are built. */
 
 const HORSE = { ...BEASTS.horse, tall: 300 };
-
-/** The dragon: long and heavy, on four legs, and the only animal here that sleeps. */
-function dragonBody(): Body {
-  const body = beast({
-    tall: 300,
-    long: 1.55,
-    deep: 0.5,
-    legs: 0.52,
-    neck: 0.72,
-    leans: 38,
-    head: 0.52,
-    skull: 0.5,
-    ears: 0.36,
-    tail: 1.15,
-    raised: 42,
-    curl: -9,
-    limb: 0.15,
-  });
-  const lying: Pose = body.moves.lies?.frames.at(-1)?.[1] ?? {};
-  const asleep = (neck: number, up: number): Pose => ({
-    ...lying,
-    body: { ...lying.body, y: (lying.body?.y ?? 0) - up },
-    neck: { turn: neck },
-    head: { turn: 6 - neck },
-    ears: { turn: -20 },
-    eyes: { shows: 'shut' },
-  });
-  const sleeps = {
-    ms: 5200,
-    loop: true,
-    frames: [
-      [0, asleep(88, 0)],
-      [0.45, asleep(84, 5)],
-      [1, asleep(88, 0)],
-    ] as [number, Pose][],
-  };
-  return { ...body, moves: { ...body.moves, sleeps } };
-}
 
 export const bodies: Record<string, Body> = {
   boy: person({ tall: 262, heads: 4.7 }),
@@ -55,12 +17,31 @@ export const bodies: Record<string, Body> = {
   george: person({ tall: 368, heads: 5.9 }),
   innkeeper: person({ tall: 318, heads: 4.4, wide: 0.44 }),
   charlotte: person({ tall: 252, heads: 4.5, gown: true }),
-  // The engine makes the colours out of the names for as long as there are no drawings. This one gives blue.
-  poet: dragonBody(),
+  // He has no wings: “He walked.”
+  dragon: beast({ ...BEASTS.dragon, tall: 300, long: 1.5, wings: 0 }),
   horse: beast(HORSE),
   knight: riding(person({ tall: 330, heads: 5.9 }), beast(HORSE)),
-  badger: beast({ ...BEASTS.pig, tall: 92, tail: 0.3 }),
+  // The badger, in the lace curtain.
+  princess: beast({ ...BEASTS.pig, tall: 92, tail: 0.3 }),
   hen: bird({ ...BIRDS.hen, tall: 84 }),
+};
+
+/** What the words say about them has to be seen before there are pictures: a blue dragon, a white horse. */
+export const colours: Record<string, Partial<Colours>> = {
+  boy: { skin: '#e8c39a', coat: '#7d8a4a', legs: '#6b5138', hair: '#b98a4a' },
+  mother: { skin: '#e3b48f', coat: '#56708c', hair: '#8a5a34' },
+  father: { skin: '#d9a57c', coat: '#8a7355', legs: '#5b4a3a', hair: '#9a9288' },
+  george: { skin: '#f0cdb0', coat: '#b9bfc4', legs: '#8b949c', hair: '#d8b25c' },
+  innkeeper: { skin: '#e8a98a', coat: '#a8623a', legs: '#4f4438', hair: '#6a4a34' },
+  charlotte: { skin: '#edc3a0', coat: '#c98a94', hair: '#a5522c' },
+  dragon: { coat: '#3f86a8' },
+  horse: { coat: '#e6e1d6' },
+  knight: {
+    coat: '#e6e1d6',
+    rider: { skin: '#f0cdb0', coat: '#b9bfc4', legs: '#8b949c', hair: '#d8b25c' },
+  },
+  princess: { coat: '#f3efe4' },
+  hen: { coat: '#a65f38' },
 };
 
 type Where = Partial<Cast> & { x: number; y: number };
@@ -69,12 +50,11 @@ const mother = (at: Where): Cast => ({ id: 'mother', name: 'Mother', ...at });
 const george = (at: Where): Cast => ({ id: 'george', name: 'St George', ...at });
 const charlotte = (at: Where): Cast => ({ id: 'charlotte', name: 'Charlotte', ...at });
 const innkeeper = (at: Where): Cast => ({ id: 'keeper', puppet: 'innkeeper', name: 'Innkeeper', ...at });
-const dragon = (at: Where): Cast => ({ id: 'dragon', puppet: 'poet', name: 'Dragon', faces: 'left', ...at });
+const dragon = (at: Where): Cast => ({ id: 'dragon', name: 'Dragon', faces: 'left', ...at });
 
 /** On the stone, unless she is told to be somewhere else. */
 const princess = (at: Partial<Cast> = {}): Cast => ({
   id: 'princess',
-  puppet: 'badger',
   x: 830,
   y: 625,
   foot: 780,
@@ -113,8 +93,7 @@ function onHill({ flags, variant }: State): Cast[] {
     lies,
     george(together ? { x: 750, y: 920, faces: 'right', move: 'sits' } : { x: 600, y: 880, faces: 'right' }),
     { id: 'horse', x: 620, y: 500, scale: 0.5, foot: 500, faces: 'left', move: 'grazes' },
-    // Until she sits on the stone she waits outside the picture, because somebody who comes later would have no body.
-    princess(flags.princess ? {} : { x: -600 }),
+    ...(flags.princess ? [princess()] : []),
   ];
 }
 
@@ -140,7 +119,7 @@ function atFight({ round, trouble }: Facts): Cast[] {
     // In the first round one sees no more of him than has come out of the cave.
     round < 2
       ? dragon({ x: 1990, y: 700, scale: 0.8, foot: 700, move: 'lies', mood: 'afraid' })
-      : dragon({ x: 1730, y: 815, scale: 0.95, move: round === 4 ? 'sleeps' : 'rest' }),
+      : dragon({ x: 1790, y: 815, scale: 0.95, move: round === 4 ? 'sleeps' : 'rest' }),
   ];
 }
 

@@ -1,16 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { missingInBody } from '../src/engine/core/body';
 import { explore } from '../src/engine/core/explore';
-import { person } from '../src/engine/core/person';
 import { review } from '../src/engine/core/review';
 import { hotspotsFor, perform, situation } from '../src/engine/core/rules';
 import type { Action } from '../src/engine/core/types';
-import { onFloor } from '../src/engine/core/walk';
+import { missingOnStage } from '../src/engine/view/staged';
 import { hardToHit } from '../src/engine/view/targets';
 import { game } from '../src/game/game';
 import type { State } from '../src/game/state';
 import { written } from '../src/game/wrong';
-import { cues } from '../src/show/cues';
 import { presentation } from '../src/show/presentation';
 
 describe('the game', () => {
@@ -26,38 +23,12 @@ describe('the game', () => {
     expect(review(game).faults).toEqual([]);
   });
 
-  it('has targets that can be hit, and stands beside them', () => {
-    expect(hardToHit(game, all.visited)).toEqual([]);
-    for (const state of all.visited) {
-      const floor = presentation.floor?.(state);
-      for (const { id, view, stand } of game.hotspots)
-        if (floor && stand && view === state.view)
-          expect(onFloor(floor, stand), `the hero can not stand at ${id}`).toBe(true);
-    }
+  it('has targets that can be hit', () => {
+    expect(hardToHit(game, all.visited, presentation)).toEqual([]);
   });
 
-  it('has bodies that can do everything they are asked to', () => {
-    const { boy = person(), ...others } = presentation.bodies ?? {};
-    expect(
-      missingInBody(
-        boy,
-        game.hotspots.flatMap(({ stand }) => stand?.move ?? []),
-      ),
-    ).toEqual([]);
-    for (const body of Object.values(others)) expect(missingInBody(body)).toEqual([]);
-  });
-
-  it('has somebody in the picture for every place that follows somebody', () => {
-    for (const state of all.visited) {
-      const there = new Set(presentation.cast?.(state).map(({ id }) => id));
-      for (const { id, on } of hotspotsFor(game, state))
-        if (on) expect(there.has(on), `${id} follows ${on}, who is not there in ${state.variant}`).toBe(true);
-    }
-  });
-
-  it('shows every cue that the story asks for', () => {
-    for (const cue of all.cues) expect(Object.keys(cues)).toContain(cue);
-    for (const cue of Object.keys(cues)) expect([...all.cues]).toContain(cue);
+  it('has everybody and everything on the stage that the story asks for', () => {
+    expect(missingOnStage(game, presentation, all)).toEqual([]);
   });
 
   it('says every reply that is written for a wrong try somewhere', () => {
@@ -93,8 +64,14 @@ describe('the game', () => {
   });
 
   it('mends each round of the fight in two ways', () => {
-    for (const mend of [{ type: 'use', item: 'poem', hotspot: 'fight dragon' }] as Action[])
-      expect(does('fight', { type: 'click', hotspot: 'fight heap' }, mend).flags.round).toBe(2);
+    const sign: Action = { type: 'click', hotspot: 'fight heap' };
+    expect(
+      does('fight', sign, { type: 'use', item: 'poem', hotspot: 'dragon in the cave' }).flags.round,
+    ).toBe(2);
+    expect(
+      does('fight', sign, { type: 'click', hotspot: 'dragon in the cave' }, { type: 'choose', option: 3 })
+        .flags.round,
+    ).toBe(2);
     const pie: Action[] = [
       { type: 'click', hotspot: 'captive' },
       { type: 'click', hotspot: 'basket' },

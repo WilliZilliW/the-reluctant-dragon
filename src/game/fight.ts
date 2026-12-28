@@ -201,6 +201,57 @@ function strike(turn: Doing): void {
   night(turn);
 }
 
+/** The dragon, in all three rounds. */
+const inFight: Hotspot = {
+  id: 'fight dragon',
+  view: 'downs',
+  variants: ['fight'],
+  on: 'dragon',
+  area: box(-470, -420, 600, 430),
+  label: 'the dragon',
+  kind: 'act',
+  person: true,
+  click: (turn) => {
+    const { round, trouble } = turn.state.flags;
+    if (round === 1 && trouble) turn.talk('fright');
+    else if (round === 1) begin(turn);
+    else if (round === 2)
+      turn.say(
+        trouble
+          ? dragon('Is she not staying? We had hardly begun.')
+          : dragon('How am I doing? They ask what it is about. I should rather like to know that, too.'),
+      );
+    else if (trouble)
+      turn.vary('chin up', [
+        [
+          'Chin up!',
+          happens(
+            'He doesn’t hear me. He only hears the people. When *they* shouted “Oooh”, his head went up by itself.',
+          ),
+        ],
+        'He bows to the left, and he bows to the right. He’d hold his head up if they were shouting for *him.*',
+      ]);
+    else
+      turn.say(
+        dragon(
+          'I nearly hit him! I said that I was sorry, but I don’t know if he heard. Would you ask him?',
+          { mood: 'sad' },
+        ),
+      );
+  },
+  use: {
+    poem: (turn) => {
+      if (turn.state.flags.round === 1) recite(turn);
+      else
+        turn.say(
+          dragon('*Now?* Oh, may I? …No. You are right. Afterwards. When they are sitting down.', {
+            mood: 'glad',
+          }),
+        );
+    },
+  },
+};
+
 export const fight: Hotspot[] = [
   {
     id: 'crowd',
@@ -376,55 +427,15 @@ export const fight: Hotspot[] = [
       else begin(turn);
     },
   },
+  // Only his head is out of the cave at first.
   {
-    id: 'fight dragon',
-    view: 'downs',
-    variants: ['fight'],
-    on: 'dragon',
-    area: box(-380, -420, 700, 430),
-    label: ({ flags }) => (flags.round === 1 ? 'the dragon, in the cave' : 'the dragon'),
-    kind: 'act',
-    person: true,
-    click: (turn) => {
-      const { round, trouble } = turn.state.flags;
-      if (round === 1 && trouble) turn.talk('fright');
-      else if (round === 1) begin(turn);
-      else if (round === 2)
-        turn.say(
-          trouble
-            ? dragon('Is she not staying? We had hardly begun.')
-            : dragon('How am I doing? They ask what it is about. I should rather like to know that, too.'),
-        );
-      else if (trouble)
-        turn.vary('chin up', [
-          [
-            'Chin up!',
-            happens(
-              'He doesn’t hear me. He only hears the people. When *they* shouted “Oooh”, his head went up by itself.',
-            ),
-          ],
-          'He bows to the left, and he bows to the right. He’d hold his head up if they were shouting for *him.*',
-        ]);
-      else
-        turn.say(
-          dragon(
-            'I nearly hit him! I said that I was sorry, but I don’t know if he heard. Would you ask him?',
-            { mood: 'sad' },
-          ),
-        );
-    },
-    use: {
-      poem: (turn) => {
-        if (turn.state.flags.round === 1) recite(turn);
-        else
-          turn.say(
-            dragon('*Now?* Oh, may I? …No. You are right. Afterwards. When they are sitting down.', {
-              mood: 'glad',
-            }),
-          );
-      },
-    },
+    ...inFight,
+    id: 'dragon in the cave',
+    when: at(1),
+    area: box(-470, -420, 380, 430),
+    label: 'the dragon, in the cave',
   },
+  { ...inFight, when: ({ flags }) => flags.round > 1 },
   {
     id: 'fight george',
     view: 'downs',
