@@ -22,7 +22,7 @@ Thirteen pictures for the watercolour look, to be painted on a computer with a r
 5. The three pictures of the downs are one and the same place in other light, and so are those of the cottage and those of the village.
 6. Two arms, two hands with five fingers, two eyes that look the same way. The dragon has four legs, no wings and no mane.
 7. A real watercolour: transparent colour, paper, soft edges far away, fine pen lines. Not a clip-art, not a photograph, not shiny plastic.
-8. On the pages with figures and things the background is one flat even light colour without shadows, also under the feet, because it is cut away. In the places no words can be read anywhere.
+8. On the pages with figures and things the background is one even light colour, because it is cut away. Another colour than in the drawing, faint stains and a grey shadow under the feet are no reason to throw a picture away: the tool that cuts it out takes care of them. What does harm is a background in the same colour as something at the edge of a figure, such as a white apron, lace or the white horse, and a shadow that hides the shoes. In the places no words can be read anywhere.
 9. The dragon looks like nobody's film dragon.
 
 Make at least eight of each with different seeds. Put them on one page, look at them large, and throw away what fails any point above. If none is left, change the words or the strength, and try again. If the drawing itself is the fault, say so: it is made by code and can be changed.
