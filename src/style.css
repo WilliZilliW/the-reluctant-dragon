@@ -5,3 +5,10 @@
 :root {
   color-scheme: dark;
 }
+
+/* Smoke and fire, until they are drawn. See src/show/cues.ts. */
+.veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}

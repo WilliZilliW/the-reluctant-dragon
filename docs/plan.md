@@ -8,7 +8,7 @@ How the way goes: `src/engine/docs/from-a-book.md`. What the maker has said is i
 - [x] 4  The game in the book               (who one is, the one idea, what is kept)
 - [x] 5  What of the engine it needs
 - [x] 6  Puzzles, from the end backwards
-- [ ] G1 GATE: the plan
+- [x] G1 GATE: the plan                     (approved 28 December 2026, with four remarks: CLAUDE.md)
 - [ ] 7  Playable without pictures
 - [ ] 8  Texts, wrong tries, hints
 - [ ] G2 GATE: the maker plays it

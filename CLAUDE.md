@@ -19,6 +19,16 @@ By the maker:
 - 28 December 2026: what stands above.
 - 28 December 2026: commits are made in this local repository as `Maker`. Nothing is pushed or published, and nothing about this work is sent to an outside service. The engine in `src/engine` is a copy and is not changed here.
 
+- 28 December 2026, gate G1: **the plan is approved.** The badger as the Princess is right, and so are our own lines instead of Grahame's. The maker lives in Finland, so the rights of the EU are the ones that count. And in their own words:
+
+> The heart of the game is that the three of them like each other. Where a joke and that stand against each other, the joke goes.
+>
+> In part 2 the player "shows that it is not so" three times in the same way. Give the three a different handling each, for example one thing that is counted, one that is heard and one who can simply be brought along. Otherwise it is one puzzle done three times.
+>
+> In the fight the player only answers the shouts, with three things that they already know. See to it that it is still more than three clicks: something goes wrong that has to be mended on the spot, or the crowd's shout is not the thing itself but has to be understood.
+>
+> A try that would sensibly work deserves the same goal by another way, or an answer that tells why not.
+
 What Claude has chosen stands in the plan under "Chosen by Claude", and the maker can turn any of it down.
 
 ## The engine
