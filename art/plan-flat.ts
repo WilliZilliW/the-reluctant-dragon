@@ -3,6 +3,9 @@ import { everyPixel, planFor } from './scene';
 /** Flat and firm: few colours, each printed from a block of its own. */
 const INKS = [
   '#f0e4c4',
+  // The collar and the hair of the Boy. Without them he has the hair of his smock.
+  '#ecdfba',
+  '#dfb95e',
   '#e3c98f',
   '#d9a95a',
   '#b98446',

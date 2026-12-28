@@ -34,8 +34,8 @@ export const boyBody: Body = {
 
 const SKIN = '#eebf98';
 const CHEEK = '#e29a7c';
-const HAIR = '#c98f3a';
-const HAIR_DARK = '#9c6a26';
+const HAIR = '#dcb158';
+const HAIR_DARK = '#a9772c';
 const SMOCK = '#b9854a';
 const SMOCK_DARK = '#93652f';
 const SMOCK_FAR = '#9a6c39';
@@ -93,11 +93,11 @@ function body(ctx: Ctx, view: View, high: number): void {
       line(ctx, 'M-60 28 Q-4 39 60 28', 1.2, SMOCK_DARK);
     });
     line(ctx, all, 2.4);
-    pocket(ctx, -8, 0);
+    pocket(ctx, 17, 0);
     shape(
       ctx,
       `M-20 ${top + 4} C-8 ${top - 8} 16 ${top - 8} 26 ${top + 2} C30 ${top + 10} 26 ${top + 20} 16 ${top + 20} C0 ${top + 14} -10 ${top + 20} -24 ${top + 18} C-28 ${top + 12} -26 ${top + 6} -20 ${top + 4} Z`,
-      '#e3cfa2',
+      '#ece0bd',
       2.2,
     );
     return;
@@ -118,7 +118,7 @@ function body(ctx: Ctx, view: View, high: number): void {
     view === 'front'
       ? `M-24 ${top + 4} C-12 ${top - 6} 12 ${top - 6} 24 ${top + 4} C32 ${top + 14} 22 ${top + 24} 4 ${top + 20} L0 ${top + 12} L-4 ${top + 20} C-22 ${top + 24} -32 ${top + 14} -24 ${top + 4} Z`
       : `M-26 ${top + 4} C-12 ${top - 6} 12 ${top - 6} 26 ${top + 4} C30 ${top + 18} 20 ${top + 24} 0 ${top + 24} C-20 ${top + 24} -30 ${top + 18} -26 ${top + 4} Z`,
-    '#e3cfa2',
+    '#ece0bd',
     2.2,
   );
 }
@@ -297,7 +297,7 @@ export const boySkin: DrawBone = (ctx, { id, box }, shows, view) => {
       const all = 'M-13 -4 C-12 -14 12 -14 13 -4 C15 12 12 24 9 35 L-9 35 C-12 24 -15 12 -13 -4 Z';
       shape(ctx, all, far ? SMOCK_FAR : SMOCK, 0);
       line(ctx, 'M13 -4 C15 12 12 24 9 35 M-9 35 C-12 24 -15 12 -13 -4', 2.2);
-      shape(ctx, 'M-10 31 L10 31 L10 41 L-10 41 Z', '#e3cfa2', 2);
+      shape(ctx, 'M-10 31 L10 31 L10 41 L-10 41 Z', '#ece0bd', 2);
       return;
     }
     case 'hand': {
