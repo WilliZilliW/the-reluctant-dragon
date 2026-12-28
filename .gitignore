@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+screenshots/
+.DS_Store
+*.log
+.vite/
+# Made again at any time by `npm run art`
+art/*/sources/
+art/*/look/

@@ -1,0 +1,17 @@
+/* Only the puzzle that this test room draws itself. */
+.lamps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(12 * var(--u));
+  height: 100%;
+}
+
+.lamps button {
+  background: #3a3430;
+  border: 2px solid #8a7a6a;
+  border-radius: 50%;
+}
+
+.lamps .lit {
+  background: #ffe08a;
+}

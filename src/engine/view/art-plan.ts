@@ -1,0 +1,202 @@
+import type { FilmOf } from '../core/film';
+import type { DrawnPuppet } from './figures';
+import type { Layer } from './layers';
+import type { Paint } from './picture';
+
+/** What a painter gets of one place: a drawing to paint over, and words. */
+export interface PlacePlan {
+  /** What is in it, as one would tell somebody who has to paint it. */
+  words: string;
+  light?: string;
+  /** Draws it, with everything that stands in it. Figures are left out. */
+  draw: Paint[];
+  /** What stands in front of the figures. It is cut out of the picture with the outline that is drawn here. */
+  layers?: Omit<Layer, 'key' | 'box'>[];
+  size?: [w: number, h: number];
+  /**
+   * What comes and goes. The place is painted without it. Then `sources` draws it into the finished painting, it is painted
+   * there, and only it is cut out. The best names are those of the hotspots.
+   */
+  things?: Record<string, ThingPlan>;
+  seed?: number;
+  /** Other pictures for the painter to look at, from the folder of the look: `paintings/place-hall.webp`. */
+  like?: string[];
+  /** 0 to 1: how far the broad colours go back to those of the drawing. 0.35 without this. */
+  keep?: number;
+}
+
+/** Something in a place that is not always there, or that changes: what can be taken, a door that has been opened. */
+export interface ThingPlan {
+  /** What it is. `an old iron horseshoe on a nail over the door` */
+  words: string;
+  paint: Paint[];
+  /** Where it meets the ground, if figures can go behind it. It is a part of the picture behind them without this. */
+  foot?: number;
+}
+
+/** Something that can be carried, as it is seen in the pocket. */
+export interface ItemPlan {
+  words: string;
+  paint: Paint[];
+  /** The size of the drawing. 200 x 200 without this. */
+  size?: [w: number, h: number];
+}
+
+export interface SheetPlan {
+  /** The names of the figures whose parts are on it. */
+  who: string[];
+  words: string;
+  /** On how many sheets, if one makes the parts too small. */
+  sheets?: number;
+  seed?: number;
+  like?: string[];
+  /** 0.85 without this: people wear the same clothes on every sheet. */
+  keep?: number;
+}
+
+/** A figure that is painted anew in every position, instead of being put together from parts. */
+export interface FilmPlan extends FilmOf {
+  /** Who it is: age, build, hair, clothes from head to foot. The same words for every sheet. */
+  words: string;
+  /** On how many sheets. As few as it takes to be sharp on the screen without this. */
+  sheets?: number;
+  seed?: number;
+  /** Without this, the picture of the figure that is painted first. */
+  like?: string[];
+}
+
+/**
+ * Everything that is painted for one look of a game. `tools/art.mjs` draws it, whoever paints paints over it, and the same
+ * tool cuts it out for the game.
+ */
+export interface ArtPlan {
+  /** Where the work is kept, in the game: `art/gouache`. */
+  folder: string;
+  /** Where the finished pictures go, to be served with the game: `public/art/gouache`. */
+  out: string;
+  /** The file that tells the game where everything is: `src/show/gouache.json`. */
+  cut: string;
+  /** The manner, in the same words for every picture: with what it is painted, how the lines and the edges are. */
+  style: string;
+  /**
+   * The light in the places, such as `warm evening light from the left`. A place can have its own. People and loose things are
+   * painted in even light, because they go from one place to the next, and `tint` of a floor gives them its colour.
+   */
+  light?: string;
+  /** The colour that the loose parts lie on. It must not be a colour of any of them. */
+  paper?: string;
+  /** The size of what is painted. Models want multiples of 16. */
+  size?: [w: number, h: number];
+  figures?: Record<string, DrawnPuppet>;
+  sheets?: Record<string, SheetPlan>;
+  places?: Record<string, PlacePlan>;
+  items?: Record<string, ItemPlan>;
+  /** By the name of the figure whose joints show the positions. */
+  films?: Record<string, FilmPlan>;
+  /** The parts of figures that the game goes on drawing itself. The parts of the face without this. */
+  leave?: RegExp;
+}
+
+/** What is asked of whoever paints: one picture. */
+export interface Job {
+  out: string;
+  images: string[];
+  prompt: string;
+  w: number;
+  h: number;
+  seed: number;
+}
+
+/** What has been drawn for the painter, by the name in the plan. */
+export interface Drawn {
+  /** The names of the sheets. */
+  sheets?: Record<string, string[]>;
+  films?: Record<string, string[]>;
+  /** For every place, the things on each of its further pictures. Only when the place itself has been painted. */
+  things?: Record<string, string[][]>;
+  /** The things on each sheet of carried ones. */
+  items?: string[][];
+}
+
+/** The words for a painter who paints over a drawing and must not move anything in it. */
+export function jobsOf(plan: ArtPlan, { sheets = {}, films = {}, things = {}, items = [] }: Drawn): Job[] {
+  const [w, h] = plan.size ?? [1344, 752];
+  const jobs: Job[] = [];
+  const manner = (like: string[]) =>
+    like.length > 0 ? ' It is painted by the same hand and with the same colours as the other picture.' : '';
+  const even = ', in soft even light';
+  for (const [name, { words, light = plan.light, seed = 4, like = [] }] of Object.entries(plan.places ?? {}))
+    jobs.push({
+      out: `paintings/place-${name}.webp`,
+      images: [`sources/place-${name}.png`, ...like],
+      prompt: `Repaint this picture as ${plan.style}${light ? `, in ${light}` : ''}. ${words}${manner(like)} Keep the composition and every single thing exactly where it is, with the same size, shape and colour.`,
+      w,
+      h,
+      seed,
+    });
+  for (const [name, rounds] of Object.entries(things)) {
+    const { things: all = {}, seed = 4 } = plan.places?.[name] ?? {};
+    rounds.forEach((ids, i) => {
+      const words = ids.map((id) => all[id]?.words).join(', ');
+      jobs.push({
+        out: `paintings/things-${name}-${i + 1}.webp`,
+        images: [`sources/things-${name}-${i + 1}.png`],
+        prompt: `In this painting some things are only simple flat shapes: ${words}. Paint them as well, in the same manner, light and colours as the rest. Everything else stays exactly as it is, and nothing is moved.`,
+        w,
+        h,
+        seed,
+      });
+    });
+  }
+  items.forEach((ids, i) => {
+    const words = ids.map((id) => plan.items?.[id]?.words).join('; ');
+    jobs.push({
+      out: `paintings/items-${i + 1}.webp`,
+      images: [`sources/items-${i + 1}.png`],
+      prompt: `Repaint these separate things as ${plan.style}${even}. From left to right, row by row: ${words}. Keep every one exactly where it is, with the same outline, size and colour. The background stays plain empty paper of one colour, without any shadows or letters on it.`,
+      w,
+      h,
+      seed: 4,
+    });
+  });
+  for (const [name, { words, seed = 4, like = [] }] of Object.entries(plan.sheets ?? {}))
+    for (const one of sheets[name] ?? [])
+      jobs.push({
+        out: `paintings/sheet-${one}.webp`,
+        images: [`sources/sheet-${one}.png`, ...like],
+        prompt: `Repaint these loose pieces of paper puppets as ${plan.style}${even}. ${words}${manner(like)} Keep every single piece exactly where it is, with the same outline, size and colour. The background stays plain empty paper, without any shadows on it.`,
+        w,
+        h,
+        seed,
+      });
+  for (const [name, { words, seed = 4, like }] of Object.entries(plan.films ?? {})) {
+    const look = `paintings/film-${name}-look.webp`;
+    const film = (one: string, positions: string, others: string[]): Job => ({
+      out: `paintings/film-${one}.webp`,
+      images: [`sources/film-${one}.png`, ...others],
+      prompt: `Repaint these simple dolls as ${plan.style}${even}. ${positions} ${words}${
+        others.length > 0
+          ? ' It is exactly the same one as in the other picture, with the same face, hair, clothes and colours.'
+          : ''
+      } Give the simple shapes real anatomy, hands, folds of cloth and hair, but keep every position, the direction in which each one looks, the size and the place exactly as they are. There are no more figures than in the drawing. The background stays plain empty paper of one colour: no ground, no shadow at their feet, no letters.`,
+      w,
+      h,
+      seed,
+    });
+    jobs.push(
+      film(
+        `${name}-look`,
+        'One and the same figure is seen from the side, from the front and from behind.',
+        [],
+      ),
+      ...(films[name] ?? []).map((one) =>
+        film(
+          one,
+          'One and the same figure is seen in several positions, like the pictures of a film.',
+          like ?? [look],
+        ),
+      ),
+    );
+  }
+  return jobs;
+}

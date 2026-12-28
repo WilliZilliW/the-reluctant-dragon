@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+screenshots/
+.vite/
+.DS_Store
+*.log

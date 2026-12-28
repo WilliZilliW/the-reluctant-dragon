@@ -1,0 +1,118 @@
+# Pictures in any style
+
+How the places, people and things of a game are drawn, and how they get into it. The guide [from-a-book.md](from-a-book.md) says when. The rules for what a picture must do for the player are in [game-design.md](game-design.md) and [interface.md](interface.md).
+
+A game needs no picture to begin with. The engine draws whatever is missing, from the areas and names in the rules, and the game can be played. Pictures come in one at a time.
+
+## Which way suits which style
+
+| Way | Good for | Costs |
+|---|---|---|
+| **Painted over**: you draw the place or the person in simple shapes with code, a free model paints over it, a tool cuts it out | Gouache, watercolour, oil, coloured pencil, ink, classic animation | A few minutes for each picture on an ordinary computer. The painter does not always obey |
+| **Drawn by code** | Flat shapes, silhouettes, shadow play, paper cuts, thick outlines, pixels | Every line is work. Looks poor when it tries to be a painting |
+| **Cut out of old prints and paintings** | Engraving, collage, old photographs | Searching. The licence of each one has to be found and written down |
+| **Drawn by a person** | Everything | Their time. Give them the same drawings that the painter gets, and the same tool cuts them out |
+
+They can be mixed, but not in one picture without a reason: people and places have to look as if the same hand had made them.
+
+Figures move in one of two ways:
+
+- **From parts with joints**, like a puppet of paper. One set of parts does every movement softly. It is the right way for collage, cut paper, silhouettes and anything that may look like a puppet. A painted figure made so looks like a wooden doll.
+- **Frame by frame**, a whole drawing for every position, as in classic animation. This is the way for painted people. It takes one or two sheets for each person, and only what was drawn can be done.
+
+Both need the same body in `bodies`: with joints it moves by itself, and frame by frame it shows the painter the positions. So a game changes from one to the other without touching its rules.
+
+## Painted over, step by step
+
+### 1. The plan
+
+`art/plan.ts` in the game says what is painted. `view/art-plan.ts` describes every field.
+
+```ts
+export const plan: ArtPlan = {
+  folder: 'art/gouache',          // the work: sources, paintings and pages to look at
+  out: 'public/art/gouache',      // the finished pictures
+  cut: 'src/show/gouache.json',   // where everything lies in them
+  style: 'a hand-painted gouache picture with ...',
+  figures,                        // the same bodies as in the game, dressed in simple colours
+  places: { mill: { words: '...', draw: [...], layers: [...], things: { horseshoe: { ... } } } },
+  films: { hero: { words: '...', moves: { walk: 8, points: 2 }, moods: ['glad', 'cross'], mouths: ['a', 'o'] } },
+  items: { needle: { words: '...', paint: [...] } },
+};
+```
+
+- **`style`** is the same for every picture: with what it is painted, how the edges are, from where the light comes, what the shadows are like, and what is not there. Name materials and qualities, never a living artist or a studio.
+- **`draw`** is the place in simple shapes, 1920 x 1080 or larger. It decides everything that matters for the game: where things are, how large they are, what is light and what is dark. Draw every thing that can be clicked, and nothing that looks as if it could be and can not. The painter adds leaves, stones and light by itself.
+- **`words`** tell what the shapes are, from the back to the front. What is not told is guessed.
+- **`layers`** stand in front of people. They are cut out of the same painting, with the outline that you draw.
+- **`things`** come and go: what can be taken, a door that opens. The place is painted without them. Name them like their hotspots, and they are seen as long as the hotspot can be clicked.
+- **`films`** are people frame by frame. A walk has eight drawings, a gesture two or three, whatever is held one. Moods and mouths multiply each other: two moods and two mouths are nine faces.
+
+### 2. Draw, paint, cut
+
+```sh
+npm run art -- sources   # draws what is painted over, and writes down what is asked for in jobs.json
+python src/engine/tools/art/paint.py <the model> art/gouache
+npm run art -- sources   # again, if a place has things: they are drawn into its painting
+python src/engine/tools/art/paint.py <the model> art/gouache
+npm run art -- cut       # cuts everything out and compares it with the plan
+```
+
+`paint.py` tells at its top which model it needs and how to get it. Any other painter will do, also a person: a painting of the same shape as `sources/<name>.png` goes into `paintings/<name>.webp`.
+
+**Look at the sources before you paint.** Painting takes minutes, and a mistake in the drawing is painted too.
+
+### 3. Look
+
+`cut` writes pages into `look/`, and says what it noticed: a part that was left bare, an outline that has moved, a colour that is not the same on two sheets, somebody who has grown. That is a hint where to look. It does not see whether a picture is good. You do:
+
+- `look/place-….png` has the drawing and the painting side by side, with frames where the painting has something else. Is there something that nobody asked for? A painter likes to add an animal, a door or a second moon, and the player will click on it. Below are the same in grey and out of focus: is it still clear what matters?
+- `look/film-….png` has the person in many positions and moods. Is it the same person in all of them? Are there two hands with five fingers? Can the moods be told apart in this size?
+- In the game: press F2. Hotspots shows whether everything is still where the rules think it is. Walk everywhere: the feet must be on the ground, and the hero as large as the doors.
+
+### 4. Mend
+
+In this order, from the cheapest to the dearest:
+
+1. Another `seed`. The same words give another picture.
+2. Words. Say what it is, not what it is not. "an empty kennel, dark inside" works, "no dog" often brings a dog.
+3. The drawing. What is drawn clearly is painted clearly. More contrast, more detail in one place, a missing shadow.
+4. The painting itself, with code or by hand: paint over a mistake in `paintings/` with the colours that are round it.
+
+What was turned down, and why, goes into `docs/style.md`, so that the next session does not try it again.
+
+### 5. Into the game
+
+```ts
+import cut from './gouache.json';
+const folder = `${import.meta.env.BASE_URL}art/gouache/`;
+const gouache = painted({ id: 'gouache', name: 'Gouache', cut: cut as Cut, folder, figures, game });
+// in the presentation
+arts: [gouache],
+icons: iconsOf(cut as Cut, folder),
+```
+
+A place, a person or a thing that has no painting yet is still drawn by the engine.
+
+## Drawn by code
+
+`plain` in `view/plain.ts` draws the bodies in flat colours and shows how a part gets its drawing. A game that draws its own people gives a function of the same kind to `dressed`: it gets a canvas, the part and its box, and draws. Look at a figure in every movement on one page before you go on to the next one.
+
+What makes such a figure look cheap: circles and straight tubes where a body has weight, the same line everywhere, one flat colour without a shadow, a face without a skull, hands like mittens. What helps: a clear outline that tells who it is even in black, one large, one middling and one small shape, clothes that say something, and a lighter and a darker side.
+
+## Cut out of old pictures
+
+- Take only what is certainly free, from the museum or the library itself, in the largest size they give. The licence is that of the scan as well as of the picture. Write it into `CREDITS.md` at once.
+- The parts must overlap at the joints, or a gap opens when an arm bends.
+- All pictures in a scene need the same grain: bring them to the same number of lines or dots for an inch before you put them together.
+- A pale edge round whatever moves, like cut paper, keeps it apart from dense lines behind it.
+
+## The words that work
+
+Learned with FLUX.2 klein 4B. Other models differ, so try one place and one person first.
+
+- "Repaint this picture as …" keeps the composition. "A picture of …" makes a new one.
+- "Keep the composition and every single thing exactly where it is, with the same size, shape and colour" is needed every time. The tool adds it.
+- Broad colours drift towards the favourites of the model. `keep` brings them back towards the drawing.
+- The model reads the drawing more than the words. If they disagree, the drawing wins.
+- Letters come out as nonsense. Leave signs empty, and write on them in the game.

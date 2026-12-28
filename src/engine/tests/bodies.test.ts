@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+import { BEASTS, BIRDS, beast, bird } from '../core/animals';
+import { type Body, missingInBody, undrawn } from '../core/body';
+import { person } from '../core/person';
+import { layOut, type Pose, type Puppet, poseAt, together } from '../core/puppet';
+
+const BODIES: Record<string, Body> = {
+  person: person(),
+  'person in a gown': person({ gown: true }),
+  child: person({ tall: 200, heads: 3.5, legs: 0.36, wide: 0.32 }),
+  giant: person({ tall: 480, heads: 8, legs: 0.5, wide: 0.4 }),
+  ...Object.fromEntries(Object.entries(BEASTS).map(([name, shape]) => [name, beast(shape)])),
+  ...Object.fromEntries(Object.entries(BIRDS).map(([name, shape]) => [name, bird(shape)])),
+};
+const FEET = /foot$/;
+/** The corners of the soles: how far under the ground, and where they are along it. */
+function soles(body: Body, pose: Pose): { id: string; heel: number[]; ball: number[] }[] {
+  const puppet = undrawn(body);
+  return layOut(puppet, pose)
+    .filter(({ id }) => FEET.test(id))
+    .map(({ id, x, y, turn }) => {
+      const { box } = body.bones.find((bone) => bone.id === id) as Body['bones'][number];
+      const angle = (turn * Math.PI) / 180;
+      const at = (dx: number, dy: number) => [
+        x + dx * Math.cos(angle) - dy * Math.sin(angle),
+        y + dx * Math.sin(angle) + dy * Math.cos(angle),
+      ];
+      const under = box.h - box.joint[1];
+      return { id, heel: at(-box.joint[0], under), ball: at(box.w * 0.9 - box.joint[0], under) };
+    });
+}
+
+describe.each(Object.entries(BODIES))('%s', (_, body) => {
+  const { moves, stride = 0, tall } = body;
+  const rest = moves.rest as Puppet['moves'][string];
+
+  it('has everything that its moves and moods ask for', () => {
+    expect(missingInBody(body)).toEqual([]);
+  });
+
+  it('goes round without a jump', () => {
+    for (const [name, move] of Object.entries(moves)) {
+      if (!move.loop) continue;
+      const [first, last] = [move.frames[0]?.[1], move.frames.at(-1)?.[1]];
+      for (const [id, bend] of Object.entries(first ?? {}))
+        for (const key of ['turn', 'x', 'y'] as const)
+          expect(bend[key] ?? 0, `${name}: ${id} ${key}`).toBeCloseTo(last?.[id]?.[key] ?? 0, 1);
+    }
+  });
+
+  it('does not push its feet through the floor', () => {
+    for (const [name, move] of Object.entries(moves))
+      for (let ms = 0; ms <= move.ms; ms += move.ms / 60) {
+        const pose = move.loop ? poseAt(move, ms) : together(poseAt(rest, 0), poseAt(move, ms));
+        for (const { id, ball } of soles(body, pose))
+          expect((ball[1] as number) / tall, `${name} at ${Math.round(ms)}: ${id}`).toBeLessThan(0.03);
+      }
+  });
+
+  it('keeps a foot where it is while it stands on it', () => {
+    const { walk } = moves;
+    if (!walk) throw new Error('Nobody walks');
+    const COUNT = 120;
+    const marks = new Map<string, number[]>();
+    for (let i = 0; i < COUNT; i++) {
+      const far = (stride * i) / COUNT;
+      for (const { id, ball } of soles(body, poseAt(walk, (walk.ms * i) / COUNT))) {
+        const [x, y] = ball as [number, number];
+        if (Math.abs(y) > tall * 0.006) continue;
+        // The same step may go on from the end of the round to the beginning.
+        const step = ((((x + far) % stride) + stride) % stride) / stride;
+        marks.set(id, [...(marks.get(id) ?? []), step]);
+      }
+    }
+    expect(marks.size).toBeGreaterThan(1);
+    for (const [id, steps] of marks) {
+      const turned = steps.map((step) => 2 * Math.PI * step);
+      const middle = Math.atan2(
+        turned.reduce((sum, a) => sum + Math.sin(a), 0),
+        turned.reduce((sum, a) => sum + Math.cos(a), 0),
+      );
+      const away = turned.map((a) => Math.abs(Math.atan2(Math.sin(a - middle), Math.cos(a - middle))));
+      const slides = (Math.max(...away) / (2 * Math.PI)) * stride;
+      expect(slides / tall, `${id} slides`).toBeLessThan(
+        body.bones.some((bone) => bone.id === 'skirt') ? 0.2 : 0.045,
+      );
+    }
+  });
+});
+
+it('people are seen from all sides, and turn the same moves to every one of them', () => {
+  const { moves, sides } = person();
+  for (const side of [sides?.front, sides?.back]) {
+    expect(Object.keys(side?.moves ?? {}).sort()).toEqual(Object.keys(moves).sort());
+    expect(side?.bones.map(({ id }) => id)).toContain('head');
+  }
+  expect(sides?.back?.bones.map(({ id }) => id)).not.toContain('eyes');
+  expect(sides?.front?.moods?.glad).toBeDefined();
+});

@@ -1,0 +1,58 @@
+# The Reluctant Dragon
+
+A point-and-click adventure for the browser. The code, comments and docs are in English.
+
+## The game
+
+What the maker has said, 28 December 2026, in their own words:
+
+> Make a point-and-click adventure of Kenneth Grahame's "The Reluctant Dragon". The style: ink and watercolour, like an English picture book of the 1890s. Funny and warm, never cruel. About twenty minutes for a first-time player, played with a mouse in a browser, in English. The game may be named after the story. Stop at the gates and show me what you have, otherwise go on without asking.
+
+- Story: from the text of 1898. Why it may be used, and what may not: [CREDITS.md](CREDITS.md)
+- What is in the book, and what later versions added that we keep away from: [docs/book.md](docs/book.md)
+- The plan is in [docs/plan.md](docs/plan.md): the list of stages, places, people, the puzzles, and what is not done yet. The first box without a tick is where to go on.
+
+## Decisions
+
+By the maker:
+
+- 28 December 2026: what stands above.
+- 28 December 2026: commits are made in this local repository as `Maker`. Nothing is pushed or published, and nothing about this work is sent to an outside service. The engine in `src/engine` is a copy and is not changed here.
+
+What Claude has chosen stands in the plan under "Chosen by Claude", and the maker can turn any of it down.
+
+## The engine
+
+The shared base is the repository `adventure-engine`. **For now `src/engine` is a copy of a state that is not a version yet.** It has to become a submodule on a version with a tag before this game is pushed anywhere. Read `src/engine/CLAUDE.md` before changing anything there. Nothing of this game goes into it.
+
+1. The engine is always pushed before the game. `git config push.recurseSubmodules check` makes git refuse the wrong order. Set it in every new clone.
+2. The game stands on a version with a tag, never on whatever is newest.
+3. A new version is accepted only when the tests and the play-through succeed with it. What it means for a game is in `src/engine/CHANGELOG.md`.
+
+If `src/engine` is empty: `git submodule update --init`. Do not run `npm install` in `src/engine`.
+
+## Working on it
+
+| Command                 | What it does                                                                       |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| `npm run dev`           | The game in the browser. F2 opens a panel for going anywhere and changing anything |
+| `npm run check`         | Types, lint and tests. The tests play every order of actions                       |
+| `npm run review`        | Reads the whole game and writes the puzzle chart into `docs/chart.md`              |
+| `npm run playtest`      | Plays the game to its end with a real mouse and photographs every place            |
+| `npm run art -- …`      | `sources` draws what is painted over, `cut` cuts it out: `src/engine/docs/art.md`  |
+| `npm run played -- …`   | Reads the files of people who have tried a test version: where they got stuck      |
+| `npm run publish-pages` | Builds and puts it on GitHub Pages. Only from a pushed commit                      |
+
+After every change: `npm run check`. After every new place or puzzle also `npm run review` and `npm run playtest`, and look at the pictures.
+
+| Where        | What                                                                   |
+| ------------ | ---------------------------------------------------------------------- |
+| `src/game/`  | The story as data: facts, places, things, talks and hints. No pictures |
+| `src/show/`  | How it looks and sounds, and where everybody stands                    |
+| `tests/`     | What must stay true                                                    |
+| `docs/`      | The plan and the background. Never part of the finished game           |
+| `CREDITS.md` | Where everything that is not our own comes from, and its licence       |
+
+## Rules
+
+The rules for puzzles, texts, hints, interface and access are in `src/engine/docs/game-design.md`. Refer to them by number.

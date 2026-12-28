@@ -1,0 +1,363 @@
+import { apartFrom, fromLab, type Lab, toLab } from '../../core/colour';
+
+/** What is done to a painting before it is cut: pixels in, pixels out. */
+
+export type Ctx = CanvasRenderingContext2D;
+
+export function canvasOf(w: number, h: number, draw?: (ctx: Ctx) => void): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(w);
+  canvas.height = Math.round(h);
+  const ctx = canvas.getContext('2d', { willReadFrequently: true }) as Ctx;
+  ctx.imageSmoothingQuality = 'high';
+  draw?.(ctx);
+  return canvas;
+}
+
+export const pixelsOf = (canvas: HTMLCanvasElement): Uint8ClampedArray =>
+  (canvas.getContext('2d') as Ctx).getImageData(0, 0, canvas.width, canvas.height).data;
+
+export const inSize = (image: CanvasImageSource, w: number, h: number): HTMLCanvasElement =>
+  canvasOf(w, h, (ctx) => ctx.drawImage(image, 0, 0, w, h));
+
+/** Only what is inside the outline. What is not there has no weight when it is blurred. */
+export const inside = (image: HTMLCanvasElement, mask: HTMLCanvasElement): HTMLCanvasElement =>
+  canvasOf(image.width, image.height, (ctx) => {
+    ctx.drawImage(mask, 0, 0);
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.drawImage(image, 0, 0);
+  });
+
+export const blurred = (image: HTMLCanvasElement, by: number): HTMLCanvasElement =>
+  canvasOf(image.width, image.height, (ctx) => {
+    ctx.filter = `blur(${by}px)`;
+    // Without this the edge of the picture would grow dark.
+    ctx.drawImage(image, 0, 0);
+  });
+
+const labAt = (pixels: Uint8ClampedArray, i: number): Lab =>
+  toLab(pixels[i] as number, pixels[i + 1] as number, pixels[i + 2] as number);
+
+/**
+ * Painters have favourite colours. In broad strokes the colours go back to those of the drawing, by `keep` of the way,
+ * and everything finer than `spread` stays as it was painted.
+ */
+export function recoloured(
+  painting: HTMLCanvasElement,
+  drawing: HTMLCanvasElement,
+  spread: number,
+  keep: number,
+): HTMLCanvasElement {
+  const { width, height } = painting;
+  return canvasOf(width, height, (ctx) => {
+    ctx.drawImage(painting, 0, 0);
+    const data = ctx.getImageData(0, 0, width, height);
+    const [broad, goal] = [painting, drawing].map((one) => pixelsOf(blurred(one, spread))) as [
+      Uint8ClampedArray,
+      Uint8ClampedArray,
+    ];
+    for (let i = 0; i < data.data.length; i += 4) {
+      if (data.data[i + 3] === 0) continue;
+      const [now, there, wanted] = [labAt(data.data, i), labAt(broad, i), labAt(goal, i)];
+      const by = [keep * 0.65, keep, keep];
+      const [r, g, b] = fromLab(
+        now.map((c, n) => c + ((wanted[n] ?? 0) - (there[n] ?? 0)) * (by[n] ?? 0)) as Lab,
+      );
+      data.data[i] = r;
+      data.data[i + 1] = g;
+      data.data[i + 2] = b;
+    }
+    ctx.putImageData(data, 0, 0);
+  });
+}
+
+/** The outline a little further in and softer, so that no paper is left round what is cut out. */
+export function edged(mask: HTMLCanvasElement, by = 1): HTMLCanvasElement {
+  const { width, height } = mask;
+  const soft = pixelsOf(blurred(mask, by));
+  return canvasOf(width, height, (ctx) => {
+    const data = ctx.createImageData(width, height);
+    for (let i = 3; i < data.data.length; i += 4)
+      data.data[i] = Math.min(Math.max(((soft[i] as number) / 255 - 0.45) / 0.5, 0), 1) * 255;
+    ctx.putImageData(data, 0, 0);
+  });
+}
+
+/** To the size at which it is shown. What gets soft on the way is sharpened a little. */
+export function larger(image: HTMLCanvasElement, w: number, h: number, sharpen = 0.6): HTMLCanvasElement {
+  const big = inSize(image, w, h);
+  if (w <= image.width) return big;
+  const soft = pixelsOf(blurred(big, 1.6));
+  return canvasOf(w, h, (ctx) => {
+    ctx.drawImage(big, 0, 0);
+    const data = ctx.getImageData(0, 0, big.width, big.height);
+    // The outermost pixels have nothing beside them to be compared with.
+    for (let i = 0; i < data.data.length; i++)
+      if (i % 4 !== 3 && soft[i - (i % 4) + 3] === 255)
+        data.data[i] = (data.data[i] as number) + ((data.data[i] as number) - (soft[i] as number)) * sharpen;
+    ctx.putImageData(data, 0, 0);
+  });
+}
+
+export interface PartLook {
+  /** The colour on the average, in the drawing and in the painting. */
+  drawn: Lab;
+  painted: Lab;
+  /** The part of it that is still bare paper, and how much of what is just outside has been painted. */
+  bare: number;
+  spilt: number;
+}
+
+/** Compares one part of a sheet with what was asked for. */
+export function lookAt(
+  box: { x: number; y: number; w: number; h: number },
+  painting: HTMLCanvasElement,
+  drawing: HTMLCanvasElement,
+  mask: HTMLCanvasElement,
+  paper: Lab,
+): PartLook {
+  // A little more than the part itself, to see what is round it.
+  const edge = 6;
+  const [x, y] = [Math.max(box.x - edge, 0), Math.max(box.y - edge, 0)];
+  const [w, h] = [box.w + 2 * edge, box.h + 2 * edge];
+  const take = (canvas: HTMLCanvasElement) => (canvas.getContext('2d') as Ctx).getImageData(x, y, w, h).data;
+  const [was, is, there] = [take(drawing), take(painting), take(mask)];
+  const near = pixelsOf(
+    blurred(
+      canvasOf(w, h, (ctx) => ctx.drawImage(mask, -x, -y)),
+      2,
+    ),
+  );
+  const [drawn, painted]: [Lab, Lab] = [
+    [0, 0, 0],
+    [0, 0, 0],
+  ];
+  let [count, bare, around, spilt] = [0, 0, 0, 0];
+  for (let i = 0; i < is.length; i += 4) {
+    const solid = there[i + 3] as number;
+    if (solid > 230) {
+      const [a, b] = [labAt(was, i), labAt(is, i)];
+      for (const n of [0, 1, 2] as const) {
+        drawn[n] += a[n];
+        painted[n] += b[n];
+      }
+      count++;
+      if (apartFrom(b, paper) < 7 && apartFrom(a, paper) > 14) bare++;
+    } else if (solid === 0 && (near[i + 3] as number) > 4 && (near[i + 3] as number) < 60) {
+      around++;
+      if (apartFrom(labAt(is, i), paper) > 20) spilt++;
+    }
+  }
+  const mean = (sum: Lab): Lab => sum.map((c) => c / Math.max(count, 1)) as Lab;
+  return {
+    drawn: mean(drawn),
+    painted: mean(painted),
+    bare: bare / Math.max(count, 1),
+    spilt: spilt / Math.max(around, 1),
+  };
+}
+
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** The colour of the bare paper round something, as it came out. Painters do not keep to the exact one. */
+function paperRound(pixels: Uint8ClampedArray, mask: Uint8ClampedArray): Lab {
+  const found: Lab[] = [];
+  for (let i = 0; i < pixels.length; i += 4 * 7)
+    if ((mask[i + 3] as number) === 0) found.push(labAt(pixels, i));
+  const middle = (n: 0 | 1 | 2): number => {
+    const sorted = found.map((c) => c[n]).sort((a, b) => a - b);
+    return sorted[Math.floor(sorted.length / 2)] ?? 0;
+  };
+  return [middle(0), middle(1), middle(2)];
+}
+
+/** All pixels that hang together with one of `from` and are `like` it. */
+function flood(w: number, h: number, from: Iterable<number>, like: (i: number) => boolean): Uint8Array {
+  const reached = new Uint8Array(w * h);
+  const next: number[] = [];
+  const visit = (i: number) => {
+    if (reached[i] || !like(i)) return;
+    reached[i] = 1;
+    next.push(i);
+  };
+  for (const i of from) visit(i);
+  for (let i = next.pop(); i !== undefined; i = next.pop()) {
+    const x = i % w;
+    if (x > 0) visit(i - 1);
+    if (x < w - 1) visit(i + 1);
+    if (i >= w) visit(i - w);
+    if (i < w * (h - 1)) visit(i + w);
+  }
+  return reached;
+}
+
+export interface CutOut {
+  canvas: HTMLCanvasElement;
+  /** The lowest and the highest row with something in it, in the painting and in the drawing. */
+  painted: [top: number, bottom: number];
+  drawn: [top: number, bottom: number];
+}
+
+/**
+ * Cuts a whole figure out of its paper. Its outline is that of the painting and not that of the drawing: hair, folds and
+ * coats go their own way. Whatever does not hang together with it, such as the hand of the next one, stays behind.
+ */
+export function cutOut(painting: HTMLCanvasElement, mask: HTMLCanvasElement, { x, y, w, h }: Box): CutOut {
+  const take = (from: HTMLCanvasElement) => (from.getContext('2d') as Ctx).getImageData(x, y, w, h).data;
+  const [pixels, drawing] = [take(painting), take(mask)];
+  const near = pixelsOf(
+    blurred(
+      canvasOf(w, h, (ctx) => ctx.drawImage(mask, -x, -y)),
+      6,
+    ),
+  );
+  const paper = paperRound(pixels, near);
+  const far = new Float32Array(w * h);
+  for (let i = 0; i < far.length; i++) far[i] = apartFrom(labAt(pixels, i * 4), paper);
+  const distance = (i: number): number => far[i] as number;
+  const edge = Array.from({ length: w * h }, (_, i) => i).filter(
+    (i) => i % w === 0 || i % w === w - 1 || i < w || i >= w * (h - 1),
+  );
+  // The white of an eye is nearly paper. Well inside the drawing only what is paper for certain counts as such.
+  const deep = pixelsOf(
+    blurred(
+      canvasOf(w, h, (ctx) => ctx.drawImage(mask, -x, -y)),
+      2,
+    ),
+  );
+  const isPaper = (i: number) => distance(i) < ((deep[i * 4 + 3] as number) > 200 ? 3 : 13);
+  const outside = flood(w, h, edge, isPaper);
+  // Between the legs and under an arm there is paper as well, but not where the drawing has something.
+  const seen = new Uint8Array(outside);
+  for (let i = 0; i < seen.length; i++) {
+    if (seen[i] || distance(i) >= 6) continue;
+    const hole = flood(w, h, [i], (n) => !seen[n] && isPaper(n));
+    let [size, covered] = [0, 0];
+    hole.forEach((is, n) => {
+      if (!is) return;
+      size++;
+      if ((drawing[n * 4 + 3] as number) > 128) covered++;
+      seen[n] = 1;
+    });
+    if (size > 40 && covered < size * 0.5)
+      hole.forEach((is, n) => {
+        if (is) outside[n] = 1;
+      });
+  }
+  // Only what hangs together with something that was drawn.
+  const drawnAt = Array.from({ length: w * h }, (_, i) => i).filter(
+    (i) => (drawing[i * 4 + 3] as number) > 200,
+  );
+  const mine = flood(w, h, drawnAt, (i) => !outside[i]);
+  const soft = pixelsOf(
+    blurred(
+      canvasOf(w, h, (ctx) => {
+        const data = ctx.createImageData(w, h);
+        mine.forEach((is, i) => {
+          data.data[i * 4 + 3] = is ? 255 : 0;
+        });
+        ctx.putImageData(data, 0, 0);
+      }),
+      0.8,
+    ),
+  );
+  const rows = (alpha: (i: number) => number): [number, number] => {
+    let [top, bottom] = [h, -1];
+    for (let i = 0; i < w * h; i++)
+      if (alpha(i) > 128) [top, bottom] = [Math.min(top, Math.floor(i / w)), Math.floor(i / w)];
+    return [top, bottom];
+  };
+  const canvas = canvasOf(w, h, (ctx) => {
+    const data = ctx.createImageData(w, h);
+    const [pr, pg, pb] = fromLab(paper);
+    for (let i = 0; i < w * h; i++) {
+      const alpha = Math.min(Math.max(((soft[i * 4 + 3] as number) / 255 - 0.4) / 0.5, 0), 1);
+      if (alpha === 0) continue;
+      // The colour of an edge is half paper. What is under it is asked for.
+      const pure = Math.max(alpha, 0.35);
+      for (const [n, p] of [pr, pg, pb].entries())
+        data.data[i * 4 + n] = ((pixels[i * 4 + n] as number) - (1 - pure) * p) / pure;
+      data.data[i * 4 + 3] = alpha * 255;
+    }
+    ctx.putImageData(data, 0, 0);
+  });
+  return {
+    canvas,
+    painted: rows((i) => (mine[i] ? 255 : 0)),
+    drawn: rows((i) => drawing[i * 4 + 3] as number),
+  };
+}
+
+/** Where a painting has something else than its drawing: light in the dark, or the other way round. The largest first. */
+export function strangers(painting: HTMLCanvasElement, drawing: HTMLCanvasElement): (Box & { by: number })[] {
+  // Small is enough, and what matters is broad.
+  const [w, h] = [336, Math.round((336 * painting.height) / painting.width)];
+  const [is, was] = [painting, drawing].map((one) => {
+    const small = inSize(one, w, h);
+    const [fine, broad] = [pixelsOf(blurred(small, 2)), pixelsOf(blurred(small, 26))];
+    return Float32Array.from({ length: w * h }, (_, i) => labAt(fine, i * 4)[0] - labAt(broad, i * 4)[0]);
+  }) as [Float32Array, Float32Array];
+  const by = is.map((light, i) => Math.abs(light - (was[i] as number)));
+  const found: (Box & { by: number })[] = [];
+  const seen = new Uint8Array(w * h);
+  for (let i = 0; i < by.length; i++) {
+    if (seen[i] || (by[i] as number) < 22) continue;
+    const spot = flood(w, h, [i], (n) => (by[n] as number) >= 16);
+    let [left, top, right, bottom, count, most] = [w, h, 0, 0, 0, 0];
+    spot.forEach((there, n) => {
+      if (!there) return;
+      seen[n] = 1;
+      count++;
+      most = Math.max(most, by[n] as number);
+      left = Math.min(left, n % w);
+      right = Math.max(right, n % w);
+      top = Math.min(top, Math.floor(n / w));
+      bottom = Math.max(bottom, Math.floor(n / w));
+    });
+    if (count > 30)
+      found.push({
+        x: left / w,
+        y: top / h,
+        w: (right - left + 1) / w,
+        h: (bottom - top + 1) / h,
+        by: most * count,
+      });
+  }
+  return found.sort((a, b) => b.by - a.by).slice(0, 8);
+}
+
+/** The same painting twice should be equally light where nothing was changed. Brings the second one to the first. */
+export function sameLight(
+  painting: HTMLCanvasElement,
+  before: HTMLCanvasElement,
+  changed: HTMLCanvasElement,
+): HTMLCanvasElement {
+  const { width, height } = before;
+  const now = inSize(painting, width, height);
+  const [a, b, mask] = [pixelsOf(now), pixelsOf(before), pixelsOf(blurred(changed, 8))];
+  const by: Lab = [0, 0, 0];
+  let count = 0;
+  for (let i = 0; i < a.length; i += 4 * 11) {
+    if ((mask[i + 3] as number) > 0) continue;
+    const [one, other] = [labAt(a, i), labAt(b, i)];
+    for (const n of [0, 1, 2] as const) by[n] += other[n] - one[n];
+    count++;
+  }
+  return canvasOf(width, height, (ctx) => {
+    ctx.drawImage(now, 0, 0);
+    const data = ctx.getImageData(0, 0, width, height);
+    for (let i = 0; i < data.data.length; i += 4) {
+      const lab = labAt(data.data, i).map((c, n) => c + (by[n] ?? 0) / Math.max(count, 1)) as Lab;
+      const [r, g, blue] = fromLab(lab);
+      data.data[i] = r;
+      data.data[i + 1] = g;
+      data.data[i + 2] = blue;
+    }
+    ctx.putImageData(data, 0, 0);
+  });
+}

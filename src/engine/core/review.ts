@@ -1,0 +1,308 @@
+import { type Chart, chartOf } from './chart';
+import { type Exploration, type ExploreOptions, explore } from './explore';
+import { hintEntries } from './hints';
+import { inNotebook } from './notes';
+import { wordsOf } from './phrase';
+import { hotspotsFor, newGame } from './rules';
+import type { Action, Effect, Flags, GameDef, GameState } from './types';
+
+/**
+ * Reads a whole game and tells what a person would have to play for days to notice. What is certainly wrong is among the
+ * `faults`. Everything else is a number or a list to look at: only a person can tell whether it is good.
+ */
+export interface Review {
+  /** The usual level, or each of them. */
+  charts: Record<string, Chart>;
+  states: number;
+  /** The fewest things that have to be done to come to the end. */
+  shortest: number;
+  faults: string[];
+  /** What was tried, by kinds, and how much of it ended in a reply that many other things get as well. */
+  tries: Record<string, { all: number; shared: number }>;
+  /** The replies that were heard most, and for how many different things. */
+  commonest: [string, number][];
+  /** Longer than a line should be. */
+  long: string[];
+  /** Phrases that are banned, or written in two ways. */
+  wording: string[];
+  /** Beside the way to the end. Not wrong, but each should be there for a reason. */
+  beside: string[];
+  /** How many words the player can meet. */
+  words: number;
+}
+
+export interface ReviewOptions<F extends Flags> extends Omit<ExploreOptions<F>, 'from' | 'each'> {
+  /** Begins here instead of a new game. */
+  from?: GameState<F>;
+  /** Letters in a reply before it is too long, and in a line that tells what happens. */
+  longest?: number;
+  longestEvent?: number;
+  /** Phrases that no reply may have. Without this the ones that say nothing, in English. */
+  banned?: RegExp;
+  /** For how many different things a reply may be heard before it counts as shared. */
+  share?: number;
+}
+
+const BANNED =
+  /\b(does not|doesn.t|did not|didn.t|will not|won.t|cannot|can.t) (seem to )?work\b|\bnothing happens\b|\bI can.t do that\b|\bthat.s no use\b|\bthat is no use\b/i;
+/** The same mark in two shapes. */
+const SHAPES: [string, RegExp, RegExp][] = [
+  ['three dots', /\.\.\./, /…/],
+  ['apostrophes', /\p{L}'\p{L}/u, /\p{L}’\p{L}/u],
+  ['quotation marks', /"/, /[“”«»]/],
+  ['dashes', / - /, / [–—] /],
+];
+
+/** What was tried, whatever came of it. Undefined for what is no try: an answer, a step, a clock. */
+function tried(action: Action, talk: string): [kind: string, what: string] | undefined {
+  switch (action.type) {
+    case 'click':
+      return ['click', action.hotspot];
+    case 'verb':
+      return [action.verb, action.hotspot];
+    case 'handle':
+      return [action.verb, action.item];
+    case 'look':
+      return ['look', action.item];
+    case 'use':
+      return ['use', `${action.item} on ${action.hotspot}`];
+    case 'combine':
+      return ['combine', [action.item, action.on].sort().join(' with ')];
+    case 'conclude':
+      return ['conclude', action.of.join(' and ')];
+    case 'ask':
+      return ['ask', `${talk} about ${action.note}`];
+    case 'present':
+      return ['show', `${action.item} to ${talk}`];
+    default:
+      return undefined;
+  }
+}
+
+/** Every thing that an action needs. */
+const itemsIn = (action: Action): string[] => {
+  if (action.type === 'use' || action.type === 'present' || action.type === 'handle') return [action.item];
+  return action.type === 'combine' ? [action.item, action.on] : [];
+};
+
+const missing = (what: string, all: Iterable<string>, met: ReadonlySet<string>): string[] =>
+  [...all].filter((one) => !met.has(one)).map((one) => `${what} ${one}`);
+
+export function review<F extends Flags>(
+  def: GameDef<F>,
+  goal: (state: Readonly<GameState<F>>) => boolean = def.over ??
+    (() => {
+      throw new Error('Nobody knows where the story ends: give a goal, or `over` in the game');
+    }),
+  { from, longest = 150, longestEvent = 115, banned = BANNED, share = 3, ...options }: ReviewOptions<F> = {},
+): Review {
+  /** By the reply, every different thing that gets it. */
+  const heard = new Map<string, Set<string>>();
+  const replies = new Map<string, { kind: string; said: Set<string> }>();
+  const worked = new Set<string>();
+  const asked = new Set<string>();
+  const met = { spots: new Set<string>(), views: new Set<string>(), nodes: new Set<string>() };
+  const got = { items: new Set<string>(), notes: new Set<string>(), signs: new Set<string>() };
+  const puzzles = { open: new Set<string>(), done: new Set<string>() };
+  const each = (before: GameState<F>, action: Action, effects: Effect<F>[], after: GameState<F>) => {
+    if (effects.some((e) => e.type === 'show')) for (const item of itemsIn(action)) worked.add(item);
+    if (action.type === 'ask' || action.type === 'present' || action.type === 'conclude')
+      for (const id of action.type === 'conclude' ? action.of : 'note' in action ? [action.note] : [])
+        if (after !== before) asked.add(id);
+    const one = tried(action, before.talk?.id ?? '');
+    if (!one) return;
+    const [kind, what] = one;
+    const key = `${kind}: ${what}`;
+    const { said } = replies.get(key) ?? { said: new Set<string>() };
+    replies.set(key, { kind, said });
+    for (const e of effects) {
+      if (e.type !== 'say') continue;
+      const text = wordsOf(e.line.text);
+      said.add(text);
+      heard.set(text, (heard.get(text) ?? new Set()).add(key));
+    }
+  };
+
+  const levels = from ? [''] : Object.keys(def.levels ?? { '': 0 });
+  const faults = new Set<string>();
+  const charts: Record<string, Chart> = {};
+  const all = { spoken: new Set<string>(), events: new Set<string>(), cues: new Set<string>() };
+  const papers = new Set<string>();
+  const rewards = new Set<string>();
+  let states = 0;
+  let shortest = Number.POSITIVE_INFINITY;
+  let withoutHint = 0;
+  let stuck: GameState<F> | undefined;
+  /** What is there from the beginning, and has not to be found. */
+  const carried = new Set<string>();
+  for (const level of levels) {
+    const begin = from ?? newGame(def, level || undefined).state;
+    for (const item of begin.items) carried.add(item);
+    const found: Exploration<F> = explore(def, goal, { ...options, from: [begin], each });
+    const where = level && `${level}: `;
+    // What the opening says is heard only when a game begins, and not by a machine that begins after it.
+    if (!from)
+      for (const e of newGame(def, level || undefined).effects)
+        if (e.type === 'say') all[e.line.apart ? 'events' : 'spoken'].add(wordsOf(e.line.text));
+    charts[level] = chartOf(found, goal);
+    states += found.states;
+    if (!found.shortest) faults.add(`${where}nobody can come to the end`);
+    else {
+      shortest = Math.min(shortest, found.shortest.length);
+      if (found.deadEnds.length > 0)
+        faults.add(
+          `${where}${found.deadEnds.length} dead end${found.deadEnds.length > 1 ? 's' : ''}, the first in ${placeOf(found.deadEnds[0])}`,
+        );
+    }
+    for (const { action } of found.silent) faults.add(`${where}no answer at all: ${JSON.stringify(action)}`);
+    for (const text of found.spoken) all.spoken.add(text);
+    for (const text of found.events) all.events.add(text);
+    for (const cue of found.cues) all.cues.add(cue);
+    for (const paper of found.papers) papers.add(paper);
+    for (const reward of found.rewards) rewards.add(reward);
+    for (const state of found.visited) {
+      met.views.add(state.view);
+      if (state.talk) met.nodes.add(`${state.talk.id}/${state.talk.node}`);
+      if (state.puzzle !== null) puzzles.open.add(state.puzzle);
+      for (const [id, { done }] of Object.entries(state.puzzles)) if (done) puzzles.done.add(id);
+      for (const item of state.had) got.items.add(item);
+      for (const id of state.notes) got.notes.add(id);
+      for (const id of Object.keys(state.signs)) got.signs.add(id);
+      for (const { id } of hotspotsFor(def, state)) met.spots.add(id);
+      if (!goal(state) && !hintEntries(def, state).some(({ solved }) => !solved)) {
+        withoutHint++;
+        stuck ??= state;
+      }
+    }
+  }
+
+  const {
+    talks = {},
+    items,
+    notes = {},
+    signs = {},
+    papers: written = {},
+    rewards: given = {},
+    conclusions = [],
+  } = def;
+  for (const fault of [
+    ...missing('never seen:', new Set(def.hotspots.map(({ id }) => id)), met.spots),
+    ...missing('never carried:', Object.keys(items), got.items),
+    ...missing('never found out:', Object.keys(notes), got.notes),
+    ...missing('never seen: the sign', Object.keys(signs), got.signs),
+    ...missing('never opened: the puzzle', Object.keys(def.puzzles ?? {}), puzzles.open),
+    ...missing('never read:', Object.keys(written), papers),
+    ...missing('never earned:', Object.keys(given), rewards),
+    ...missing(
+      'never said:',
+      Object.entries(talks).flatMap(([id, { nodes }]) => Object.keys(nodes).map((node) => `${id}/${node}`)),
+      met.nodes,
+    ),
+  ])
+    faults.add(fault);
+
+  const lines = [...all.spoken, ...all.events];
+  const plain = [...all.spoken].filter((text) => !all.events.has(text));
+  const shared = new Set([...heard].filter(([, by]) => by.size > share).map(([text]) => text));
+  const tries: Review['tries'] = {};
+  for (const { kind, said } of replies.values()) {
+    const of = tries[kind] ?? { all: 0, shared: 0 };
+    tries[kind] = of;
+    of.all++;
+    if (said.size === 0 || [...said].every((text) => shared.has(text))) of.shared++;
+  }
+  const needed = new Set(
+    Object.values(charts).flatMap(({ steps }) =>
+      steps.filter((step) => step.needed).flatMap(({ facts }) => facts),
+    ),
+  );
+  const inConclusion = new Set(conclusions.flatMap(({ of }) => of));
+  return {
+    charts,
+    states,
+    shortest: Number.isFinite(shortest) ? shortest : 0,
+    faults: [...faults],
+    tries,
+    commonest: [...heard]
+      .map(([text, by]): [string, number] => [text, by.size])
+      .filter(([, count]) => count > share)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 12),
+    long: [
+      ...plain.filter((text) => text.length > longest),
+      ...[...all.events].filter((text) => text.length > longestEvent),
+    ],
+    wording: [
+      ...lines.filter((text) => banned.test(text)).map((text) => `banned: ${text}`),
+      ...SHAPES.filter(([, a, b]) => lines.some((t) => a.test(t)) && lines.some((t) => b.test(t))).map(
+        ([name]) => `${name} are written in two ways`,
+      ),
+    ],
+    beside: [
+      ...Object.keys(items)
+        .filter((item) => got.items.has(item) && !worked.has(item))
+        .map((item) => `item ${item} is never used for anything`),
+      ...Object.keys(items)
+        .filter((item) => worked.has(item) && !carried.has(item) && !needed.has(`item ${item}`))
+        .map((item) => `item ${item} is not needed, or there is another way`),
+      ...Object.keys(notes)
+        .filter((id) => got.notes.has(id) && inNotebook(def, id) && !asked.has(id) && !inConclusion.has(id))
+        .map((id) => `note ${id} is never used for anything`),
+      ...missing('never solved, only passed by or left: the puzzle', puzzles.open, puzzles.done),
+      ...(def.hints.length > 0 && withoutHint > 0
+        ? [`in ${withoutHint} of ${states} states no hint is open, the first in ${placeOf(stuck)}`]
+        : []),
+    ],
+    words: lines.join(' ').split(/\s+/).filter(Boolean).length,
+  };
+}
+
+const placeOf = <F extends Flags>(state?: GameState<F>): string =>
+  state
+    ? `${state.view}, with ${state.items.join(', ') || 'nothing'}, ${JSON.stringify(state.flags)}`
+    : 'nowhere';
+
+/** The review for a person to read. */
+export function written({
+  charts,
+  states,
+  shortest,
+  faults,
+  tries,
+  commonest,
+  long,
+  wording,
+  beside,
+  words,
+}: Review): string {
+  const list = (title: string, all: string[], none?: string) =>
+    all.length > 0
+      ? [`${title} (${all.length})`, ...all.map((one) => `  - ${one}`), '']
+      : none
+        ? [none, '']
+        : [];
+  const share = (n: number, of: number) => `${Math.round((100 * n) / Math.max(of, 1))} %`;
+  const sum = Object.values(tries).reduce((a, b) => ({ all: a.all + b.all, shared: a.shared + b.shared }), {
+    all: 0,
+    shared: 0,
+  });
+  return [
+    `${states} states, ${words} words, at least ${shortest} things to do`,
+    ...Object.entries(charts).map(
+      ([level, { steps, long: chain, wide }]) =>
+        `${level && `${level}: `}${steps.filter((s) => s.needed).length} steps to the end, ${chain} of them one after another, side by side: ${wide.join(' ')}`,
+    ),
+    '',
+    ...list('WRONG', faults, 'Nothing is certainly wrong.'),
+    `Tries that end in a reply shared by many: ${share(sum.shared, sum.all)} of ${sum.all}`,
+    ...Object.entries(tries).map(([kind, { all, shared }]) => `  - ${kind}: ${share(shared, all)} of ${all}`),
+    '',
+    ...list(
+      'Replies heard most',
+      commonest.map(([text, count]) => `${count} times: ${text}`),
+    ),
+    ...list('Long lines', long),
+    ...list('Wording', wording),
+    ...list('Beside the way', beside),
+  ].join('\n');
+}

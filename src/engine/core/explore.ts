@@ -1,0 +1,230 @@
+import { wordsOf } from './phrase';
+import { newGame, perform, possibleActions, rewardsIn } from './rules';
+import type { Action, Effect, Flags, GameDef, GameState } from './types';
+
+/** One thing that can be done in a state, and where it leads: a place in the list of visited states. */
+export interface Way {
+  to: number;
+  action: Action;
+}
+
+export interface Exploration<F extends Flags> {
+  states: number;
+  actions: number;
+  /** States from which the goal can no longer be reached. Must be empty. */
+  deadEnds: GameState<F>[];
+  /** Actions that gave the player no answer at all. Must be empty. */
+  silent: { state: GameState<F>; action: Action }[];
+  /** The shortest way to the goal. */
+  shortest: Action[] | undefined;
+  /** Every line of text that was spoken. */
+  spoken: Set<string>;
+  /** Those of them that tell what happens, and stand apart from the replies. */
+  events: Set<string>;
+  /** Every cue that was played. */
+  cues: Set<string>;
+  /** What was spoken and by whom, as it is written in the game, for the tables of other languages. See `core/texts.ts`. */
+  texts: Set<string>;
+  /** Everything that was read, and every reward that was earned. What is missing here can never be seen. */
+  papers: Set<string>;
+  rewards: Set<string>;
+  visited: GameState<F>[];
+  /**
+   * Where one gets from each of the visited states. If several things lead from one to the same other one, only the first
+   * of them is there.
+   */
+  ways: () => Way[][];
+}
+
+export interface ExploreOptions<F extends Flags> {
+  limit?: number;
+  /**
+   * Where to begin, instead of a new game at every level. A long game can so be explored one chapter at a time, and a
+   * game with `levels` one level at a time.
+   */
+  from?: GameState<F>[];
+  /** States in which nothing more is tried. They are still among the visited ones. */
+  until?: (state: Readonly<GameState<F>>) => boolean;
+  /**
+   * Flags and notes that nothing depends on. States that differ only in them count as one, which keeps a game in which
+   * much can be found out in any order small enough to be tried. If something does depend on one, it is not found.
+   */
+  aside?: string[];
+  /** Is told of everything that is tried, and what came of it. */
+  each?: (before: GameState<F>, action: Action, effects: Effect<F>[], after: GameState<F>) => void;
+}
+
+interface Visit<F extends Flags> {
+  state: GameState<F>;
+  from?: { key: string; action: Action };
+  /** The states it leads to, and by what. */
+  next: Map<string, Action>;
+}
+
+/**
+ * Tries every action in every order. Varied replies and hints do not count as different states,
+ * so rules must never depend on them.
+ */
+export function explore<F extends Flags>(
+  def: GameDef<F>,
+  goal: (state: Readonly<GameState<F>>) => boolean = def.over ?? noEnd,
+  { limit = 200_000, from, until, aside = [], each }: ExploreOptions<F> = {},
+): Exploration<F> {
+  const levels = Object.keys(def.levels ?? {});
+  const starts = from
+    ? from.map((state) => ({ state, effects: [] }))
+    : levels.length > 0
+      ? levels.map((level) => newGame(def, level))
+      : [newGame(def)];
+  const visits = new Map<string, Visit<F>>();
+  const queue: string[] = [];
+  const spoken = new Set<string>();
+  const events = new Set<string>();
+  const cues = new Set<string>();
+  const texts = new Set<string>();
+  const papers = new Set<string>();
+  const rewards = new Set<string>();
+  const silent: Exploration<F>['silent'] = [];
+  let actions = 0;
+
+  const note = (effects: Effect<F>[]) => {
+    for (const e of effects) {
+      if (e.type === 'say') {
+        (e.line.apart ? events : spoken).add(wordsOf(e.line.text));
+        texts.add(e.line.text);
+        if (e.line.speaker !== undefined) texts.add(e.line.speaker);
+      }
+      if (e.type === 'read') papers.add(e.paper);
+      if (e.type === 'cue') cues.add(e.name);
+    }
+  };
+  const add = (state: GameState<F>, from?: Visit<F>['from']) => {
+    for (const id of rewardsIn(def, state)) rewards.add(id);
+    const key = keyOf(state, new Set(aside));
+    if (!visits.has(key)) {
+      if (visits.size >= limit) throw new Error(`More than ${limit} states`);
+      visits.set(key, { state, from, next: new Map() });
+      queue.push(key);
+    }
+    return key;
+  };
+
+  for (const { state, effects } of starts) {
+    note(effects);
+    add(state);
+  }
+  for (let i = 0; i < queue.length; i++) {
+    const key = queue[i] as string;
+    const visit = visits.get(key) as Visit<F>;
+    if (until?.(visit.state)) continue;
+    for (const action of possibleActions(def, visit.state)) {
+      actions++;
+      const result = perform(def, visit.state, action);
+      if (result.effects.length === 0) silent.push({ state: visit.state, action });
+      note(result.effects);
+      each?.(visit.state, action, result.effects, result.state);
+      const to = add(result.state, { key, action });
+      if (!visit.next.has(to)) visit.next.set(to, action);
+    }
+  }
+
+  const good = new Set<string>();
+  const before = new Map<string, string[]>();
+  for (const [key, visit] of visits) {
+    for (const next of visit.next.keys()) {
+      const known = before.get(next);
+      if (known) known.push(key);
+      else before.set(next, [key]);
+    }
+    if (goal(visit.state)) good.add(key);
+  }
+  const spread = [...good];
+  while (spread.length > 0) {
+    for (const key of before.get(spread.pop() as string) ?? []) {
+      if (!good.has(key)) {
+        good.add(key);
+        spread.push(key);
+      }
+    }
+  }
+
+  const goalKey = queue.find((key) => goal((visits.get(key) as Visit<F>).state));
+  return {
+    states: visits.size,
+    actions,
+    deadEnds: [...visits].filter(([key]) => !good.has(key)).map(([, v]) => v.state),
+    silent,
+    shortest: goalKey === undefined ? undefined : pathTo(visits, goalKey),
+    spoken: new Set([...spoken, ...events]),
+    events,
+    cues,
+    texts,
+    papers,
+    rewards,
+    visited: [...visits.values()].map((v) => v.state),
+    ways: () => {
+      const at = new Map([...visits.keys()].map((key, i) => [key, i]));
+      return [...visits.values()].map(({ next }) =>
+        [...next].map(([key, action]) => ({ to: at.get(key) as number, action })),
+      );
+    },
+  };
+}
+
+/** Everything counts as a dead end if nobody has told where the story ends, so it has to be told. */
+const noEnd = (): never => {
+  throw new Error('Nobody knows where the story ends: give a goal, or `over` in the game');
+};
+
+function pathTo<F extends Flags>(visits: Map<string, Visit<F>>, key: string): Action[] {
+  const path: Action[] = [];
+  for (let visit = visits.get(key); visit?.from; visit = visits.get(visit.from.key)) {
+    path.unshift(visit.from.action);
+  }
+  return path;
+}
+
+/** The same whatever order it was put together in. */
+const sorted = (value: unknown): string =>
+  JSON.stringify(value, (_, inside) =>
+    Array.isArray(inside)
+      ? [...inside].sort()
+      : inside !== null && typeof inside === 'object'
+        ? Object.fromEntries(Object.entries(inside).sort(([a], [b]) => (a < b ? -1 : 1)))
+        : inside,
+  );
+
+/** All that makes a difference in a state, in one line. What is in the same line is the same state. */
+export function keyOf<F extends Flags>(
+  state: Readonly<GameState<F>>,
+  aside: ReadonlySet<string> = new Set(),
+): string {
+  const { view, variant, items, amounts, had, boxes, box, talk, flags } = state;
+  // Turns copy the flags in one piece, so they are always in the same order.
+  const parts: unknown[] = [view, variant, items.length > 1 ? [...items].sort() : items[0]];
+  for (const item of Object.keys(amounts).sort()) parts.push(item, amounts[item]);
+  parts.push('had', ...had.filter((item) => !items.includes(item)).sort(), 'box', box);
+  for (const inside of Object.values(boxes))
+    parts.push(
+      'in',
+      ...Object.keys(inside)
+        .sort()
+        .flatMap((item) => [item, inside[item]]),
+    );
+  if (state.seen.length > 0) parts.push('seen', ...[...state.seen].sort());
+  if (state.hero !== null) parts.push('hero', state.hero, sorted(state.others));
+  parts.push(talk?.id, talk?.node);
+  if (talk?.given || talk?.back) parts.push(sorted(talk.given), sorted(talk.back));
+  // How a puzzle stands in the middle of it makes no difference to anything else.
+  const done = Object.keys(state.puzzles).filter((id) => state.puzzles[id]?.done);
+  if (state.puzzle !== null || done.length > 0) parts.push('puzzle', state.puzzle, ...done.sort());
+  if (state.given.length > 0) parts.push('given', ...[...state.given].sort());
+  const notes = state.notes.filter((id) => !aside.has(id));
+  if (notes.length > 0) parts.push('notes', ...notes.sort());
+  if (state.level !== null) parts.push('level', state.level);
+  if (state.mark) parts.push('mark', sorted(state.mark));
+  const signs = Object.keys(state.signs).sort();
+  if (signs.length > 0) parts.push('signs', ...signs.map((id) => id + (state.signs[id]?.known ? '!' : '')));
+  for (const name in flags) if (!aside.has(name)) parts.push(flags[name]);
+  return parts.join('|');
+}
