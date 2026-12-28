@@ -12,3 +12,8 @@
   inset: 0;
   pointer-events: none;
 }
+
+/* The second button of the last page is lower than 44 pixels in the engine. */
+.ending-panel .stay {
+  min-height: max(44px, calc(83 * var(--u)));
+}

@@ -5,6 +5,7 @@ Everything in the game that was not made for it, and everything that a machine h
 | What | From where | Whose, and when | Licence | What was changed |
 | ---- | ---------- | --------------- | ------- | ---------------- |
 | The story, "The Reluctant Dragon" in *Dream Days* | [Project Gutenberg 35187](https://www.gutenberg.org/ebooks/35187), from the edition of John Lane, The Bodley Head, 1902 | Kenneth Grahame, born 1859, died 1932. First published 1898 ([Wikisource](https://en.wikisource.org/wiki/Author:Kenneth_Grahame)). English, not a translation | Free. EU and UK: 70 years after his death, since 1 January 2003 ([directive, article 1](https://www.legislation.gov.uk/eudr/2006/116/article/1)). US: published before 1931 ([Cornell](https://guides.library.cornell.edu/copyright/publicdomain)) | Made into a game. The words of the game are new |
+| All words, the puzzles and the code of the game | Written for it | Claude (Anthropic), after what the maker asked for, December 2026 | The maker's to decide | |
 
 - [Phaser](https://phaser.io), MIT
 

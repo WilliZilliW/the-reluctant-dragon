@@ -49,7 +49,7 @@ const RIGHT: Record<Gap, Word> = { lies: 'clover', counts: 'sheep', rises: 'moon
 
 const verses: Puzzle = {
   title: 'Lines Written Lying Down',
-  text: 'Three words are missing. He cannot bear a wrong one.',
+  text: 'Three words are missing. I can try whatever I’ve looked at up here.',
   kind: 'verses',
   story: [
     'The sun goes down, the rooks go over,',
