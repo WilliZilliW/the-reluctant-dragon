@@ -240,7 +240,13 @@ export class Maker<F extends Flags> {
                 ),
               ]
             : []),
-          ...Object.keys(def.puzzles ?? {}).map((puzzle) => button(puzzle, () => change({ puzzle }))),
+          ...Object.keys(def.puzzles ?? {}).map((puzzle) =>
+            button(puzzle, () => {
+              // One that has been solved could only be looked at.
+              const { [puzzle]: was, ...others } = state.puzzles;
+              change({ puzzle, puzzles: was?.done ? others : state.puzzles });
+            }),
+          ),
         ),
         part(
           'Talks',

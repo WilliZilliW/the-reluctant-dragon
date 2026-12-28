@@ -242,7 +242,7 @@ describe('several heroes', () => {
   it('can share the pockets, and have a time of their own', () => {
     const shared = playing({ ...def, sharedPockets: true });
     shared.do({ type: 'become', hero: 'bob' });
-    expect(shared.at.state.items).toEqual(['rope']);
+    expect(shared.at.state.items).toEqual(['rope', 'coin']);
     const heroes = { ...def.heroes, cat: { name: 'Cat', view: 'meadow', variant: 'night' } };
     const ages = playing({ ...def, heroes } as GameDef<Flags>);
     ages.do({ type: 'become', hero: 'cat' });

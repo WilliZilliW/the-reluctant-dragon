@@ -1,5 +1,5 @@
 import { play } from '../../play';
-import { type Paint, plainLook } from '../../view/picture';
+import { type Paint, plainLook } from '../../view/look';
 import '../../engine.css';
 import { harbour } from './harbour';
 import { thud, tone, tune } from './tones';

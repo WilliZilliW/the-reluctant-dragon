@@ -115,7 +115,8 @@ export class Pads {
       const pads = this.all();
       if (pads.length === 0) {
         this.running = false;
-        this.presses.step(new Set(), 0);
+        // Whatever was held down is let go.
+        this.step([], 0);
         return;
       }
       // A page that nobody looks at does not hear the buttons either.

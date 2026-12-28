@@ -63,7 +63,7 @@ npm run sounds -- --hear            # a model listens to all of them, see below
 npm run sounds -- --alone           # the page to listen to as one file, for sending
 ```
 
-- The recordings lie in `art/recordings/` as they came. What the maker has recorded is put there by hand, with its name as `file`.
+- The recordings lie in `art/recordings/` as they came. What the maker has recorded is put there by hand, with its name as `file`. The folder is large and not kept in git, except for the list of sources: the tool can fetch everything in it again, and what the game plays lies in `public/`. Add your own recordings with `git add -f`.
 - `draft` is a calculated sound that is heard as long as the recording is missing. The tool names the drafts every time.
 - Without `cuts` the silence before and after a sound goes by itself.
 - `art/recordings/SOURCES.md` is written by the tool: every page, maker and licence, and where it is heard. `CREDITS.md` of the game points to it. `credits: [{ heading: 'Sounds and music', lines: soundCredits(made) }]` in the presentation names everybody on the last page.

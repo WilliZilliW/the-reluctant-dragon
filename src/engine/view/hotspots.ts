@@ -48,8 +48,12 @@ export class HotspotLayer {
   /** The hotspot a keyboard player was on, so that they do not lose their place. */
   private place: string | null = null;
   private readonly points = new Map<string, () => void>();
+  /** Tells what the pointer is on. */
+  private over: (() => void) | undefined;
   private following: { shape: SVGElement; on: string }[] = [];
   private box = '';
+  /** What is there now, so that it is not made anew for nothing. */
+  private drawn = '';
   private seen = { x: 0, y: 0, w: STAGE_WIDTH, h: STAGE_HEIGHT };
   /** The button was held down, so the click at the end of it is not one. */
   private drove = false;
@@ -76,13 +80,14 @@ export class HotspotLayer {
         this.drove = true;
         this.events.drive?.(...this.inPicture(at));
       }, DRIVE);
+      const ends = ['pointerup', 'pointercancel', 'blur'];
       const end = () => {
         window.clearInterval(timer);
         window.removeEventListener('pointermove', move);
+        for (const type of ends) window.removeEventListener(type, end);
       };
       window.addEventListener('pointermove', move);
-      for (const type of ['pointerup', 'pointercancel', 'blur'])
-        window.addEventListener(type, end, { once: true });
+      for (const type of ends) window.addEventListener(type, end);
     });
   }
 
@@ -101,15 +106,30 @@ export class HotspotLayer {
     return [x + ((clientX - left) / width) * w, y + ((clientY - top) / height) * h];
   }
 
-  render<F extends Flags>(hotspots: HotspotDef<F>[], state: Readonly<GameState<F>>): void {
-    this.events.point(undefined);
-    this.following = [];
-    this.points.clear();
+  /** False if everything is where it was. */
+  render<F extends Flags>(hotspots: HotspotDef<F>[], state: Readonly<GameState<F>>): boolean {
     // Those that belong to a figure lie under the others, so that a figure never covers something else.
     const order = [
       ...hotspots.filter((h) => h.on !== undefined),
       ...hotspots.filter((h) => h.on === undefined),
     ];
+    const drawn = JSON.stringify(
+      order.map(({ id, area, on, kind, way, label }) => {
+        const name = typeof label === 'function' ? label(state) : label;
+        return [id, area, on, kind, way, name, this.events.say(name)];
+      }),
+    );
+    // Something may have happened by itself while the button was down. A click ends on what it began on.
+    if (drawn === this.drawn) {
+      this.follow();
+      this.focusPlace();
+      return false;
+    }
+    this.drawn = drawn;
+    this.events.point(undefined);
+    this.following = [];
+    this.over = undefined;
+    this.points.clear();
     this.root.replaceChildren(
       ...order.map((h) => {
         const label = typeof h.label === 'function' ? h.label(state) : h.label;
@@ -157,8 +177,14 @@ export class HotspotLayer {
           if (shiftKey) this.events.other(h.id, middle());
           else this.events.choose(h.id, middle());
         });
-        shape.addEventListener('pointerenter', () => point(false));
-        shape.addEventListener('pointerleave', () => this.events.point(undefined));
+        shape.addEventListener('pointerenter', () => {
+          this.over = () => point(false);
+          this.over();
+        });
+        shape.addEventListener('pointerleave', () => {
+          this.over = undefined;
+          this.events.point(undefined);
+        });
         shape.addEventListener('focus', () => {
           if (keyed(shape)) point(true);
         });
@@ -167,6 +193,12 @@ export class HotspotLayer {
       }),
     );
     this.follow();
+    this.focusPlace();
+    return true;
+  }
+
+  /** The keyboard goes on from where it was. */
+  private focusPlace(): void {
     if (this.place) this.root.querySelector<SVGElement>(`[data-id="${CSS.escape(this.place)}"]`)?.focus();
   }
 
@@ -207,6 +239,8 @@ export class HotspotLayer {
       focused.blur();
     }
     this.root.toggleAttribute('inert', !on);
+    // The browser says nothing of a pointer that has not left the place in the meantime.
+    if (on) this.over?.();
   }
 }
 

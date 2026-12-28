@@ -63,6 +63,8 @@ What the interface of a point-and-click adventure should do, where that is said,
 | Saved by itself, and by hand as well | R 5 | ✓ by hand if the game gives places for it, and always into a file |
 | A save can be taken out as a file. Browsers may erase what a page has saved: Safari after seven days without a visit, all of them when space runs out, and a save made on one site is not seen on another | R 16 | ✓ and a word when saving does not work |
 | Settings are remembered, and speech, music and effects have a volume each | R 5 | ✓ and one for the background. Only those that the game has sounds for |
+| The settings can be reached before the game begins, and the language chosen. Nobody has to hear, read or steer through something they can not, to get there | R 17, D 35 | ✓ they stand open on the opening screen, or one click away when there is a picture behind it (`cover`) |
+| Whatever moves behind a menu does not come in the way of its words | D 35 | ✓ the words of a `cover` have a side of their own, and nobody in the place speaks. Whoever has asked the computer for less movement gets a still picture |
 | The way back is always in the same place. Esc undoes one thing at a time | R 17 | ✓ |
 | Only what can not be undone is asked about twice | R 8 | ✓ starting over |
 | After one second something shows that it goes on, after ten how far it has come | R 1 | ✓ |
@@ -153,3 +155,4 @@ The history of the adventure game interface by Clara Fernández-Vara and the sub
 32. Peacocke and others, 2015: https://www.yorku.ca/mack/ieee_gem2015.html
 33. Wallace and others, 2022, only the summary read: https://doi.org/10.1145/3502222
 34. https://cla.umn.edu/psychology/news-events/story/umn-study-reveals-what-truly-matters-reading-accessibility
+35. Kevin Giguere, 2018: https://gamedeveloper.com/design/create-better-game-settings-options-handy-checklist-

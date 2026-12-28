@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import { atticChecks, atticPages, atticWindows } from './attic-checks.mjs';
 import { openGame } from './browser.mjs';
+import { edgeChecks, edgePages, edgeWindows } from './edge-checks.mjs';
 import { handsChecks, handsWindows } from './hands-checks.mjs';
 import { harbourChecks, harbourPages, harbourWindows } from './harbour-checks.mjs';
 import { theatreChecks, theatrePages, theatreWindows } from './theatre-checks.mjs';
@@ -371,6 +372,40 @@ const setOut = async (game, name) => {
 
 /** What somebody who walks brings with it, in the test yard. */
 const yardChecks = {
+  async 'the button of the looks can be reached in a scene'(game) {
+    await game.run('document.querySelector(".skip").hidden = false');
+    for (const [w, h] of [
+      [1920, 1080],
+      [1024, 576],
+    ]) {
+      await game.send('Emulation.setDeviceMetricsOverride', {
+        width: w,
+        height: h,
+        deviceScaleFactor: 1,
+        mobile: false,
+      });
+      await game.sleep(300);
+      const [look, skip] = await game.run(`['.hud-look', '.skip'].map((one) => {
+        const { top, bottom } = document.querySelector(one).getBoundingClientRect(); return [top, bottom]; })`);
+      assert.ok(look[1] - look[0] > 40 && skip[0] > look[1], `${look} and ${skip}`);
+    }
+  },
+  async 'the tools know where every face is'(game) {
+    // The play-through looks whether a text lies over one.
+    const heads = await game.run('running.picture.figures.heads');
+    assert.ok(heads.length > 1);
+    for (const { id, x, y, w, h } of heads) {
+      const at = await placeOf(game, id);
+      const [middle, high] = [x + w / 2 - at.x, at.y - (y + h / 2)];
+      assert.ok(Math.abs(middle) < at.tall * 0.3, `the face of ${id} is ${middle} beside its feet`);
+      assert.ok(high > at.tall * 0.7 && high < at.tall, `the face of ${id} is ${high} of ${at.tall} high`);
+      const [wide, tall] = [w / at.tall, h / at.tall];
+      assert.ok(
+        wide > 0.04 && wide < 0.4 && tall > 0.04 && tall < 0.3,
+        `the face of ${id} is ${wide} x ${tall}`,
+      );
+    }
+  },
   async 'somebody walks to a thing before anything is said'(game) {
     await watchWalk(game);
     await game.spot('well');
@@ -613,12 +648,19 @@ const yardChecks = {
     })()`);
     await game.spot('keeper');
     await game.shot(`${folder}/yard-film.png`);
-    const { walker, keeper } = await game.run('seen');
-    const walked = new Set(
-      walker.map((name) => name.split(' ')[0]).filter((name) => name.startsWith('walk-')),
-    );
-    // How many are seen depends on the computer. A unit test looks at all of them.
-    assert.ok(walked.size >= 3, `only ${[...walked]}`);
+    const { keeper } = await game.run('seen');
+    const walked = async () => [
+      ...new Set(
+        (await game.run('seen.walker'))
+          .map((name) => name.split(' ')[0])
+          .filter((name) => name.startsWith('walk-')),
+      ),
+    ];
+    // How many are seen on one way depends on the computer, so a slow one lets them go up and down some more. A unit test
+    // looks at all of them.
+    await game.leaveTalk();
+    for (let i = 0; i < 6 && (await walked()).length < 3; i++) await game.spot(i % 2 ? 'gate' : 'well');
+    assert.ok((await walked()).length >= 3, `only ${await walked()}`);
     // The mouth moves, and the face stays cross.
     const spoken = [...new Set(keeper)];
     assert.ok(
@@ -868,6 +910,53 @@ const artChecks = {
     assert.equal(told.length, 2, told.join('; '));
     await look();
   },
+  async 'a long nose is cut off only where there is no room for it'(game) {
+    const seen = await game.run(`(async () => {
+      const { dressed, stamp } = await import('/view/plain.ts');
+      const nose = (room) => {
+        const box = { w: 20, h: 20, joint: [10, 20] };
+        const body = { tall: 20, moves: {}, bones: [{ id: 'head', at: [0, 0], box, shows: ['plain'], room }] };
+        const puppet = dressed(body, (ctx, { box }) => ctx.fillRect(0, box.h / 2 - 2, box.w + 8, 4));
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        stamp(ctx, puppet, {}, 50, 60);
+        return [45, 57, 64, 70].map((x) => ctx.getImageData(x, 50, 1, 1).data[3]);
+      };
+      return [nose(undefined), nose(10)];
+    })()`);
+    assert.deepEqual(seen, [
+      [255, 255, 0, 0],
+      [255, 255, 255, 0],
+    ]);
+  },
+  async 'a shining forehead stays on the head, and one sees through under an arm'(game) {
+    const seen = await game.run(`(async () => {
+      const { canvasOf, cutOut } = await import('/tools/art/paint-over.ts');
+      const PAPER = '#e8e2d0';
+      const disc = (ctx, colour, x, y, r) => { ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
+      const painting = canvasOf(320, 320, (ctx) => {
+        ctx.fillStyle = PAPER;
+        ctx.fillRect(0, 0, 320, 320);
+        disc(ctx, '#30241c', 160, 160, 105);
+        disc(ctx, '#c98a5c', 160, 160, 100);
+        disc(ctx, PAPER, 160, 110, 24);
+        disc(ctx, PAPER, 160, 215, 24);
+        // The outline has a gap of three pixels above, and there is a narrow way to what is under the arm.
+        ctx.fillStyle = PAPER;
+        ctx.fillRect(158, 50, 3, 40);
+        ctx.fillRect(158, 230, 3, 40);
+      });
+      const mask = canvasOf(320, 320, (ctx) => {
+        disc(ctx, '#000', 160, 160, 105);
+        ctx.globalCompositeOperation = 'destination-out';
+        disc(ctx, '#000', 160, 215, 24);
+      });
+      const { canvas } = cutOut(painting, mask, { x: 0, y: 0, w: 320, h: 320 });
+      const alpha = (x, y) => canvas.getContext('2d').getImageData(x, y, 1, 1).data[3];
+      return [alpha(160, 110), alpha(160, 215), alpha(100, 160), alpha(20, 20)];
+    })()`);
+    assert.deepEqual(seen, [255, 0, 255, 0]);
+  },
 };
 const bodyChecks = (folder) => ({
   async 'every body is drawn in every move, from every side'(game) {
@@ -1002,6 +1091,7 @@ const places = worldChecks(folder);
 const stage = { ...theatreChecks(folder), ...handsChecks(folder) };
 const attic = atticChecks(folder);
 const harbour = harbourChecks(folder);
+const edges = edgeChecks();
 Object.assign(
   checks,
   yardChecks,
@@ -1010,6 +1100,7 @@ Object.assign(
   stage,
   attic,
   harbour,
+  edges,
   recordChecks,
   artChecks,
   bareChecks,
@@ -1036,6 +1127,7 @@ const paid = {
 };
 const windows = {
   ...atticWindows,
+  ...edgeWindows,
   ...harbourWindows,
   ...theatreWindows,
   ...handsWindows,
@@ -1063,6 +1155,7 @@ const server = process.argv[3]
 await server?.listen();
 const url = process.argv[3] ?? new URL('tests/room/index.html', server.resolvedUrls.local[0]).href;
 const pageOf = (name) => {
+  if (name in edges) return new URL(edgePages[name] ?? 'theatre.html', url).href;
   if (name in things) return new URL(`workshop.html${workshopPages[name] ?? ''}`, url).href;
   if (name in stage) return new URL(`theatre.html${theatrePages[name] ?? ''}`, url).href;
   if (name in places) return new URL(`world.html${worldPages[name] ?? ''}`, url).href;
@@ -1081,12 +1174,12 @@ const words = process.env.CHECKS?.split(',') ?? [''];
 const wanted = Object.entries(checks).filter(([name]) => words.some((w) => name.includes(w)));
 /** All at the same time, unless `AT_ONCE` says how many. A computer without a graphics card needs a small number. */
 const atOnce = Math.max(Number(process.env.AT_ONCE) || wanted.length, 1);
-const results = [];
 let next = 0;
 const worker = async () => {
   while (next < wanted.length) {
     const i = next++;
-    results[i] = await runCheck(wanted[i], i);
+    // As they are done, so that a long run tells at once what has gone wrong.
+    console.log(await runCheck(wanted[i], i));
   }
 };
 const runCheck = async ([name, check], i) => {
@@ -1113,4 +1206,3 @@ const runCheck = async ([name, check], i) => {
 };
 await Promise.all(Array.from({ length: Math.min(atOnce, wanted.length) }, worker));
 await server?.close();
-console.log(results.join('\n'));

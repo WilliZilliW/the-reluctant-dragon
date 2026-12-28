@@ -90,6 +90,9 @@ export function facesOf(puppet: Puppet, { moods = [], mouths = [] }: FilmOf): Sh
 /** Not `shut`: that is what many call a shut mouth. */
 const SHUT = 'blink';
 
+/** The one moment that shows best what a move is. */
+const momentOf = ({ loop, at, stays }: Move): number => (loop ? 0 : (at ?? (stays ? 1 : 0.5)));
+
 /** The positions of the body, in the order in which they are painted. */
 export function shotsOf(puppet: Puppet, { moves = {}, sides = {} }: FilmOf): Shot[] {
   const many = (name: string, count: number, move: Move, side?: 'front' | 'back'): Shot[] => {
@@ -98,7 +101,7 @@ export function shotsOf(puppet: Puppet, { moves = {}, sides = {} }: FilmOf): Sho
     return Array.from({ length: count }, (_, i) => ({
       name: count === 1 ? name : `${name}-${i + 1}`,
       move: name,
-      at: count === 1 ? (move.loop ? 0 : (move.at ?? (move.stays ? 1 : 0.5))) : i / last,
+      at: count === 1 ? momentOf(move) : i / last,
       ...(side && { side }),
     }));
   };
@@ -134,11 +137,7 @@ export function shotNamed(puppet: Puppet, text: string, count: Record<string, nu
   const one = move ? puppet.moves[move] : undefined;
   if (!move || !one) throw new Error(`No move ${first}. There are ${Object.keys(puppet.moves).join(', ')}`);
   const many = count[move] ?? 8;
-  const at = number
-    ? (Number(number) - 1) / (one.loop ? many : Math.max(many - 1, 1))
-    : one.loop
-      ? 0
-      : (one.at ?? 0.5);
+  const at = number ? (Number(number) - 1) / (one.loop ? many : Math.max(many - 1, 1)) : momentOf(one);
   const mood = words.find((word) => puppet.moods?.[word]);
   const mouth = words.find((word) => word !== mood && word !== SHUT);
   return {

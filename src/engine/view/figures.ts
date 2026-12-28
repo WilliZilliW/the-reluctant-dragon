@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { HEAD } from '../core/film';
 import {
   type Idles,
   layOut,
@@ -147,6 +148,8 @@ class Figure {
   waits = false;
   /** On the way in a still picture: gone here, and not yet there. */
   jumps = false;
+  /** How often that has been. */
+  jumped = 0;
   /** Where it is in what it does by itself. */
   private doing = -1;
   private pausing = 0;
@@ -206,6 +209,28 @@ class Figure {
     if (across && this.puppet.sides?.front && !this.figures.calm()) this.turning = TURN;
     if (sideways) this.side = way;
     this.looks = way;
+  }
+
+  /**
+   * Where the face is, in stage units, so that nothing is laid over it. A bucket has none: only what has a part with the name
+   * `head` does. From the front and from behind the head may be drawn on the body, and then it is the upper end of it.
+   */
+  get face(): { x: number; y: number; w: number; h: number } | undefined {
+    const head = this.images.get(HEAD);
+    if (!this.puppet.parts.some(({ id }) => id === HEAD)) return undefined;
+    const apart = head?.visible;
+    const all = apart ? [head] : [...this.images.values()].filter(({ visible }) => visible);
+    const bounds = all.map((image) => image.getBounds());
+    if (bounds.length === 0) return undefined;
+    const [left, top] = [Math.min(...bounds.map((b) => b.left)), Math.min(...bounds.map((b) => b.top))];
+    const [w, h] = [
+      Math.max(...bounds.map((b) => b.right)) - left,
+      Math.max(...bounds.map((b) => b.bottom)) - top,
+    ];
+    // Hair, ears and the room round a drawing are not the face.
+    return apart
+      ? { x: left + w * 0.2, y: top + h * 0.25, w: w * 0.6, h: h * 0.6 }
+      : { x: left + w * 0.3, y: top + h * 0.04, w: w * 0.4, h: h * 0.14 };
   }
 
   /** Its height now, in stage units. */
@@ -615,6 +640,11 @@ export class Figures {
     return { ...at, scale, faces, tall, foot };
   }
 
+  /** Where the faces of everybody are now. */
+  get heads(): { id: string; x: number; y: number; w: number; h: number }[] {
+    return [...this.all].flatMap(([id, { face }]) => (face ? [{ id, ...face }] : []));
+  }
+
   /** The colour of the light on somebody. */
   colourOf(id: string): number | undefined {
     return this.all.get(id)?.colour;
@@ -626,6 +656,11 @@ export class Figures {
     if (!figure || figure.waits === waits) return;
     figure.waits = waits;
     if (waits) figure.endWalk(false);
+  }
+
+  /** In a still picture somebody who goes somewhere is on the way out of sight or back. */
+  jumping(id: string): boolean {
+    return this.all.get(id)?.jumps === true;
   }
 
   /** Milliseconds until the hand is there. */
@@ -695,10 +730,14 @@ export class Figures {
       return true;
     }
     if (this.calm()) {
+      const jump = ++figure.jumped;
       figure.jumps = true;
       await this.fade(figure, 0, 110);
+      // Somebody who has been sent somewhere else meanwhile goes only there.
+      if (jump !== figure.jumped) return false;
       this.place(id, path.at(-1) ?? to, faces);
       await this.fade(figure, 1, 110);
+      if (jump !== figure.jumped) return false;
       figure.jumps = false;
       return true;
     }

@@ -54,6 +54,7 @@ export class Tongue {
   private words: Words;
   private texts: Texts = {};
   private readonly tables = new Map<string, Texts>();
+  private asked = 0;
 
   constructor(
     private readonly own: Partial<Words> = {},
@@ -79,8 +80,11 @@ export class Tongue {
   /** Takes a language into use. If its table can not be loaded, everything stays as it is and an error comes. */
   async use(language: Language): Promise<void> {
     const { id, texts = {}, words } = language;
+    const asked = ++this.asked;
     const table = this.tables.get(id) ?? (typeof texts === 'function' ? await texts() : texts);
     this.tables.set(id, table);
+    // The player may have chosen another one while this was on its way.
+    if (asked !== this.asked) return;
     this.id = id;
     this.texts = table;
     this.words = { ...WORDS, ...this.own, ...words };

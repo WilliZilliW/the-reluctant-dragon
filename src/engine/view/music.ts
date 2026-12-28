@@ -150,9 +150,14 @@ export class MusicDesk {
       this.change();
       return;
     }
+    const { wanted } = this;
     const deck = this.decks[this.at] as Deck;
-    if (this.wanted && deck.now === this.wanted.name && !deck.element.ended)
-      deck.element.play().catch(() => {});
+    if (!wanted || deck.now !== wanted.name || deck.element.ended) return;
+    // It may have been stopped before it was heard at all.
+    deck.element.play().then(
+      () => this.wanted === wanted && this.fade(deck, this.level(wanted), 0.4),
+      () => {},
+    );
   }
 
   private level({ name, gain = 1 }: Music): number {
@@ -174,19 +179,55 @@ export class MusicDesk {
     const { element } = deck;
     const still = () => deck.now === music.name && this.wanted?.name === music.name;
     element.src = url;
-    const from = () => beside?.currentTime ?? (music.goesOn ? this.places.get(music.name) : undefined) ?? 0;
+    // The one beside it may have faded away before the new one has come. The tune goes on all the same.
+    const [begun, place] = [performance.now(), beside?.currentTime ?? 0];
+    const right =
+      beside && (() => (beside.paused ? place + (performance.now() - begun) / 1000 : beside.currentTime));
+    const from = () => right?.() ?? (music.goesOn ? this.places.get(music.name) : undefined) ?? 0;
     if (from() > 0)
-      element.addEventListener('loadedmetadata', () => (element.currentTime = from() % element.duration), {
-        once: true,
-      });
+      element.addEventListener(
+        'loadedmetadata',
+        () => {
+          // The next piece in the same place begins at its own beginning.
+          if (still()) element.currentTime = from() % element.duration;
+        },
+        { once: true },
+      );
     element
       .play()
-      .then(() => still() && this.fade(deck, this.level(music), seconds))
+      .then(() => {
+        if (!still()) return;
+        if (right) this.catchUp(element, right, still);
+        this.fade(deck, this.level(music), seconds);
+      })
       .catch((error: DOMException) => {
         // Another piece has come in between, or the page is hidden.
         if (!still() || error.name === 'AbortError') return;
         this.begin(deck, music, others, seconds, beside);
       });
+  }
+
+  /**
+   * A slow computer needs a moment to begin, and is late by as much. While the new instruments can hardly be heard they take
+   * the right place, and `ahead` makes up for the time that going there takes. `right` tells where that is now.
+   */
+  private catchUp(
+    element: HTMLAudioElement,
+    right: () => number,
+    still: () => boolean,
+    ahead = 0,
+    tries = 3,
+  ): void {
+    const { duration } = element;
+    const apart = right() - element.currentTime;
+    // One of them may have begun its next round.
+    const late = apart - Math.round(apart / duration) * duration;
+    if (!still() || tries === 0 || Math.abs(late) < 0.05) return;
+    const more = tries === 3 ? 0 : ahead + late;
+    element.addEventListener('seeked', () => this.catchUp(element, right, still, more, tries - 1), {
+      once: true,
+    });
+    element.currentTime = (right() + more + duration) % duration;
   }
 
   private leave(deck: Deck, name: string, seconds: number): void {

@@ -194,6 +194,7 @@ Everything in the first two groups is built. What is still missing has a ✗ or 
 | Papers and books with pages | C | ✓ `papers` | |
 | Hints in steps, which know what has been done | R, T | ✓ | |
 | What happened before, when one comes back after a while | R | ✓ `recap`, after half a day | |
+| A picture behind the opening screen, or the game itself | By script, or a place like any other | ✓ `cover`. Without it the opening screen is a plain page with the settings open | |
 | A last page, and who has made the game | By script, or a place like any other. Many games have the credits on the opening screen too, and players do not like it when they [can not be skipped](https://giantbomb.com/wiki/Concepts/Unskippable_Credits) | ✓ `ending` and `credits` | |
 | Rewards for finding things | V, T | ✓ `rewards` | |
 | Clocks | All. They stand still while the game does | ✓ `clocks` | |

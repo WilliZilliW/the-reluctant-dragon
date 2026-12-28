@@ -1552,6 +1552,15 @@ html:not(.still) .captions .more {
   animation: none;
 }
 
+/* The button that changes the look has the corner. Whoever compares looks wants to do it in a scene as well. */
+.stage:has(.hud-look:not([hidden])) .skip {
+  top: calc(32 * var(--u) + max(44px, calc(84 * var(--u))));
+}
+
+.stage:has(.hud-look:not([hidden])) .notices {
+  top: calc(44 * var(--u) + max(44px, calc(84 * var(--u))) + max(44px, calc(60 * var(--u))));
+}
+
 /* Small messages in the corner. */
 .notices {
   position: absolute;
@@ -1773,6 +1782,98 @@ html {
   height: max(44px, calc(70 * var(--u)));
   font-size: 1.8em;
   line-height: 1;
+}
+
+/* The opening screen over a picture. The words stand at the side, on a shade that is dark enough to read on. */
+
+.covered {
+  --away: to right;
+  isolation: isolate;
+  place-items: center start;
+  background: none;
+}
+
+.covered::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(var(--away), rgb(0 0 0 / 82%), rgb(0 0 0 / 66%) 40%, transparent 72%);
+}
+
+.covered.words-right {
+  --away: to left;
+  place-items: center end;
+}
+
+/* The picture lies under the shade of its panel. */
+.covered > div:has(> .cover) {
+  display: contents;
+}
+
+.covered .cover {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.covered .sheet {
+  width: min(56%, 30em);
+  min-width: 0;
+  max-height: 100%;
+  background: none;
+  border: none;
+  text-shadow: 0 0 0.4em rgb(0 0 0 / 80%);
+}
+
+.covered h1 {
+  font-size: 3.2em;
+  line-height: 1.1;
+}
+
+.covered .tagline {
+  color: inherit;
+}
+
+.covered .start {
+  position: static;
+  flex-direction: column;
+  align-items: start;
+  gap: 0.6em;
+  background: none;
+}
+
+.covered .main {
+  min-width: 11em;
+  background: rgb(20 17 14 / 70%);
+  text-align: start;
+}
+
+.covered .saved-games,
+.covered .levels {
+  margin: 0.8em 0;
+}
+
+.covered details {
+  margin-top: 0.4em;
+}
+
+.covered summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+}
+
+.covered summary::before {
+  content: "\25b8";
+}
+
+.covered details[open] > summary::before {
+  content: "\25be";
 }
 
 /* The last page, and who has made it. */

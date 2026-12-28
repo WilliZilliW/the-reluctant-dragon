@@ -199,7 +199,8 @@ export const attic: GameDef<AtticFlags> = {
       label: id,
       kind: 'act' as const,
       click: (t: Parameters<GameDef<AtticFlags>['useAnything']>[0]) =>
-        t.solved(id) ? t.say('That is done.') : t.puzzle(id),
+        // One that has been solved can still be looked at.
+        t.solved(id) && id !== 'chest' ? t.say('That is done.') : t.puzzle(id),
     })),
     {
       id: 'corner',

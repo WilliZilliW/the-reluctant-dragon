@@ -37,6 +37,8 @@ export interface SettingsOptions {
   pad?: string;
   /** On the opening screen a long list is shut, and only the languages are in sight. */
   short?: boolean;
+  /** Shut also when there are few. */
+  folded?: boolean;
 }
 
 /** The settings, used both on the opening screen and during the game. */
@@ -48,6 +50,7 @@ export function settingsForm({
   keys,
   pad,
   short,
+  folded = false,
 }: SettingsOptions): HTMLElement {
   const { word } = tongue;
   const has = (name: keyof Settings) => only.includes(name);
@@ -168,7 +171,9 @@ export function settingsForm({
     'div',
     {},
     languages && el('div', { class: 'settings' }, languages),
-    many ? el('details', { class: 'more-settings' }, el('summary', {}, word('settings')), all) : all,
+    many || folded
+      ? el('details', { class: 'more-settings' }, el('summary', {}, word('settings')), all)
+      : all,
   );
 }
 

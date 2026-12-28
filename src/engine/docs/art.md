@@ -42,7 +42,7 @@ export const plan: ArtPlan = {
 ```
 
 - **`style`** is the same for every picture: with what it is painted, how the lines and the edges are, how much detail there is. The light goes into `light`. Name materials and qualities, never a living artist or a studio.
-- **`draw`** is the place in simple shapes, 1920 x 1080 or larger. It decides everything that matters for the game: where things are, how large they are, what is light and what is dark. Draw every thing that can be clicked, and nothing that looks as if it could be and can not. The painter adds leaves, stones and light by itself.
+- **`draw`** is the place in simple shapes, 1920 x 1080 or larger. It decides everything that matters for the game: where things are, how large they are, what is light and what is dark. Draw every thing that can be clicked, and nothing that looks as if it could be and can not. Where faces have to be, so that no text lies over them, is told in stage 7 of the guide. The painter adds leaves, stones and light by itself.
 - **`words`** tell what the shapes are, from the back to the front. What is not told is guessed.
 - **`layers`** stand in front of people. They are cut out of the same painting, with the outline that you draw.
 - **`things`** come and go: what can be taken, a door that opens. The place is painted without them. Name them like their hotspots, and they are seen as long as the hotspot can be clicked.
@@ -54,8 +54,8 @@ export const plan: ArtPlan = {
 
 Every position is painted as a whole picture of its own. That gives natural shoulders, folds and hands. But whoever paints a figure thirty times paints thirty people: a pocket goes, a button comes, the nose grows (V1). This is what holds them together:
 
-- **The drawing shows every detail.** Whatever is not drawn is invented anew each time. So the body in `figures` is not only a coat and a head: it has each button, each pocket with its flap, the collar, the cuffs, the ears, the parting of the hair and the patch on the knee, in clear colours with a dark line round them. Each hangs on its part, so it is in the right place in every position by itself. Give `dressed` a function of your own that draws what `plain` draws and the details over it.
-- **`details` of the film names them one by one**, with number, place and colour: `three brass buttons down the front of the jacket`. Only what is there belongs in it. `no pocket on the chest` brought a pocket on the chest, `plain smooth wool on the chest` says the same without naming one. `sources` tells when the words of a plan have such a trap in them.
+- **The drawing shows every detail.** Whatever is not drawn is invented anew each time. So the body in `figures` is not only a coat and a head: it has each button, each pocket with its flap, the collar, the cuffs, the ears, the parting of the hair and the patch on the knee, in clear colours with a dark line round them. Each hangs on its part, so it is in the right place in every position by itself. Give `dressed` a function of your own that draws what `plain` draws and the details over it. Look at the drawing from every side with `npm run art -- see`: a book in a pocket that the sleeve covers from the side is painted away there. With several looks out of one drawing look at every figure in every one of them, because two parts that lie side by side may have become the same colour.
+- **`details` of the film names them one by one**, with number, place and colour: `three brass buttons down the front of the jacket`. Only what is there belongs in it. `no pocket on the chest` brought a pocket on the chest, `plain smooth wool on the chest` says the same without naming one. `sources` tells when the words of a plan have such a trap in them. Say also of which garment something is, of which colour and how far it goes: `a cuff with one brass button at the end of each sleeve` was the cuff of the jacket as long as the arm hung down, and the white one of the shirt as soon as it was stretched out.
 - **The first sheet decides how somebody looks**: from the side, from the front and from behind. Look at it for a long time, and paint it again until it is right. The figure from it stands on every further sheet, finished, beside the ones that are to be painted.
 - **Only a few figures come on a sheet**, as large as they go. What is only a few pixels large is painted as it comes.
 - **Every face is painted from the same finished head**, and the words ask for nothing but another expression. Of what comes back only the brows, the eyes, the mouth and the skin round them are taken. The hair, the nose, the ears and the outline are those of the calm one in every mood.
@@ -91,6 +91,7 @@ While you draw somebody, `npm run art -- see hero rest walk-3 rest~cross~a rest/
 - `look/film-….png` has the person in many positions and moods. Is it the same person in all of them? Are there two hands with five fingers? Can the moods be told apart in this size?
 - `look/same-….png` has one part in a row, upright, out of every position. Red frames are round what one of them has lost, yellow ones round what only that one has. The tool sees large things better than small ones: go through it yourself from the hair to the shoes, one row at a time, and count the buttons.
 - `look/faces-….png` has every face on its body, one mood in a row. Is the feeling the one that was asked for, and does nothing but the face change from one to the next? Is the neck whole?
+- In the game: move the pointer from side to side. The picture moves a little, what is close more than what is far away, and the ground goes with whoever stands on it. `look: { lean: [0, 0] }` stops it.
 - In the game: press F2. Hotspots shows whether everything is still where the rules think it is. Walk everywhere: the feet must be on the ground, and the hero as large as the doors.
 
 ### 4. Mend
@@ -99,7 +100,7 @@ In this order, from the cheapest to the dearest:
 
 1. Another `seed`. The same words give another picture. `npm run art -- again place-mill` puts the old one into `turned-down/`, to compare, and `paint.py` takes the next seed by itself.
 2. Words. Say what it is, not what it is not: "an empty kennel, dark inside" works, "no dog" often brings a dog. And do not compare: "a head like that of a horse" gave a dragon a mane. Say how many paths there are and where they end, or one more comes.
-3. The drawing. What is drawn clearly is painted clearly. More contrast, more detail in one place, a missing shadow.
+3. The drawing. What is drawn clearly is painted clearly. More contrast, more detail in one place, a missing shadow. And an edge stays an edge: clover that was drawn as an oval came back as a flower bed with a border. Draw what grows, smokes or melts as many small spots that get fewer to the outside, and let a path fade out instead of ending in a point.
 4. The painting itself, with code or by hand: paint over a mistake in `paintings/` with the colours that are round it. For the first sheet of somebody this is worth the most, because every other one is painted beside it. A painter put a pocket on the chest of a jacket whatever the words were: cloth from beside it, laid over the pocket with a soft edge, took it away in all of them.
 
 A painter also puts a grey shadow under feet. `cut` leaves it out, as long as the shoes have a darker outline, and finds somebody who was painted a little beside their place.
@@ -121,7 +122,7 @@ A place, a person or a thing that has no painting yet is still drawn by the engi
 
 ## Drawn by code
 
-`plain` in `view/plain.ts` draws the bodies in flat colours and shows how a part gets its drawing. A game that draws its own people gives a function of the same kind to `dressed`: it gets a canvas, the part and its box, and draws. Look at a figure in every movement on one page before you go on to the next one.
+`plain` in `view/plain.ts` draws the bodies in flat colours and shows how a part gets its drawing. A game that draws its own people gives a function of the same kind to `dressed`: it gets a canvas, the part and its box, and draws. Look at a figure in every movement on one page before you go on to the next one. What sticks out of a part, such as a long nose, a hat or a bag, needs `room` on its bone, or it is cut off at the edge. `eachBone` in `core/body.ts` gives it from every side.
 
 What makes such a figure look cheap: circles and straight tubes where a body has weight, the same line everywhere, one flat colour without a shadow, a face without a skull, hands like mittens. What helps: a clear outline that tells who it is even in black, one large, one middling and one small shape, clothes that say something, and a lighter and a darker side.
 
@@ -140,4 +141,6 @@ Learned with FLUX.2 klein 4B. Other models differ, so try one place and one pers
 - "Keep the composition and every single thing exactly where it is, with the same size, shape and colour" is needed every time. The tool adds it.
 - Broad colours drift towards the favourites of the model. `keep` brings them back towards the drawing.
 - The model reads the drawing more than the words. If they disagree, the drawing wins.
+- Name a thing once. Eight sheep were drawn and named, and "with the sheep alone on it" further down brought two more.
+- A flat look keeps the outlines to the pixel, but not the tones: three greens for near, middle and far grass came back as one. Where the tones carry the depth, look at them first, and raise `keep` or draw a line between them.
 - Letters come out as nonsense. Leave signs empty, and write on them in the game.

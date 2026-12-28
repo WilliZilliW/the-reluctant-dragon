@@ -80,21 +80,36 @@ export const incompetech = (title: string): Recording => ({
   file: `https://incompetech.com/music/royalty-free/mp3-royaltyfree/${encodeURIComponent(title)}.mp3`,
 });
 
+/** A name out of an address. One that was never an address can have a per cent sign of its own. */
+const readable = (name: string): string => {
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return name;
+  }
+};
+
 /** The one of these files that is meant. The name can go on after what the plan says, but not with another number. */
 export const fileOf = ({ file }: Recording, files: string[]): string | undefined => {
-  const name = decodeURIComponent(file.slice(file.lastIndexOf('/') + 1));
+  const name = readable(file.slice(file.lastIndexOf('/') + 1));
   return files.includes(name)
     ? name
     : files.find((one) => one.startsWith(name) && !/^\d/.test(one.slice(name.length)));
 };
+
+/** Not `Math.max(...)`: that takes no list as long as that of a long recording. */
+const highest = (all: readonly number[]): number =>
+  all.reduce((a, b) => Math.max(a, b), Number.NEGATIVE_INFINITY);
 
 /** How loud it is every ten milliseconds, in decibels. */
 export function levels(whole: Stereo): number[] {
   const long = RATE / 100;
   return Array.from({ length: Math.ceil(whole[0].length / long) }, (_, n) => {
     const power = whole.map((side) => {
-      const some = side.subarray(n * long, (n + 1) * long);
-      return some.reduce((sum, x) => sum + x * x, 0) / some.length;
+      const end = Math.min((n + 1) * long, side.length);
+      let sum = 0;
+      for (let i = n * long; i < end; i++) sum += (side[i] as number) ** 2;
+      return sum / (end - n * long);
     });
     return 10 * Math.log10(Math.max(...power, 1e-12));
   });
@@ -106,7 +121,7 @@ export function levels(whole: Stereo): number[] {
  */
 export function momentsIn(whole: Stereo, apart = 0.12): [from: number, to: number][] {
   const all = levels(whole);
-  const loud = Math.max(...all);
+  const loud = highest(all);
   if (loud < -90) return [];
   const still = all.toSorted((a, b) => a - b)[Math.floor(all.length / 10)] as number;
   // Well above the hiss of the room, but what is only a little softer than the rest is never taken for silence.
@@ -120,7 +135,7 @@ export function momentsIn(whole: Stereo, apart = 0.12): [from: number, to: numbe
   });
   // A click of the machine is no step.
   return found.filter(
-    ([from, to]) => Math.max(...all.slice(Math.round(from * 100), Math.round(to * 100))) > loud - 30,
+    ([from, to]) => highest(all.slice(Math.round(from * 100), Math.round(to * 100))) > loud - 30,
   );
 }
 
@@ -135,7 +150,7 @@ export function blowsIn(whole: Stereo, apart = 0.35): [from: number, to: number]
     const near = sharp.slice(Math.max(0, n - 2), n + 3);
     return 10 * Math.log10(near.reduce((sum, level) => sum + 10 ** (level / 10), 0) / near.length);
   });
-  const loud = Math.max(...all);
+  const loud = highest(all);
   const far = Math.round(apart * 100);
   const peaks: number[] = [];
   for (const n of all.map((_, n) => n).sort((a, b) => (all[b] as number) - (all[a] as number))) {

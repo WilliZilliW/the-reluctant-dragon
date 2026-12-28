@@ -95,6 +95,8 @@ const PATIENCE = { tries: 3, seconds: 120 };
 const PATIENCE_FOR_GAPS = { tries: 12, seconds: 600 };
 /** How long a letter that has been written wrong is seen to be so. */
 const SHAKES = 500;
+/** How far two fingers have to roll for one step, in pixels. A step of a wheel is further than that. */
+const ROLL = 50;
 
 /** The puzzle that is open: a table in the middle of the picture. The lines that are said come below it. */
 export class PuzzleBoard<F extends Flags> {
@@ -103,7 +105,7 @@ export class PuzzleBoard<F extends Flags> {
   private drawn?: Drawn;
   private state?: Readonly<GameState<F>>;
   /** How long each puzzle has been open, in seconds. */
-  private readonly spent: Record<string, number> = {};
+  private readonly spent = new Map<string, number>();
   private passing?: HTMLButtonElement;
   /** Tells in words what has moved, for those who can not see it. */
   private readonly told = el('p', { class: 'told', role: 'status' });
@@ -154,10 +156,17 @@ export class PuzzleBoard<F extends Flags> {
       this.place?.focus({ preventScroll: true });
   }
 
+  /** Another game begins. Nothing in it has been tried yet. */
+  forget(): void {
+    this.spent.clear();
+    this.lookedUp.clear();
+  }
+
   /** Called in every frame while the player can do something here. */
   step(ms: number): void {
     if (this.open === undefined) return;
-    this.spent[this.open] = (this.spent[this.open] ?? 0) + ms / 1000;
+    if (this.isDone) return;
+    this.spent.set(this.open, (this.spent.get(this.open) ?? 0) + ms / 1000);
     this.drawn?.step?.(ms);
     this.offerPass();
   }
@@ -170,6 +179,7 @@ export class PuzzleBoard<F extends Flags> {
 
   /** A number on the keyboard. False if it means nothing here. */
   press(number: number): boolean {
+    if (this.isDone) return false;
     this.drawn?.press?.(number);
     return this.drawn?.press !== undefined;
   }
@@ -199,6 +209,11 @@ export class PuzzleBoard<F extends Flags> {
 
   private get puzzle(): PuzzleDef<F> {
     return this.puzzles[this.open as string] as PuzzleDef<F>;
+  }
+
+  /** It has been solved before, and is only looked at. */
+  private get isDone(): boolean {
+    return this.open !== undefined && this.state?.puzzles[this.open]?.done === true;
   }
 
   /** The player writes something in it. */
@@ -236,13 +251,13 @@ export class PuzzleBoard<F extends Flags> {
   /** Whoever is stuck for long, or has tried often, can go on without it. */
   private offerPass(): void {
     const id = this.open as string;
-    // Nobody has to get past something that is never solved.
-    if (!isSolvable(this.puzzle)) return;
+    // Nobody has to get past something that is never solved, or has been.
+    if (!isSolvable(this.puzzle) || this.isDone) return;
     const usual = 'gaps' in this.puzzle ? PATIENCE_FOR_GAPS : PATIENCE;
     const { tries, seconds } = { ...usual, ...this.puzzle.patience };
     const tried = this.state?.puzzles[id]?.tried ?? 0;
     const now =
-      tried >= tries || (this.spent[id] ?? 0) >= seconds || ('word' in this.puzzle && this.noLetters);
+      tried >= tries || (this.spent.get(id) ?? 0) >= seconds || ('word' in this.puzzle && this.noLetters);
     if (this.passing?.hidden && now) this.passing.hidden = false;
   }
 
@@ -250,9 +265,10 @@ export class PuzzleBoard<F extends Flags> {
     const { puzzle, tongue, events } = this;
     const { word } = tongue;
     const { title, text, kind = '', size, picture, tries, pass } = puzzle;
-    this.told.textContent = '';
+    const { isDone } = this;
+    this.told.textContent = isDone ? word('puzzleSolved') : '';
     this.drawn = this.drawInside(id);
-    const table = el('div', { class: 'table' }, this.drawn.root);
+    const table = el('div', { class: 'table', inert: isDone }, this.drawn.root);
     if (size) {
       table.classList.add('sized');
       table.style.setProperty('--w', String(size.w));
@@ -277,14 +293,19 @@ export class PuzzleBoard<F extends Flags> {
       el('h2', {}, this.say(title)),
       text !== undefined && el('p', { class: 'text' }, ...tongue.write(this.say(text))),
       table,
-      this.drawn.below,
-      el(
-        'div',
-        { class: 'below' },
-        ready !== undefined &&
-          el('button', { type: 'button', class: 'main ready', click: () => events.ready() }, this.say(ready)),
-        this.passing,
-      ),
+      !isDone && this.drawn.below,
+      !isDone &&
+        el(
+          'div',
+          { class: 'below' },
+          ready !== undefined &&
+            el(
+              'button',
+              { type: 'button', class: 'main ready', click: () => events.ready() },
+              this.say(ready),
+            ),
+          this.passing,
+        ),
       this.told,
       el(
         'button',
@@ -293,7 +314,9 @@ export class PuzzleBoard<F extends Flags> {
       ),
     );
     this.root.replaceChildren(box);
-    const first = box.querySelector<HTMLElement>('.table :is(button, input):not(:disabled)');
+    const first = box.querySelector<HTMLElement>(
+      isDone ? '.close' : '.table :is(button, input):not(:disabled)',
+    );
     if (byKeyboard || this.isWritten) first?.focus({ preventScroll: true });
     this.place = first ?? undefined;
   }
@@ -332,6 +355,7 @@ export class PuzzleBoard<F extends Flags> {
       this.told.textContent = moved.join(', ');
       this.events.arrange(next);
     };
+    let rolled = 0;
     const faces = dials.map((dial, i) => {
       const face = el('button', {
         type: 'button',
@@ -350,7 +374,12 @@ export class PuzzleBoard<F extends Flags> {
         },
         wheel: (event: WheelEvent) => {
           event.preventDefault();
-          turn(i, event.deltaY > 0 ? 1 : -1);
+          // A wheel comes in large steps, and two fingers in very many small ones.
+          rolled = Math.sign(event.deltaY) === Math.sign(rolled) ? rolled + event.deltaY : event.deltaY;
+          const far = event.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? ROLL : 1;
+          if (Math.abs(rolled) < far) return;
+          turn(i, rolled > 0 ? 1 : -1);
+          rolled = 0;
         },
         pointerenter: () => this.events.point(names[i]),
         pointerleave: () => this.events.point(undefined),
@@ -442,13 +471,12 @@ export class PuzzleBoard<F extends Flags> {
       events.arrange(next as Plain);
     };
     const lay = (one: string, place: string | undefined) => {
-      // What is right already is in nobody's way, and stays.
-      const there = Object.keys(at).find((other) => at[other]?.in === place && place !== undefined);
       hold(undefined);
-      if (settled(one) || (there && there !== one && settled(there) && !spare.includes(place as string)))
-        return;
-      if (at[one]?.in === place) return;
-      move(layPiece(at, one, place, spare), one);
+      if (settled(one) || at[one]?.in === place) return;
+      // What is right already is in nobody's way, and stays. So does what can not be taken.
+      const fixed = Object.keys(at).filter((other) => settled(other) || puzzle.pieces[other]?.stays);
+      const next = layPiece(at, one, place, spare, fixed);
+      if (next !== at) move(next, one);
     };
     const turn = (one: string, step = 1) => {
       const { turns } = puzzle.pieces[one] ?? {};

@@ -88,6 +88,8 @@ export const recordingsIn = ({ sounds = {}, music = {} }: SoundPlan): [name: str
 /** What is to be made. `there` tells whether somebody has fetched a recording. Without it the draft is made, if there is one. */
 export function soundJobs(plan: SoundPlan, there: (one: Recording) => boolean = () => true): SoundJob[] {
   const jobs: SoundJob[] = [];
+  const twice = Object.keys(plan.music ?? {}).filter((name) => plan.sounds?.[name]);
+  if (twice.length > 0) throw new Error(`Both a sound and a piece of music: ${twice.join(', ')}`);
   for (const [name, sound] of Object.entries(plan.sounds ?? {})) {
     const { is, variants = 1, seed = 1, words } = sound;
     const background = (one: unknown) => typeof one === 'string' && one in ALWAYS;
@@ -96,7 +98,7 @@ export function soundJobs(plan: SoundPlan, there: (one: Recording) => boolean = 
     const lufs = sound.lufs ?? LOUD[bus];
     if (isRecording(is) && there(is)) {
       const { cuts, fade, overlap } = sound;
-      const count = cuts?.length ?? 1;
+      const count = cuts?.length || 1;
       for (let which = 0; which < count; which++)
         jobs.push({
           name: count > 1 ? `${name}-${which + 1}` : name,
@@ -112,7 +114,7 @@ export function soundJobs(plan: SoundPlan, there: (one: Recording) => boolean = 
     const drawn = isRecording(is) ? sound.draft : is;
     if (!drawn) continue;
     // As many as there will be of the recording, so that the game has the same names.
-    const count = isRecording(is) ? (sound.cuts?.length ?? 1) : variants;
+    const count = isRecording(is) ? sound.cuts?.length || 1 : variants;
     for (let i = 0; i < count; i++)
       jobs.push({
         name: count > 1 ? `${name}-${i + 1}` : name,

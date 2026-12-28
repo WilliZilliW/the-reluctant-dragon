@@ -61,6 +61,19 @@ const LOOK = `(() => {
     if (b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1) found.push('outside the window: ' + words);
     if (e.matches('button') && Math.min(b.width, b.height) < 43.5) found.push('too small to hit: ' + words);
   }
+  // A talk is with somebody, so one wants to see their face, and that of whoever listens.
+  const stage = document.querySelector('.stage').getBoundingClientRect();
+  const texts = [...document.querySelectorAll('.captions .line:not([hidden]), .options button, .topics .chip')].filter(seen);
+  for (const { id, x, y, w, h } of running.panels.open || running.state.puzzle !== null ? [] : running.picture.figures.heads) {
+    const [a, b] = [running.toPixels({ x, y }), running.toPixels({ x: x + w, y: y + h })];
+    const whole = (b.x - a.x) * (b.y - a.y);
+    const over = texts.map((e) => e.getBoundingClientRect()).reduce((sum, t) => {
+      const across = Math.min(t.right - stage.left, b.x) - Math.max(t.left - stage.left, a.x);
+      const down = Math.min(t.bottom - stage.top, b.y) - Math.max(t.top - stage.top, a.y);
+      return sum + Math.max(across, 0) * Math.max(down, 0);
+    }, 0);
+    if (over > whole * 0.2) found.push('the text lies over the face of ' + id);
+  }
   if (running.busy || running.panels.open || running.state.talk || running.state.puzzle !== null || running.state.box !== null) return found;
   for (const e of document.querySelectorAll('.hotspots [data-id]')) {
     const b = e.getBoundingClientRect();

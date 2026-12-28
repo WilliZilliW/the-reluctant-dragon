@@ -1,6 +1,7 @@
 import { readingTime } from '../core/length';
 import type { Line } from '../core/types';
 import { el, keyed, spoken } from './dom';
+import { afterSeen } from './seen';
 
 /** Milliseconds in which a second click still belongs to the first one, so that it does not skip what nobody has read. */
 export const SAME_CLICK = 350;
@@ -80,7 +81,7 @@ export class Captions {
     this.topics,
   );
   private next?: () => void;
-  private readTimer = 0;
+  private stopReading?: () => void;
   private since = 0;
   private lasts = 0;
   private head?: Shown['head'];
@@ -113,7 +114,7 @@ export class Captions {
   advance(): boolean {
     const next = this.next;
     this.next = undefined;
-    window.clearTimeout(this.readTimer);
+    this.stopReading?.();
     if (!next) return false;
     this.more.hidden = true;
     this.line.classList.remove('waits');
@@ -294,12 +295,9 @@ export class Captions {
   }
 
   private goOnLater(ms: number): void {
-    this.readTimer = window.setTimeout(() => {
-      // Nobody reads a page that is not on the screen.
-      if (document.hidden)
-        document.addEventListener('visibilitychange', () => this.next && this.goOnLater(ms), { once: true });
-      else this.advance();
-    }, ms);
+    this.stopReading?.();
+    // Nobody reads a page that is not on the screen, and a voice stands still as well.
+    this.stopReading = afterSeen(ms, () => this.advance());
   }
 
   private put(shown: Shown, waits: boolean): void {

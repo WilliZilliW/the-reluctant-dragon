@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { Camera } from './camera';
 import { Figures } from './figures';
 import { Layers, largestTexture } from './layers';
-import type { Look, Picture } from './look';
+import { LEAN, type Look, type Picture } from './look';
 import { STAGE_HEIGHT, STAGE_WIDTH } from './stage-size';
 
 export * from './look';
@@ -46,7 +46,8 @@ class Sheet {
           set('uDark', screen.veiled ? 0 : screen.darkness);
           const { x, y, w, h } = screen.camera.box;
           set('uStage', [this.size.w, this.size.h]);
-          set('uSeen', [x / this.size.w, y / this.size.h, w / this.size.w, h / this.size.h]);
+          // In a picture on the graphics card the height is counted from below.
+          set('uSeen', [x / this.size.w, 1 - (y + h) / this.size.h, w / this.size.w, h / this.size.h]);
           for (const [key, value] of Object.entries(look.uniforms(screen.seconds))) set(key, value);
         },
       },
@@ -90,7 +91,6 @@ class Sheet {
   }
 }
 
-const LEAN: [number, number] = [12, 5];
 /** In front of everything that stands somewhere on the stage. */
 const FOREMOST = 1e6;
 
@@ -111,6 +111,10 @@ export class PictureScene extends Phaser.Scene {
   private current?: Picture;
   private generation = 0;
   private fades = new Set<{ step: (ms: number) => boolean; done: () => void }>();
+  /** Everything is there at once, because the player has gone on. */
+  private hurried = false;
+  /** How often the picture has changed. */
+  private changes = 0;
   /** Those who move, and what stands in front of the picture. A game without them has nothing of them on the screen. */
   figures!: Figures;
   private layers!: Layers;
@@ -173,6 +177,7 @@ export class PictureScene extends Phaser.Scene {
     this.layers.size = size;
     this.figures.stageHeight = size.h;
     if (this.front.key === picture.key) return;
+    const change = ++this.changes;
     const layers = this.layers.show(picture.layers ?? [], this.front.key === '' ? 0 : ms);
     if (ms <= 0 || this.front.key === '') {
       this.front.draw(picture);
@@ -185,10 +190,13 @@ export class PictureScene extends Phaser.Scene {
     back.opacity = 1;
     this.children.bringToTop(front.shader);
     await this.tween(ms, (t) => {
-      front.opacity = t;
+      // Another picture may have come in between.
+      if (change === this.changes) front.opacity = t;
     });
-    front.opacity = 1;
-    back.opacity = 0;
+    if (change === this.changes) {
+      front.opacity = 1;
+      back.opacity = 0;
+    }
     await layers;
   }
 
@@ -204,7 +212,7 @@ export class PictureScene extends Phaser.Scene {
 
   /** Runs a function every frame with a value from 0 to 1. */
   tween(ms: number, step: (t: number) => void): Promise<void> {
-    if (ms <= 0) {
+    if (ms <= 0 || this.hurried) {
       step(1);
       return Promise.resolve();
     }
@@ -220,6 +228,17 @@ export class PictureScene extends Phaser.Scene {
         done,
       });
     });
+  }
+
+  /** Ends all that is on its way, and whatever begins while this is so. */
+  hurry(on: boolean): void {
+    this.hurried = on;
+    if (!on) return;
+    for (const fade of [...this.fades]) {
+      fade.step(Number.POSITIVE_INFINITY);
+      this.fades.delete(fade);
+      fade.done();
+    }
   }
 
   /** What is on the screen now, as a small picture. Undefined if the browser does not give it. */
@@ -299,7 +318,8 @@ export class PictureScene extends Phaser.Scene {
     const [leanX, leanY] = this.look?.lean ?? LEAN;
     const offset = (near: number): [number, number] => [
       -this.pan[0] * leanX * near - this.shake[0],
-      -this.pan[1] * leanY * near - this.shake[1],
+      // The picture is shaken in the measure of the graphics card, from below.
+      -this.pan[1] * leanY * near + this.shake[1],
     ];
     this.layers.move(offset, this.camera.box);
     this.figures.step(ms, offset);

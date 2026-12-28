@@ -22,26 +22,30 @@ export interface Colours {
   rider?: Colours;
 }
 
-/** Gives a body its drawings, and makes it something that a game can show. */
+/**
+ * Gives a body its drawings, and makes it something that a game can show. What is drawn outside the box of a part is cut off,
+ * unless the part has `room`: `eachBone(person(), (one) => (one.id === 'head' ? { ...one, room: 16 } : one))`.
+ */
 export function dressed(body: Body, draw: DrawBone, density = 2, view: View = 'side'): DrawnPuppet {
   const { bones, sides, ...rest } = body;
   return {
     ...rest,
-    parts: bones.map(({ box, shows, ...part }) => ({
+    parts: bones.map(({ box, shows, room = 0, ...part }) => ({
       ...part,
       drawings: Object.fromEntries(
         shows.map((name) => {
           const canvas = document.createElement('canvas');
-          canvas.width = Math.max(1, Math.ceil(box.w * density));
-          canvas.height = Math.max(1, Math.ceil(box.h * density));
+          canvas.width = Math.max(1, Math.ceil((box.w + room * 2) * density));
+          canvas.height = Math.max(1, Math.ceil((box.h + room * 2) * density));
           const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
           ctx.scale(density, density);
-          draw(ctx, { box, shows, ...part }, name, view);
+          ctx.translate(room, room);
+          draw(ctx, { box, shows, room, ...part }, name, view);
           return [
             name,
             {
               source: canvas,
-              joint: [box.joint[0] * density, box.joint[1] * density] as [number, number],
+              joint: box.joint.map((at) => (at + room) * density) as [number, number],
               density,
             },
           ];

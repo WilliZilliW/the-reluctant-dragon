@@ -4,7 +4,7 @@ What each version means for a game that uses the engine. Newest first.
 
 ## Not yet a version
 
-The first two steps of [docs/roadmap.md](docs/roadmap.md) and most of the third: things and what one does with them, places and people, talk, words, sounds and saves. A game that uses none of it has to change nothing but the calls of `canCombine`, and its own tests if they read the texts of answers: those can now be functions.
+Nearly all of [docs/roadmap.md](docs/roadmap.md): what players know from other adventures, and the way from a book to a game with its tools. A game that uses none of it has to change nothing but the calls of `canCombine`, and its own tests if they read the texts of answers: those can now be functions.
 
 What a player of an older game can notice: a click on nothing is answered with a small ring, a hero who is told to go somewhere else on the way does not stop first, and the name beside the cursor tells about the right button in a game that has `look`. The settings have more rows and stand in groups, the keys can be changed, a scene of more than three lines has a button that skips all of it, and Escape pressed twice does the same.
 
@@ -43,6 +43,7 @@ What a player of an older game can notice: a click on nothing is answered with a
 - New: `solid` figures are walked around, and those who `yields` step aside.
 - New: `move` of a `stand` is what the hero does there with the hands. The thing happens at the moment `at` of the move.
 - New: `lights` and `tint` of a floor colour whoever stands there.
+- New: `groundedLook` in `view/look.ts`, for finished pictures: when the picture leans after the pointer, the ground goes with the feet on it. `painted` uses it. With `plainLook` the ground stands still, as before.
 - New: the hero walks after the pointer while the button is held down on the ground.
 - New: `way` of a hotspot turns the arrow of an exit.
 - New: `pixels` of a look keeps drawings of large square pixels sharp.
@@ -72,6 +73,9 @@ What a player of an older game can notice: a click on nothing is answered with a
 
 - New: `music` in `Presentation` tells what is played in each state. It is streamed, changes softly, goes on where it was or begins anew, and has a volume of its own.
 - New: `bar` of a sound with music tells where it may go over into another: it waits for the end of the bar. `along` goes on from the same place in the tune, for the same music on other instruments.
+- Fixed: `loops` that give another sound in every place, as in the example of `docs/sound.md`, did not get past TypeScript.
+- Fixed: the sounds of a scene that is skipped were all heard at once. Now none of them is, and when a click cuts a cue short, only the first one after it.
+- Fixed: on a slow computer the same tune on other instruments came in half a second late. It catches up while it can hardly be heard.
 - Fixed: on a busy computer music could change beside the bar. It looks again where the tune is when the time is up.
 - New: `voices` for lines. The mouth follows the voice, the text stays as long as it lasts, and everything else is quieter meanwhile. Whoever wants to can put away the text of what is heard.
 - New: `steps` tells what the feet sound like on each ground. `lands` of a puppet tells when a foot comes down.
@@ -95,11 +99,10 @@ What a player of an older game can notice: a click on nothing is answered with a
 ### Puzzles
 
 - New: `puzzles` in the rules, and `turn.puzzle` opens one. There are eight kinds. `dials` are turned: numbers of a lock, levers, switches, also such that turn others with them. A `word` is written. `pieces` are carried or dragged to their `places`, and turned. `timing` stops something at the right moment. `gaps`, `keys` and `finds` are told of below. An `own` puzzle has the rules and the drawing of the game, in `puzzles` of the `Presentation`.
-- New: a puzzle that is left stands as it was when the player comes back, also after a save. `turn.solved` tells whether it has been solved.
+- New: a puzzle that is left stands as it was when the player comes back, also after a save. `turn.solved` tells whether it has been solved. One that has been solved can still be opened to look at it, and `turn.puzzle(id, true)` opens it as new, like a lock that somebody has shut again.
 - New: after three tries in vain or two minutes a button goes past a puzzle. `patience` changes the numbers, `pass` the words and `passed` what happens then.
 - New: everything in a puzzle can be done with clicks, a finger, the keyboard and a gamepad. A word can be put together from letters on the screen. Without a hurry, a thing that has to be stopped waits where it has to be stopped.
 - New: `puzzleFaults` in `core/puzzle.ts` finds puzzles that can not be solved or are solved from the start, and `puzzlesTooSmall` in `view/targets.ts` finds parts that are too small. `explore` solves and passes them.
-
 - New: `keys` for bells, pianos and rows of buttons. What has been played stands above them, the last tune can be heard again, and the number keys press them.
 - New: `finds` for registers and telephones: any number of words that lead somewhere, and none that solves it. `others` does the same for the other kinds.
 - New: every puzzle can open a conversation, and goes on when it is over.
@@ -136,12 +139,14 @@ What a player of an older game can notice: a click on nothing is answered with a
 - New: `node src/engine/tools/art.mjs sources` and `cut` make the pictures of a game in any style, from `art/plan.ts`. The engine draws the places, the people in all their positions and the things in simple shapes, somebody paints over them, and the tool cuts them out and compares them with the plan. `tools/art/paint.py` paints them with a free model on an ordinary computer. `painted` in `view/painted.ts` makes a look out of what was cut, and `iconsOf` the pictures of carried things. [docs/art.md](docs/art.md) tells how.
 - New: figures drawn frame by frame with all moods and mouths. `shotsOf`, `facesOf` and `filmed` in `core/film.ts` make them from the positions of a figure with joints. The head is drawn apart and goes on the body in every position: a drawing can tell with `holds` where a part that hangs on it is. In a pose, `adds` chooses a more exact drawing: `rest` with `cross` and `a` is `rest~cross~a`, and what nobody has drawn is seen without the last word.
 - New: somebody who is painted frame by frame stays the same down to the last button. Every position is painted whole, beside a finished one, from a drawing that shows every detail, and `details` of a film names them. Every face is painted from the same head. `cut` turns each part of all positions upright, lays them side by side and tells where one has lost something or has something of its own. This is rule V1 in [docs/game-design.md](docs/game-design.md). `bare` is for animals. `art.mjs see` shows a figure in any position while it is being drawn, and `art.mjs again` puts a painting aside to have another one. `sources` tells when the words name something that is not to be there, because painters paint it.
+- New: `cover` in the presentation puts a picture, or a place of the game with whoever is in it, behind the opening screen. What one came for stands first, and the settings are one click away. `words` tells on which side the text is. Without it the opening screen is as before.
 - New: `ending` in the presentation is the last page. It comes when the story is `over` and the last line has been read. `credits` tells who has made the game, under the ending and on the opening screen. A game without them is as before.
 - New: `node src/engine/tools/sound.mjs` makes the sounds and the music of a game out of a plan, `art/sounds.ts`, as loud as they should be, in the two formats that browsers need, with a page on which one can listen to all of them. Needs `ffmpeg`. [docs/sound.md](docs/sound.md) tells how. For a draft it calculates them: about fifty ready sounds are in `core/sounds.ts`, the pieces for others in `core/synth.ts`, and tunes are written as text for the instruments in `core/tune.ts`.
 - New: the sounds of a game are recordings. In `art/sounds.ts` a sound `is` a recording with its page, maker and licence, `cuts` take single steps out of a walk, and `overlap` makes a background that goes round. `tools/sound.mjs` loads them, refuses licences with which a game can not be sold or changed, and writes `SOURCES.md`. What is calculated is a `draft` until the recording is there. `tools/find-sound.mjs` looks through Freesound (as FSD50K), Wikimedia Commons and Incompetech, and `soundCredits` gives the lines for the last page. With `--hear` both tools listen, by a free model: the one puts the best recording first, and the other names the sounds of the game that do not sound like their words or are badly recorded. `--moments` finds the single steps of a walk.
 - New: people kneel, lie down and sleep, and animals sleep. Animals speak with their jaws: `talk` of a puppet can have `turns`. `beast(BEASTS.dragon)`, or any other animal with `wings`, flies.
 - New: `missingOnStage` in `view/staged.ts` compares the rules with the presentation: who is to be clicked and is not there, cues and sounds that nobody has made, moves that a body does not have, places where the hero can not stand. `new-game` puts it into the tests of a new game.
 - New: `colours` in `Presentation` for the figures that the engine still draws itself.
+- New: `npm run playtest` names the faces that a text or the answers of a talk lie over.
 - Fixed: somebody who joins the others while the player is in the place is seen at once also when the engine draws them. Of two figures the one in front is clicked. `npm run review` knows what is said as a talk ends, and `npm run playtest` no longer takes a shadow for text that does not fit, or the last page for something in the way.
 - New: `riding(person(), beast(...))` in `core/ride.ts` is somebody on a horse or on any other animal: it goes as the animal goes, and points, waves, feels and speaks as the rider does. Animals can rear up: `rears`.
 - New: a skill for Claude, `.claude/skills/book-to-adventure`, that begins the way from a book to a game.
@@ -149,13 +154,15 @@ What a player of an older game can notice: a click on nothing is answered with a
 - New in the panel behind F2: `in grey` and `out of focus` show whether what matters stands out by light and shape, or only by its colour.
 - New: `situations` in the rules are places in the story by name. `?begin=` and the name in the address begin from there, `situation` does the same in a test, and the panel copies the one that is on the screen as code.
 - New in `tools/browser.mjs`: `type`.
+- Fixed: when a run of `tools/browser.mjs` is stopped or reaches a time limit, its browsers do not go on without it.
 - New: `over` in the rules tells where the story ends. `explore` uses it as the goal when it gets none.
 - New: `node src/engine/tools/review.mjs src/game/game.ts chart.md` reads a whole game by playing it in every order. It draws the puzzle chart, and tells what is never used, where nobody comes to the end, which texts are too long, said twice or missing, where there is no hint, and how many tries end in the same reply. `core/review.ts` and `core/chart.ts` do the same in a test.
 - New: `node src/engine/tools/playthrough.mjs src/game/game.ts screenshots` plays any game to its end on the screen, with a mouse. After everything it does it compares the screen with the rules, looks whether everything can be hit and read, and takes a picture of every place. A game no longer has to write its own.
 - New: bodies that can already move. `person`, `beast` and `bird` in `core/person.ts` and `core/animals.ts` give the joints and the moves of somebody of any size and shape: people from three sides, also in a gown, animals on four legs, and birds. The feet stay where they stand, however long the legs are. `dressed` in `view/plain.ts` gives them their drawings, and `plain` draws them in flat colours until a game has its own.
+- New: `acts` of `person()` for what only this one does: a yawn, a salute, a deeper bow than everybody's.
+- New: `room` of a bone lets a drawing stick out of its box: a nose, a hat, a bag. `eachBone` in `core/body.ts` changes the bones of a body from every side.
 - New: a part of a puppet has `turn`, how it is turned when nothing bends it, and a move has `flows`, for one that does not stop at each of its positions.
 - New: `stamp` in `view/plain.ts` draws a figure in one position onto any canvas, for a portrait or a sheet.
-
 - New: `tools/try.mjs`, `npm run try` in a new game. It does single things with the mouse, told on the command line, and writes down everything that is said.
 - New: `review` tells how long the text takes, on the shortest way and with a look at everything beside it, and where the replies are that many things share. `core/length.ts` does the first in a test.
 - New: `leave` of `explore` for what is not to be tried. If there are too many states, the error names what makes the most of them.
@@ -176,6 +183,17 @@ What a player of an older game can notice: a click on nothing is answered with a
 - Fixed: a keyboard player who has done something with a carried thing goes on from the same thing.
 - Fixed: somebody who moves the text on with many clicks or keys no longer starts something new with the one that comes just after the last text.
 - Fixed: on a slow computer a line is seen for a third of a second before a click can move it on. Before, the time was counted from when it was written and not from when it was seen.
+- Fixed: a browser that lets a page keep nothing, for example with all cookies forbidden, no longer stops the game before it begins. It can be played, and is forgotten when the page is closed.
+- Fixed: a cue that breaks off with an error no longer takes the rest of the scene with it. The error is in the console.
+- Fixed: two clicks on Start while the sounds were loading began the game twice. If the pictures can not be loaded the opening screen says so, and Start can be tried again. A game waits at most fifteen seconds for its sounds.
+- Fixed: a click cuts short all that is going on in a cue, and not only what began last. The camera, `repaint` and `darken` of the picture belong to it as well.
+- Fixed: when a picture changed while the one before was still coming, the old one could stay on top.
+- Fixed: whoever takes something in the hand on the way, and clicks the same place again, uses it there. Before, the click only made the hero faster.
+- Fixed: what happens by itself while the button is down no longer takes the click away, nor the place of somebody who plays with the keyboard.
+- Fixed: the button that skips a scene and the messages stand below the button of the looks, not on it, so that looks can be compared in the middle of a scene.
+- Fixed: when a cue shakes the picture with `picture.shake`, people and layers go up and down with it, and not against it.
+- Fixed: music that was still loading when the page was hidden stayed silent afterwards.
+- Changed: `silent` of `explore` tells also of what says nothing and changes nothing although the screen is drawn again for it. A test of a game that found nothing before can now find something.
 
 ## v0.4.0 (28 December 2026)
 

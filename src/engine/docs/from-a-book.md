@@ -127,8 +127,6 @@ Return to Monkey Island takes 7 to 11 hours ([SVG](https://svg.com/1015157/how-l
 
 `npm run review` tells how long the text takes at the pace at which it goes on by itself: on the shortest way, and for somebody who also looks at everything and asks everything. Most people come between the two, and think and walk on top of it. That pace is slow on purpose, about 125 words a minute. Grown-ups read their own language at 240 to 260 ([Brysbaert 2019](https://www.gwern.net/doc/psychology/linguistics/2019-brysbaert.pdf)), and whoever clicks the text on is that much faster.
 
- Then the plan for the rest is made from the first chapter.
-
 Every place costs a picture, its people and a hundred replies. Drawing the places was what set the size of Thimbleweed Park ([its makers](https://blog.thimbleweedpark.com/maps_and_puzzles.html)). Few places that one comes back to, changed each time, are better than many (S6).
 
 ## 5. What of the engine it needs
@@ -159,7 +157,7 @@ What the ready bodies can do, for planning scenes (`tests/room/bodies.html` show
 | `bird()`: hen, crow, owl, goose, heron | rest, walk, flies, hops, pecks, nods, calls, flaps, looks, starts, sleeps | the same |
 | `riding(person, beast)`: a knight, a messenger | whatever the animal does on its feet, and whatever the person does with head and hands | those of the person |
 
-Anything else that somebody does is a move of the game's own, or a drawing.
+Anything else that somebody does, a yawn or a salute, is told in `acts` of `person()`: a few positions in the words of an actor, such as how far an arm goes up and how low the hips are. The same way a game changes one of the ready moves. What has nothing to do with a body is a drawing.
 
 
 Choose also: how one clicks (one click, two buttons, verbs, I11), where text stands (box, over the head, none), whether somebody walks or one sees through their eyes, and whether music and voices are planned.
@@ -204,7 +202,7 @@ The makers of Thimbleweed Park first made every room in flat colours, with only 
 Build in this order, and run `npm run check` after each:
 
 1. `src/game/state.ts`: the facts. One fact for each thing that can be different. Names that read like sentences.
-2. The places, one file each: areas, labels, exits, where one stands. Areas do not overlap, and nothing is smaller than 83 units (44 pixels in the smallest window). Leave the lowest 130 units and the top left corner free of what matters: the buttons and the goals are there.
+2. The places, one file each: areas, labels, exits, where one stands. Areas do not overlap, and nothing is smaller than 83 units (44 pixels in the smallest window). Leave the lowest 130 units and the top left corner free of what matters: the buttons and the goals are there. In a talk one wants to see the faces, and the text grows upwards from the bottom, in the middle of the picture. In the smallest window, with a line of two rows above the answers, it reaches up to 750 of the 1080 units with two answers, to 660 with three, 570 with four and 480 with five. So whoever has something to say stands with their face above that, or beside the middle. `npm run playtest` names the faces that are under a text.
 3. The way through: only what is on the chart, with short texts.
 4. `over`, so that the tools know the end, and `situations` for the beginning of each chapter.
 5. `src/show/presentation.ts`: who stands where, the floor, `bodies` for each figure, and their `colours` where a colour matters. `missingOnStage` in the tests tells what the rules ask for and nobody has put on the stage.
@@ -229,9 +227,10 @@ Read the chapters Responses, Talk, Hints and Teaching in [game-design.md](game-d
 2. Replies for wrong tries, from the nearest to the farthest: what almost works, then what is sensible, then what is only funny, then the general ones. `useAny` of the item, `useAny` of the place, and `useAnything` of the game catch the rest, each with several.
 3. Every text again after the world has changed (R3).
 4. Three to five hints for each problem, written together with it (H3, H6).
-5. The last page, `ending`: what became of everybody, in two or three sentences, and `credits`.
-6. Read it all aloud, in your head at least, from `texts.ts`. Cut a third of what everybody hears on the way. What only somebody who tries things hears is beside it, and there more is better.
-7. `npm run review` again. It lists what is never used, said twice, too long, or heard all too often. Aim for few tries that end in a general reply where the player is likely to try something. In our own opening scene it is 3 of a hundred. The story in the starter has 68: it shows how a game is laid out, and not how much there is to say in a good one. No number is known for the best games. The review lists where the shared replies are: ten in one place where nobody would try anything are fine, and so are the many parts of one beast that answer alike on purpose.
+5. The opening screen: `title`, `tagline` and `cover`, a picture or a place of the game that promises what the story is about. With a place, `variant` and `flags` tell when it is, and nothing in it may give away what happens later.
+6. The last page, `ending`: what became of everybody, in two or three sentences, and `credits`.
+7. Read it all aloud, in your head at least, from `texts.ts`. Cut a third of what everybody hears on the way. What only somebody who tries things hears is beside it, and there more is better.
+8. `npm run review` again. It lists what is never used, said twice, too long, or heard all too often. Aim for few tries that end in a general reply where the player is likely to try something. In our own opening scene it is 3 of a hundred. The story in the starter has 68: it shows how a game is laid out, and not how much there is to say in a good one. No number is known for the best games. The review lists where the shared replies are: ten in one place where nobody would try anything are fine, and so are the many parts of one beast that answer alike on purpose.
 
 Things to watch in your own writing, because they come by themselves:
 

@@ -1,6 +1,6 @@
 import { play } from '../../play';
 import type { Layer } from '../../view/layers';
-import { type Paint, plainLook } from '../../view/picture';
+import { type Paint, plainLook } from '../../view/look';
 import '../../engine.css';
 import { FLOOR, yard } from './yard';
 import { bucket, filmedLike, framed, jointed } from './yard-puppet';

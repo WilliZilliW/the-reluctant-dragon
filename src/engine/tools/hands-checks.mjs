@@ -58,6 +58,9 @@ Object.assign(handsWindows, {
 
 export const handsChecks = (folder) => ({
   async 'the first touch tells the name and the second does it'(game) {
+    await game.run(`window.notices = 0; new MutationObserver((all) => {
+      for (const { addedNodes } of all) for (const one of addedNodes) if (one.matches?.('.notice')) notices++;
+    }).observe(document.body, { subtree: true, childList: true })`);
     await game.touch(spot('box'));
     assert.match(await game.run(cursor), /^box for coins/);
     assert.equal(await told(game), 'box');
@@ -73,7 +76,7 @@ export const handsChecks = (folder) => ({
     await game.touch(spot('ladder'));
     await game.until('running.state.view === "loft" && !running.busy');
     assert.equal(await told(game), null);
-    assert.equal(await game.run('document.querySelectorAll(".notice").length'), 1);
+    assert.equal(await game.run('notices'), 1);
   },
   async 'a finger that slides sees what is there'(game) {
     const seen = [];

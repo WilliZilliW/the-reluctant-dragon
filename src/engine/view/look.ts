@@ -27,9 +27,9 @@ export interface Look {
    * GLSL that defines `vec3 look(vec2 uv)`. Samplers `uPass0`, `uPass1` ... follow `passes`, then
    * `uExtra0` ... follow `extras`. `uTime` and `uPan` are always there,
    * and `uCalm`, which is 1 when the player wants no movement that is not part of the story. `STAGE` is the size of the
-   * picture. `uv` goes over the whole of it, also when it is wider than what is seen, and `uSeen` tells which part that
-   * is: left, top, width and height. For something that belongs to the screen, like darker corners, use
-   * `(uv - uSeen.xy) / uSeen.zw`.
+   * picture. `uv` goes over the whole of it, from the left and from below, also when it is wider than what is seen, and
+   * `uSeen` tells which part that is: left, bottom, width and height. For something that belongs to the screen, like
+   * darker corners, use `(uv - uSeen.xy) / uSeen.zw`.
    */
   fragment: string;
   extras?: HTMLCanvasElement[] | (() => HTMLCanvasElement[]);
@@ -43,6 +43,11 @@ export interface Look {
   uniforms: (seconds: number) => Record<string, UniformValue>;
 }
 
+/** How far what is close moves, if a look says nothing. */
+export const LEAN: [number, number] = [12, 5];
+/** Above this part of the height a picture has walls and sky, and no ground to stand on. */
+const HORIZON = 0.55;
+
 /** Shows the passes simply added together. */
 export function plainLook(passes: string[] = ['picture']): Look {
   return {
@@ -53,5 +58,21 @@ export function plainLook(passes: string[] = ['picture']): Look {
       .map((_, i) => `texture2D(uPass${i}, uv).rgb`)
       .join(' + ')}; }`,
     uniforms: () => ({}),
+  };
+}
+
+/**
+ * A finished picture whose ground goes with the feet of whoever stands on it when the player looks around. Otherwise they
+ * would slide about on it. What is above the ground moves as one, so that no wall bends.
+ */
+export function groundedLook([x, y]: [number, number] = LEAN): Look {
+  return {
+    ...plainLook(),
+    lean: [x, y],
+    // Beyond the edge the picture is seen as in a mirror. It is only a few units.
+    fragment: `vec3 look(vec2 uv) {
+      vec2 at = uv + uPan * vec2(${x.toFixed(2)}, ${(-y).toFixed(2)}) * max(1.0 - uv.y, ${HORIZON}) / STAGE;
+      return texture2D(uPass0, 1.0 - abs(1.0 - abs(at))).rgb;
+    }`,
   };
 }

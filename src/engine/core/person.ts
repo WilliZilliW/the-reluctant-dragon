@@ -32,13 +32,15 @@ export interface PersonShape {
   gown?: boolean;
   /** Tells how somebody walks: 1 is ordinary, less is careful, more is proud. */
   step?: number;
+  /** What only this one does, or does in another way than everybody: a yawn, a salute, a very deep bow. */
+  acts?: Record<string, ActMove>;
 }
 
 /** What an arm does: how far forward the upper arm goes, how far the elbow and the wrist are bent, in degrees. */
 type Arm = [upper: number, elbow: number, wrist?: number];
 
 /** A position in the words of whoever plays it. Lengths are parts of the leg. */
-interface Act {
+export interface Act {
   /** The hips are lower, and forward. */
   drop?: number;
   shift?: number;
@@ -59,6 +61,9 @@ interface Act {
   /** Anything else, by the names of the parts. */
   and?: Pose;
 }
+
+/** A move told in positions, each with its moment from 0 to 1. What is between them follows by itself. */
+export type ActMove = Omit<Move, 'frames'> & { frames: [at: number, act: Act][] };
 
 const HANDS = ['open', 'fist', 'point'];
 export const EYES = ['open', 'shut', 'wide', 'half'];
@@ -86,7 +91,7 @@ function moodsFor(face: number, view: 'side' | 'front'): Record<string, Pose> {
 
 /** Somebody on two legs, seen from the side, from the front and from behind. */
 export function person(shape: PersonShape = {}): Body {
-  const { tall = 330, heads = 5.2, legs = 0.47, wide = 0.27, gown = false, step = 1 } = shape;
+  const { tall = 330, heads = 5.2, legs = 0.47, wide = 0.27, gown = false, step = 1, acts: own } = shape;
   const size = {
     head: tall / heads,
     leg: tall * legs,
@@ -343,8 +348,7 @@ export function person(shape: PersonShape = {}): Body {
     out: 1,
     and: { body: { wide: 1 + 0.035 * breath }, ...(eyes && { eyes: { shows: eyes } }) },
   });
-  type Told = Omit<Move, 'frames'> & { frames: [number, Act][] };
-  const acts: Record<string, Told> = {
+  const acts: Record<string, ActMove> = {
     // A whole breath, and never quite still.
     rest: {
       ms: 3600,
@@ -771,6 +775,8 @@ export function person(shape: PersonShape = {}): Body {
       ],
     },
   };
+
+  Object.assign(acts, own);
 
   /** Steps, with arms that go against the legs and come a little later the further out they are. */
   const goes = (

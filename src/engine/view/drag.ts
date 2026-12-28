@@ -11,12 +11,21 @@ export function dragFrom(down: PointerEvent, start: () => void, drop: (on: Eleme
   const from = down.target as Element;
   if (from.hasPointerCapture?.(down.pointerId)) from.releasePointerCapture(down.pointerId);
   let moving = false;
+  // Another finger has nothing to do with it. The game itself may put an end to it.
+  const isMine = ({ pointerId, type, isTrusted }: PointerEvent) =>
+    pointerId === down.pointerId || (type === 'pointercancel' && !isTrusted);
   const move = (event: PointerEvent) => {
-    if (moving || Math.hypot(event.clientX - down.clientX, event.clientY - down.clientY) < STEADY) return;
+    if (
+      moving ||
+      !isMine(event) ||
+      Math.hypot(event.clientX - down.clientX, event.clientY - down.clientY) < STEADY
+    )
+      return;
     moving = true;
     start();
   };
   const end = (event: PointerEvent) => {
+    if (!isMine(event)) return;
     window.removeEventListener('pointermove', move);
     window.removeEventListener('pointerup', end);
     window.removeEventListener('pointercancel', end);

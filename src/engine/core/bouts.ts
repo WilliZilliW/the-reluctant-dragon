@@ -46,6 +46,8 @@ export function duel<F extends Flags>(def: DuelDef<F>, label: (note: string) => 
   if (theirs.length === 0 || weak.length === 0)
     throw new Error('A duel needs something to answer, and a way to lose');
   if (mine && waits === undefined) throw new Error('A duel with `mine` needs `waits`');
+  const strange = theirs.flatMap(({ right }) => right).filter((note) => !answers.includes(note));
+  if (strange.length > 0) throw new Error(`Not among the answers: ${strange.join(', ')}`);
   const nodes: Record<string, TalkNode<F>> = {};
   const open: Stand[] = [{ mine: false, at: 0, won: 0, lost: 0 }];
 

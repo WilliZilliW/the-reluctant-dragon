@@ -70,6 +70,8 @@ export interface OpenTalk {
   given?: string[];
   /** The conversation that goes on when this one is over. */
   back?: OpenTalk;
+  /** The view in which that was, for it does not follow the hero to another one. */
+  at?: string;
 }
 
 /** Areas are given in stage units, see `view/stage-size.ts`. */
@@ -143,9 +145,12 @@ export interface Absent {
 /** Somebody whom the player can be. */
 export interface HeroDef<F extends Flags = Flags> {
   name: Text<F>;
-  /** Where they are when the game begins. The one who begins is where `start` says. */
+  /**
+   * Where they are when the game begins. The one who begins is where `start` says. When somebody is played for the first
+   * time in a place where the player has never been, it is come to as in the beginning of a game.
+   */
   view: string;
-  /** For heroes who live at different times or under different lights. Without this the variant is the same for all. */
+  /** For heroes who live at different times or under different lights. All who have none share one. */
   variant?: string;
   items?: string[];
   /** Whether the player can choose them now. Always without this. */
@@ -436,7 +441,10 @@ interface PuzzleBase<F extends Flags> {
    * gaps can not have them: if a wrong word is what is wanted, let the player choose it in a talk.
    */
   others?: Record<string, Handler<F>>;
-  /** The reply when it was not right. Needed where the player says that it is ready. `tried` tells how often. */
+  /**
+   * The reply when it was not right. Needed where the player says that it is ready. `tried` tells how often. In a story
+   * with gaps and no button it comes every time that all of them are filled and something is wrong.
+   */
   wrong?: (turn: Turn<F>, tried: number, at: Plain) => void;
   /** What stands on the button that goes past it, and what happens then. The same as when it is solved without this. */
   pass?: Text<F>;
@@ -623,7 +631,7 @@ export interface GameDef<F extends Flags = Flags> {
   clocks?: Record<string, ClockDef<F>>;
   /** For a game with several heroes. `start` tells who begins. Each has a place and pockets of their own. */
   heroes?: Record<string, HeroDef<F>>;
-  /** All heroes carry the same things. */
+  /** All heroes carry the same things: in the beginning those of all of them. */
   sharedPockets?: boolean;
   /** Carried things that become something else together. For anything out of the ordinary there is `use` of an item. */
   recipes?: Recipe<F>[];
@@ -732,7 +740,8 @@ export interface Turn<F extends Flags = Flags> {
   mark(): void;
   /**
    * Back to where `mark` was. What the player has found out stays, and so do these facts. Nothing happens on the way: what
-   * is seen and said about it is for the game. The place can be gone back to again, until `unmark`.
+   * is seen and said about it is for the game. The place can be gone back to again, until `unmark`. A conclusion that was
+   * drawn since then is known, but what else came of it is lost: the player can draw it once more.
    */
   rewind(...keeps: (keyof F)[]): void;
   unmark(): void;
@@ -763,8 +772,11 @@ export interface Turn<F extends Flags = Flags> {
   vary(id: string, replies: Reply[], after?: 'stay' | 'again' | 'chance'): void;
   /** Opens something to read. What comes after it waits until the player has put it away. */
   read(paper: string): void;
-  /** Opens a puzzle. The player can leave it and come back, and it stands as it was. */
-  puzzle(id: string): void;
+  /**
+   * Opens a puzzle. The player can leave it and come back, and it stands as it was. One that has been solved can only be
+   * looked at, unless it is `anew`: a lock that somebody has shut again.
+   */
+  puzzle(id: string, anew?: boolean): void;
   /** Whether a puzzle has been solved, or passed by. */
   solved(puzzle: string): boolean;
   /** Asks the presentation to play a sound or an animation by name. */

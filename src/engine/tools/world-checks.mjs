@@ -202,7 +202,9 @@ export const worldChecks = (folder) => ({
     assert.equal(await game.run(cursor), 'Be Ben');
     await game.shot(`${folder}/world-heroes.png`);
     await game.tap(hero('ben'));
-    await hears(game, 'It is high up here.');
+    // Nobody has been in the tower before, so the place is told about as well.
+    await game.settle();
+    assert.deepEqual(game.heard.slice(-2), ['It is high up here.', 'What a lot of steps.']);
     const { view, hero: now, items } = await game.state();
     assert.deepEqual([view, now, items], ['tower', 'ben', ['lamp', 'letter']]);
     await game.press('1');

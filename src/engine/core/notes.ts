@@ -50,7 +50,12 @@ export function topicsFor<F extends Flags>(
 export const inNotebook = <F extends Flags>({ notes = {} }: GameDef<F>, id: string): boolean =>
   notes[id] !== undefined && !(notes[id].quiet && notes[id].text === undefined);
 
-const conclusionKey = (of: readonly string[]): string => `concluded:${[...of].sort().join()}`;
+/** Two notes can lead to more than one thing, at different times. */
+export const spentConclusion = <F extends Flags>({ of, makes = '' }: Conclusion<F>): string =>
+  `concluded:${[...of].sort().join()}>${makes}`;
+
+/** What followed was lost when the story went back. It can be found again although it is known. */
+export const againConclusion = (key: string): string => `again:${key}`;
 
 /** What follows from two notes now. Nothing if it has been found out already. */
 export function conclusionOf<F extends Flags>(
@@ -60,18 +65,20 @@ export function conclusionOf<F extends Flags>(
   other: string,
 ): Conclusion<F> | undefined {
   if (one === other) return undefined;
-  return def.conclusions?.find(
-    ({ of, makes, when }) =>
+  return def.conclusions?.find((conclusion) => {
+    const { of, makes, when } = conclusion;
+    const key = spentConclusion(conclusion);
+    const isKnown = makes !== undefined && state.notes.includes(makes);
+    return (
       of.includes(one) &&
       of.includes(other) &&
       of.every((id) => state.notes.includes(id)) &&
-      !(makes !== undefined && state.notes.includes(makes)) &&
-      !state.given.includes(conclusionKey(of)) &&
-      (when === undefined || when(state)),
-  );
+      !state.given.includes(key) &&
+      (!isKnown || state.given.includes(againConclusion(key))) &&
+      (when === undefined || when(state))
+    );
+  });
 }
-
-export const spentConclusion = <F extends Flags>({ of }: Conclusion<F>): string => conclusionKey(of);
 
 /** Whether two notes can be put together: they lead to something, or the game has a reply for those that do not. */
 export const canConclude = <F extends Flags>(
@@ -127,7 +134,11 @@ export function noteFaults<F extends Flags>(def: GameDef<F>): string[] {
   const need = (id: string, where: string) => {
     if (!notes[id]) faults.push(`there is no note ${id}: ${where}`);
   };
-  for (const { of, makes, drops = [] } of conclusions) {
+  const drawn = conclusions.map(spentConclusion);
+  for (const [i, { of, makes, drops = [] }] of conclusions.entries()) {
+    if (new Set(of).size < 2) faults.push(`a conclusion needs two notes: ${of.join(', ')}`);
+    if (drawn.indexOf(drawn[i] as string) < i)
+      faults.push(`only the first of two conclusions is ever drawn: ${of.join(', ')}`);
     for (const id of [...of, ...(makes === undefined ? [] : [makes]), ...drops]) need(id, 'a conclusion');
     for (const id of of) if (notes[id] && !inNotebook(def, id)) faults.push(`${id} is not in the notebook`);
   }

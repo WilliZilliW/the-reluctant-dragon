@@ -74,11 +74,11 @@ export class Camera {
   }
 
   /** Goes back to following somebody. */
-  release(ms: number): Promise<void> {
+  async release(ms: number): Promise<void> {
     const there = { ...this.follows(true), zoom: this.wish?.zoom ?? 1 };
-    return this.go(there, ms).then(() => {
-      this.held = false;
-    });
+    const way = this.ways + 1;
+    await this.go(there, ms);
+    if (way === this.ways) this.held = false;
   }
 
   /** Shakes the picture, less and less. A still picture is not shaken. */
@@ -91,6 +91,8 @@ export class Camera {
 
   /** Is where it should be at once, in a new place. */
   cut(): void {
+    this.ways++;
+    this.going = false;
     this.held = false;
     this.glanced = undefined;
     this.zoom = this.wish?.zoom ?? 1;
@@ -131,18 +133,22 @@ export class Camera {
   }
 
   private going = false;
+  /** Only the last way counts. One that nobody waited for may still be on. */
+  private ways = 0;
 
   private async go({ x = this.x, y = this.y, zoom = this.zoom }: Shot, ms: number): Promise<void> {
     const from = { x: this.x, y: this.y, zoom: this.zoom };
     const [toX, toY] = this.within(x, y, zoom);
+    const way = ++this.ways;
     this.going = true;
     await this.tween(this.calm() ? 0 : ms, (t) => {
+      if (way !== this.ways) return;
       const part = t * t * (3 - 2 * t);
       this.zoom = from.zoom + (zoom - from.zoom) * part;
       const wanted = [from.x + (toX - from.x) * part, from.y + (toY - from.y) * part] as const;
       [this.x, this.y] = this.within(...wanted, this.zoom);
     });
-    this.going = false;
+    if (way === this.ways) this.going = false;
   }
 
   /** What it would look at by itself. In the middle of the stage, if there is nothing to follow. */

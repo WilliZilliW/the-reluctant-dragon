@@ -1,0 +1,7 @@
+/*
+ * The colours and fonts of this game. All the variables are at the top of src/engine/engine.css. Change them here and
+ * never there.
+ */
+:root {
+  color-scheme: dark;
+}

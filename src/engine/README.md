@@ -131,7 +131,7 @@ A game that has somebody to walk around in it gives four things more. The test y
 3. **Where they can go**: `floor` gives the outline of the ground, what stands on it, and how large somebody is near and far.
 4. **What stands in front**: `layers` of a picture, each with the height where it meets the ground.
 
-Nobody has to begin with the joints. `person()`, `beast()` and `bird()` in `core/`, and `riding()` for one on the back of another, give a body of any size and shape that already walks, runs, takes, points, bows, sits and falls, and `dressed(body, plain(colours))` in `view/plain.ts` draws it in flat colours. A game of its own look gives another function in the place of `plain`, which draws one part into its box. `/tests/room/bodies.html` shows all of them.
+Nobody has to begin with the joints. `person()`, `beast()` and `bird()` in `core/`, and `riding()` for one on the back of another, give a body of any size and shape that already walks, runs, takes, points, bows, sits and falls, and with `acts` whatever only this one does. `dressed(body, plain(colours))` in `view/plain.ts` draws it in flat colours. A game of its own look gives another function in the place of `plain`, which draws one part into its box. `/tests/room/bodies.html` shows all of them.
 
 Everything else about figures is there for a game that wants it. The test world, `tests/room/world.ts` and `world-main.ts`, has a small example of each.
 
@@ -175,6 +175,7 @@ The test theatre, `tests/room/theatre.ts` and `theatre-main.ts`, has a small exa
 | Other languages                                              | `languages` in `Presentation`. `phrase` in `core/phrase.ts` puts names and numbers into a sentence |
 | Places to save in                                            | `saves` in `Presentation`                                                                          |
 | What has happened, for somebody who comes back               | `recap` in `Presentation`                                                                          |
+| A picture or a place of the game behind the opening screen   | `cover` in `Presentation`                                                                          |
 | The last page, and who has made the game                     | `ending` and `credits` in `Presentation`. The page comes when the story is `over`                  |
 
 ### Puzzles

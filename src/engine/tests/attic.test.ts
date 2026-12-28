@@ -148,7 +148,9 @@ test('what the player tries is answered, and it stands as it was after leaving i
   expect(open.puzzle).toBe('chest');
   const done = after(open, { type: 'try' });
   expect(done).toMatchObject({ puzzle: null, flags: { open: 1 }, puzzles: { chest: { done: true } } });
-  expect(said(done, { type: 'click', hotspot: 'chest' })).toEqual(['That is done.']);
+  // It can be looked at again.
+  const looked = after(done, { type: 'click', hotspot: 'chest' });
+  expect([looked.puzzle, possibleActions(attic, looked)]).toEqual(['chest', [{ type: 'leave' }]]);
 });
 
 test('what needs no trying opens by itself, and what is written is told to the game', () => {
@@ -233,7 +235,9 @@ test('a situation is a whole game that differs from a new one only in what is to
     items: [],
     had: ['string'],
   });
-  expect(said(state, { type: 'click', hotspot: 'chest' })).toEqual(['That is done.']);
+  expect(possibleActions(attic, after(state, { type: 'click', hotspot: 'chest' }))).toEqual([
+    { type: 'leave' },
+  ]);
   expect(toldAs(attic, state)).toEqual(attic.situations?.['almost done']);
   expect(() => situation(attic, 'nowhere')).toThrow();
 });

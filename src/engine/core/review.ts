@@ -1,11 +1,11 @@
 import { type Chart, chartOf } from './chart';
-import { type Exploration, type ExploreOptions, explore } from './explore';
+import { type Exploration, type ExploreOptions, explore, keyOf } from './explore';
 import { hintEntries } from './hints';
 import { type Heard, type Length, lengthOf } from './length';
-import { inNotebook } from './notes';
+import { conclusionOf, inNotebook, topicOf } from './notes';
 import { wordsOf } from './phrase';
-import { hotspotsFor, newGame } from './rules';
-import type { Action, Effect, Flags, GameDef, GameState } from './types';
+import { clocksFor, hotspotsFor, newGame, regionsFor } from './rules';
+import type { Action, Conclusion, Effect, Flags, GameDef, GameState } from './types';
 
 /**
  * Reads a whole game and tells what a person would have to play for days to notice. What is certainly wrong is among the
@@ -93,6 +93,9 @@ const itemsIn = (action: Action): string[] => {
   return action.type === 'combine' ? [action.item, action.on] : [];
 };
 
+const nameOf = <F extends Flags>({ of, makes }: Conclusion<F>): string =>
+  `${of.join(' + ')}${makes === undefined ? '' : ` = ${makes}`}`;
+
 const missing = (what: string, all: Iterable<string>, met: ReadonlySet<string>): string[] =>
   [...all].filter((one) => !met.has(one)).map((one) => `${what} ${one}`);
 
@@ -137,13 +140,20 @@ export function review<F extends Flags>(
   const worked = new Set<string>();
   const asked = new Set<string>();
   const met = { spots: new Set<string>(), views: new Set<string>(), nodes: new Set<string>() };
+  const happened = { recipes: new Set<string>(), conclusions: new Set<string>(), regions: new Set<string>() };
+  const ran = { clocks: new Set<string>(), actions: new Set<string>() };
   const got = { items: new Set<string>(), notes: new Set<string>(), signs: new Set<string>() };
   const puzzles = { open: new Set<string>(), done: new Set<string>() };
   const each = (before: GameState<F>, action: Action, effects: Effect<F>[], after: GameState<F>) => {
-    if (effects.some((e) => e.type === 'show')) for (const item of itemsIn(action)) worked.add(item);
-    if (action.type === 'ask' || action.type === 'present' || action.type === 'conclude')
-      for (const id of action.type === 'conclude' ? action.of : 'note' in action ? [action.note] : [])
-        if (after !== before) asked.add(id);
+    // A reply that everything gets is no use of the thing. In a talk the picture changes also without any.
+    const isChanged = () => keyOf(before) !== keyOf(after);
+    if (action.type === 'present') {
+      if (topicOf(def, before, 'show', action.item) || isChanged()) worked.add(action.item);
+    } else if (effects.some((e) => e.type === 'show')) for (const item of itemsIn(action)) worked.add(item);
+    if (action.type === 'ask' && (topicOf(def, before, 'ask', action.note) || isChanged()))
+      asked.add(action.note);
+    if (action.type === 'conclude' && conclusionOf(def, before, ...action.of))
+      for (const id of action.of) asked.add(id);
     const one = tried(action, before.talk?.id ?? '');
     if (!one) return;
     const [kind, what] = one;
@@ -172,7 +182,24 @@ export function review<F extends Flags>(
   /** What is there from the beginning, and has not to be found. */
   const carried = new Set<string>();
   // What somebody says before a talk is over leaves no state behind in which it is open.
-  const heeded = { ...def, talks: listened(def.talks, (node) => met.nodes.add(node)) };
+  const heeded: GameDef<F> = {
+    ...def,
+    talks: listened(def.talks, (node) => met.nodes.add(node)),
+    recipes: def.recipes?.map((recipe) => ({
+      ...recipe,
+      run: (turn) => {
+        happened.recipes.add(recipe.of.join(' + '));
+        recipe.run(turn);
+      },
+    })),
+    conclusions: def.conclusions?.map((conclusion) => ({
+      ...conclusion,
+      run: (turn) => {
+        happened.conclusions.add(nameOf(conclusion));
+        conclusion.run(turn);
+      },
+    })),
+  };
   for (const level of levels) {
     const begin = from ?? newGame(def, level || undefined).state;
     for (const item of begin.items) carried.add(item);
@@ -180,8 +207,11 @@ export function review<F extends Flags>(
     const where = level && `${level}: `;
     // What the opening says is heard only when a game begins, and not by a machine that begins after it.
     if (!from)
-      for (const e of newGame(def, level || undefined).effects)
+      for (const e of newGame(heeded, level || undefined).effects) {
         if (e.type === 'say') all[e.line.apart ? 'events' : 'spoken'].add(wordsOf(e.line.text));
+        if (e.type === 'cue') all.cues.add(e.name);
+        if (e.type === 'read') papers.add(e.paper);
+      }
     charts[level] = chartOf(found, goal);
     states += found.states;
     if (!found.shortest) faults.add(`${where}nobody can come to the end`);
@@ -213,6 +243,10 @@ export function review<F extends Flags>(
       for (const id of state.notes) got.notes.add(id);
       for (const id of Object.keys(state.signs)) got.signs.add(id);
       for (const { id } of hotspotsFor(def, state)) met.spots.add(id);
+      for (const { id } of regionsFor(def, state)) happened.regions.add(id);
+      for (const [id] of clocksFor(def, state)) ran.clocks.add(id);
+      for (const [id, { when }] of Object.entries(def.actions ?? {}))
+        if (when === undefined || when(state)) ran.actions.add(id);
       if (!goal(state) && !hintEntries(def, state).some(({ solved }) => !solved)) {
         withoutHint++;
         stuck ??= state;
@@ -237,6 +271,15 @@ export function review<F extends Flags>(
     ...missing('never opened: the puzzle', Object.keys(def.puzzles ?? {}), puzzles.open),
     ...missing('never read:', Object.keys(written), papers),
     ...missing('never earned:', Object.keys(given), rewards),
+    ...missing(
+      'never made: what comes of',
+      (def.recipes ?? []).map(({ of }) => of.join(' + ')),
+      happened.recipes,
+    ),
+    ...missing('never concluded:', conclusions.map(nameOf), happened.conclusions),
+    ...missing('never there: the region', new Set((def.regions ?? []).map(({ id }) => id)), happened.regions),
+    ...missing('never runs: the clock', Object.keys(def.clocks ?? {}), ran.clocks),
+    ...missing('never possible:', Object.keys(def.actions ?? {}), ran.actions),
     ...missing(
       'never said:',
       Object.entries(talks).flatMap(([id, { nodes }]) => Object.keys(nodes).map((node) => `${id}/${node}`)),
@@ -266,7 +309,13 @@ export function review<F extends Flags>(
       steps.filter((step) => step.needed).flatMap(({ facts }) => facts),
     ),
   );
-  const inConclusion = new Set(conclusions.flatMap(({ of }) => of));
+  // Those that lead somewhere, or belong into a story with gaps.
+  const isWanted = new Set([
+    ...conclusions.flatMap(({ of }) => of),
+    ...Object.values(def.puzzles ?? {}).flatMap((puzzle) =>
+      'gaps' in puzzle && !puzzle.signs ? Object.values(puzzle.answer).flat() : [],
+    ),
+  ]);
   return {
     charts,
     states,
@@ -301,7 +350,7 @@ export function review<F extends Flags>(
         .filter((item) => worked.has(item) && !carried.has(item) && !needed.has(`item ${item}`))
         .map((item) => `item ${item} is not needed, or there is another way`),
       ...Object.keys(notes)
-        .filter((id) => got.notes.has(id) && inNotebook(def, id) && !asked.has(id) && !inConclusion.has(id))
+        .filter((id) => got.notes.has(id) && inNotebook(def, id) && !asked.has(id) && !isWanted.has(id))
         .map((id) => `note ${id} is never used for anything`),
       ...missing('never solved, only passed by or left: the puzzle', puzzles.open, puzzles.done),
       ...(def.hints.length > 0 && withoutHint > 0

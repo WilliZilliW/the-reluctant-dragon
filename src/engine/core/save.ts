@@ -1,4 +1,5 @@
-import { boxesOf, canAnswer, castOf } from './rules';
+import { canStand } from './puzzle';
+import { absentAtFirst, boxesOf, canAnswer, castOf } from './rules';
 import type { Flags, GameDef, GameState } from './types';
 
 /** The part of `Storage` that saves need, so tests can use their own. */
@@ -94,43 +95,77 @@ function open<F extends Flags>(def: GameDef<F>, raw: string): GameState<F> | und
  */
 function mended<F extends Flags>(def: GameDef<F>, state: unknown): unknown {
   if (!isRecord(state) || !isRecord(state.flags)) return state;
-  const items = Array.isArray(state.items) ? state.items : [];
-  const boxes = { ...boxesOf(def), ...(isRecord(state.boxes) ? state.boxes : {}) };
   const level = state.level ?? Object.keys(def.levels ?? {})[0] ?? null;
   const start = def.start(level as string | null);
-  const flags = { ...start.flags, ...state.flags };
-  const cast = castOf(def, start.view);
-  // Heroes that a new version brings are where the game puts them in the beginning.
-  const hero = state.hero ?? cast.hero;
-  const { [hero as string]: _, ...others } = {
-    ...cast.others,
-    ...(isRecord(state.others) ? state.others : {}),
-  };
-  const seen = [state.view];
-  const all = {
-    amounts: {},
-    had: [...items],
-    box: null,
-    seen,
-    given: [],
-    puzzles: {},
+  const all: Record<string, unknown> = {
     notes: [],
     signs: {},
-    mark: null,
     ...state,
+    ...mendedPlace(def, state, start),
     level,
-    boxes,
-    flags,
-    hero,
-    others,
+    // Where the story can go back to is as old as the rest of the save.
+    mark:
+      isRecord(state.mark) && isRecord(state.mark.flags)
+        ? mendedPlace(def, state.mark, start)
+        : (state.mark ?? null),
   };
   // What a new version no longer has is not known any more.
-  all.notes = all.notes.filter((id) => def.notes?.[id]);
+  if (Array.isArray(all.notes)) all.notes = all.notes.filter((id) => def.notes?.[id]);
   // A conversation that is no longer there, or has other questions now, would leave the player without an answer to give.
+  return isRecord(all.talk) && !talks(def, all as unknown as GameState<F>) ? { ...all, talk: null } : all;
+}
+
+/** How everything stands: all of the state but what the player knows. */
+function mendedPlace<F extends Flags>(
+  def: GameDef<F>,
+  state: Record<string, unknown>,
+  start: ReturnType<GameDef<F>['start']>,
+): Record<string, unknown> {
+  // What a new version no longer has is nowhere: not in a pocket, not in a chest.
+  const things = (all: unknown) =>
+    Array.isArray(all) ? all.filter((id) => typeof id === 'string' && id in def.items) : [];
+  const amounts = (all: unknown): Record<string, number> =>
+    isRecord(all)
+      ? (Object.fromEntries(
+          Object.entries(all).filter(
+            ([id, count]) => id in def.items && typeof count === 'number' && count > 0,
+          ),
+        ) as Record<string, number>)
+      : {};
+  const kept = isRecord(state.boxes) ? state.boxes : {};
+  const boxes = Object.fromEntries(
+    Object.entries(boxesOf(def)).map(([id, holds]) => [id, id in kept ? amounts(kept[id]) : holds]),
+  );
+  // Heroes that a new version brings are where the game puts them in the beginning.
+  const hero = state.hero ?? castOf(def, start).hero;
+  const known = isRecord(state.others) ? state.others : {};
+  const others = Object.fromEntries(
+    Object.entries(absentAtFirst(def, start))
+      .filter(([id]) => id !== hero)
+      .map(([id, first]) => {
+        const { [id]: other } = known;
+        if (!isRecord(other) || typeof other.view !== 'string') return [id, first];
+        return [id, { ...first, ...other, items: things(other.items), amounts: amounts(other.amounts) }];
+      }),
+  );
+  const puzzles = Object.fromEntries(
+    Object.entries(isRecord(state.puzzles) ? state.puzzles : {}).filter(
+      ([id, stands]) => def.puzzles?.[id] && isRecord(stands) && canStand(def.puzzles[id], stands.at),
+    ),
+  );
   return {
-    ...all,
+    had: Array.isArray(state.items) ? [...state.items] : [],
+    seen: [state.view],
+    given: [],
+    ...state,
+    amounts: amounts(state.amounts),
+    flags: { ...start.flags, ...(state.flags as object) },
+    boxes,
+    box: typeof state.box === 'string' && def.containers?.[state.box] ? state.box : null,
+    hero,
+    others,
+    puzzles,
     puzzle: typeof state.puzzle === 'string' && def.puzzles?.[state.puzzle] ? state.puzzle : null,
-    talk: isRecord(state.talk) && !talks(def, all as unknown as GameState<F>) ? null : state.talk,
   };
 }
 
@@ -161,7 +196,7 @@ function isState<F extends Flags>(def: GameDef<F>, value: unknown): value is Gam
     !(level === null || (typeof level === 'string' && def.levels?.[level])) ||
     !Array.isArray(seen) ||
     !isRecord(others) ||
-    !Object.values(others).every(isRecord)
+    !Object.values(others).every((one) => isRecord(one) && Array.isArray(one.items) && isRecord(one.amounts))
   )
     return false;
   if (hero !== null && !(typeof hero === 'string' && def.heroes?.[hero])) return false;

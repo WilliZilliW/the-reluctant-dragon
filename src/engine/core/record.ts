@@ -36,6 +36,8 @@ export class Recorder<F extends Flags> {
   private entries: Entry<F>[] = [];
   private piece = 0;
   private first: number;
+  /** What was full while there was no room to write it down. */
+  private readonly unwritten = new Map<number, Entry<F>[]>();
 
   constructor(
     private readonly def: GameDef<F>,
@@ -89,6 +91,7 @@ export class Recorder<F extends Flags> {
   private add(entry: Entry<F>): void {
     if (this.piece >= PIECES) return;
     if (this.entries.length >= PIECE) {
+      this.keep();
       this.piece += 1;
       this.entries = [];
     }
@@ -101,12 +104,24 @@ export class Recorder<F extends Flags> {
     }
   }
 
+  /** A piece that is full and could not be written down is remembered as long as the page is open. */
+  private keep(): void {
+    let written: string | null = null;
+    try {
+      written = this.store.getItem(this.key(this.piece));
+    } catch {}
+    if (written !== JSON.stringify(this.entries)) this.unwritten.set(this.piece, this.entries);
+  }
+
   /** All of it, for a file. */
   get file(): string {
     const entries: Entry<F>[] = [];
     for (let piece = 0; piece < this.piece; piece++)
       try {
-        entries.push(...(JSON.parse(this.store.getItem(this.key(piece)) ?? '[]') as Entry<F>[]));
+        entries.push(
+          ...(this.unwritten.get(piece) ??
+            (JSON.parse(this.store.getItem(this.key(piece)) ?? '[]') as Entry<F>[])),
+        );
       } catch {}
     const record: PlayRecord<F> = {
       game: this.def.id,
@@ -121,6 +136,7 @@ export class Recorder<F extends Flags> {
       for (let piece = 0; piece <= this.piece; piece++) this.store.removeItem(this.key(piece));
       this.store.removeItem(this.key());
     } catch {}
+    this.unwritten.clear();
     this.entries = [];
     this.piece = 0;
     this.first = this.clock();
@@ -168,9 +184,11 @@ const progress = <F extends Flags>({
   seen,
   puzzles,
   given,
+  amounts,
 }: GameState<F>): string =>
   JSON.stringify([
     flags,
+    Object.entries(amounts).sort(),
     [...had].sort(),
     [...items].sort(),
     notes.length,
@@ -234,10 +252,17 @@ export function readRecords<F extends Flags>(
         });
       since = { at: played, places: new Set([now.view]), tries: new Map() };
     };
+    let finished = false;
     for (const entry of entries) {
-      played += Math.min(Math.max(entry.at - last, 0), AWAY);
+      // Nobody played between closing the page and opening it again.
+      if (!('begin' in entry)) played += Math.min(Math.max(entry.at - last, 0), AWAY);
       last = entry.at;
       if ('begin' in entry) {
+        if (entry.begin === 'new' && state) {
+          if (def.over?.(state)) finished = true;
+          else pause(state);
+          since = { at: played, places: new Set(), tries: new Map() };
+        }
         state = entry.state;
         since.places.add(state.view);
         settle(state);
@@ -287,7 +312,7 @@ export function readRecords<F extends Flags>(
     if (!over) pause(state);
     report.players.push({
       minutes: minutes(played),
-      end: over ? 'played to the end' : `stopped in ${state.view}`,
+      end: over || finished ? 'played to the end' : `stopped in ${state.view}`,
       hints,
       actions,
     });

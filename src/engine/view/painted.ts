@@ -4,7 +4,7 @@ import type { Art } from '../play';
 import type { DrawnPuppet } from './figures';
 import { type Film, fromFilm } from './films';
 import type { Layer } from './layers';
-import { type Look, type Picture, plainLook } from './look';
+import { groundedLook, type Look, type Picture, plainLook } from './look';
 import { type Sheet, withSheets } from './sheets';
 
 /** What `tools/art.mjs cut` writes beside the pictures: where everything lies in them. */
@@ -155,12 +155,19 @@ export function painted<F extends Flags>(of: Painted<F>): Art<F> {
     return made;
   };
   const films = Object.entries(cut.films ?? {});
+  // A look with a ground of its own knows how that moves. Large square pixels would shimmer.
+  const still = of.look?.fragment !== undefined || of.look?.pixels === true;
   const names = [
     ...Object.keys(cut.sheets).map((name) => `sheet-${name}`),
     ...films.flatMap(([, sheets]) => sheets.map(({ name }) => name)),
   ];
   return {
-    look: { ...plainLook(), ...of.look, id: of.id, name: of.name },
+    look: {
+      ...(still ? { ...plainLook(), lean: [0, 0] } : groundedLook(of.look?.lean)),
+      ...of.look,
+      id: of.id,
+      name: of.name,
+    },
     load: async (state, progress) => {
       const place = picture(state);
       const wanted = [...(puppets ? [] : names), ...(cut.places[place] ? partsOf(place) : [])];

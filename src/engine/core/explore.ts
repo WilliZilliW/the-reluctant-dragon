@@ -58,7 +58,8 @@ export interface ExploreOptions<F extends Flags> {
 
 interface Visit<F extends Flags> {
   state: GameState<F>;
-  from?: { key: string; action: Action };
+  /** Some things happen only when the same is done `times` times. */
+  from?: { key: string; action: Action; times: number };
   /** The states it leads to, and by what. */
   next: Map<string, Action>;
 }
@@ -127,13 +128,21 @@ export function explore<F extends Flags>(
     if (until?.(visit.state)) continue;
     for (const action of possibleActions(def, visit.state)) {
       if (leave?.(action)) continue;
-      actions++;
-      const result = perform(def, visit.state, action);
-      if (result.effects.length === 0) silent.push({ state: visit.state, action });
-      note(result.effects);
-      each?.(visit.state, action, result.effects, result.state);
-      const to = add(result.state, { key, action });
-      if (!visit.next.has(to)) visit.next.set(to, action);
+      let { state } = visit;
+      for (let times = 1; times <= AGAIN; times++) {
+        actions++;
+        const before = state;
+        const result = perform(def, before, action);
+        if (isSilent(before, result)) silent.push({ state: before, action });
+        note(result.effects);
+        each?.(before, action, result.effects, result.state);
+        const to = add(result.state, { key, action, times });
+        if (!visit.next.has(to)) visit.next.set(to, action);
+        state = result.state;
+        // The reply can depend on how often a puzzle has been tried in vain. That makes no other state, so it is heard here.
+        if (!before.puzzle || triesOf(state, before.puzzle) <= triesOf(before, before.puzzle)) break;
+        if (state.puzzle !== before.puzzle) break;
+      }
     }
   }
 
@@ -178,6 +187,21 @@ export function explore<F extends Flags>(
       );
     },
   };
+}
+
+/** How often the same wrong try is made. The way past a puzzle is offered long before. */
+const AGAIN = 6;
+const triesOf = <F extends Flags>({ puzzles }: GameState<F>, id: string): number => puzzles[id]?.tried ?? 0;
+
+/** Nothing is said, heard or read, and all is as it was. */
+function isSilent<F extends Flags>(
+  before: GameState<F>,
+  { state, effects }: { state: GameState<F>; effects: Effect<F>[] },
+): boolean {
+  if (effects.length === 0) return true;
+  if (effects.some(({ type }) => type !== 'show')) return false;
+  const seen = ({ counts, hints, ...rest }: GameState<F>) => JSON.stringify(rest);
+  return seen(before) === seen(state);
 }
 
 /** How many states are looked at to find out why there are so many. */
@@ -227,7 +251,8 @@ const noEnd = (): never => {
 function pathTo<F extends Flags>(visits: Map<string, Visit<F>>, key: string): Action[] {
   const path: Action[] = [];
   for (let visit = visits.get(key); visit?.from; visit = visits.get(visit.from.key)) {
-    path.unshift(visit.from.action);
+    const { action, times } = visit.from;
+    path.unshift(...Array<Action>(times).fill(action));
   }
   return path;
 }

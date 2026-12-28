@@ -3,14 +3,23 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { BEASTS, BIRDS, beast, bird } from '../core/animals';
 import { type Body, missingInBody, undrawn } from '../core/body';
-import { person } from '../core/person';
+import { type ActMove, person } from '../core/person';
 import { layOut, mouthsOf, type Pose, type Puppet, poseAt, together } from '../core/puppet';
 import { riding } from '../core/ride';
 
+const YAWNS: ActMove = {
+  ms: 2100,
+  frames: [
+    [0, {}],
+    [0.3, { near: [70, 130], lean: -6, head: -22, and: { mouth: { shows: 'a' }, eyes: { shows: 'shut' } } }],
+    [1, {}],
+  ],
+};
 const BODIES: Record<string, Body> = {
   person: person(),
   'person in a gown': person({ gown: true }),
   child: person({ tall: 200, heads: 3.5, legs: 0.36, wide: 0.32 }),
+  'somebody who yawns': person({ acts: { yawns: YAWNS } }),
   giant: person({ tall: 480, heads: 8, legs: 0.5, wide: 0.4 }),
   ...Object.fromEntries(Object.entries(BEASTS).map(([name, shape]) => [name, beast(shape)])),
   ...Object.fromEntries(Object.entries(BIRDS).map(([name, shape]) => [name, bird(shape)])),
@@ -91,6 +100,15 @@ describe.each(Object.entries(BODIES))('%s', (_, body) => {
       );
     }
   });
+});
+
+it('somebody does what only they do, from every side, and all the rest', () => {
+  const { moves, sides } = person({ acts: { yawns: YAWNS, bows: { ...YAWNS, ms: 5000 } } });
+  expect(Object.keys(moves)).toEqual(expect.arrayContaining(['yawns', 'walk', 'nods']));
+  expect(moves.bows?.ms).toBe(5000);
+  const yawn = poseAt(moves.yawns as Puppet['moves'][string], 630);
+  expect([yawn.mouth?.shows, yawn['near-arm']?.turn]).toEqual(['a', -70]);
+  expect(sides?.front?.moves.yawns).toBeDefined();
 });
 
 it('the guide tells what the bodies can do, all of it and nothing else', () => {

@@ -77,6 +77,17 @@ export const atticChecks = (folder) => ({
     await says(game, 'The lid comes up.');
     assert.equal(await game.run('running.state.puzzle'), null);
     assert.equal(await game.run('document.querySelector(".puzzle-board").hidden'), true);
+    // Whoever comes back to it can look at it, and does not get the same out of it once more.
+    await game.until('!running.busy');
+    await opens(game, 'chest');
+    assert.equal(await game.run('document.querySelector(".puzzle .told").textContent'), 'Solved');
+    assert.equal(await game.run('document.querySelectorAll(".puzzle :is(.ready, .pass)").length'), 0);
+    await game.click(...(await middle(game, '.dial:nth-child(1) .step.next')));
+    await stands(game, 'chest', [7, 4, 7]);
+    assert.equal(await game.run('document.querySelector(".dial .face").textContent'), '7');
+    await game.shot(`${folder}/attic-lock-again.png`);
+    await game.tap('.puzzle .close');
+    await game.until('running.state.puzzle === null && !running.busy');
   },
   async 'levers that move each other open it as soon as they are right'(game) {
     await opens(game, 'levers');

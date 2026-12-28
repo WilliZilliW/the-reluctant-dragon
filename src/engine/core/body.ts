@@ -16,6 +16,8 @@ export interface Bone {
   turn?: number;
   front?: number;
   box: { w: number; h: number; joint: [number, number] };
+  /** How far round the box something may stick out of it: a long nose, a hat, a bag, the skirts of a coat. */
+  room?: number;
   /** The drawings that it needs. The first one is seen when nothing says anything else. */
   shows: string[];
 }
@@ -23,6 +25,22 @@ export interface Bone {
 export interface Body extends Omit<Puppet, 'parts' | 'sides'> {
   bones: Bone[];
   sides?: { front?: Body; back?: Body };
+}
+
+/** The same body with other bones, from every side: a longer box for a coat, `room` for a hat. */
+export function eachBone(body: Body, change: (bone: Bone) => Bone): Body {
+  const { bones, sides } = body;
+  const { front, back } = sides ?? {};
+  return {
+    ...body,
+    bones: bones.map(change),
+    ...(sides && {
+      sides: {
+        ...(front && { front: eachBone(front, change) }),
+        ...(back && { back: eachBone(back, change) }),
+      },
+    }),
+  };
 }
 
 const { sin, cos, atan2, acos, hypot, PI, min, max, round } = Math;

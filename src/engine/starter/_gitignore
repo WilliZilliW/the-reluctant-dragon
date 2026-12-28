@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+screenshots/
+.DS_Store
+*.log
+.vite/
+# Made again at any time by `npm run art`
+art/*/sources/
+art/*/look/
+art/sounds.html
+# Large, and fetched again at any time by `npm run sounds`. The files that the game plays are in `public/`.
+# A recording of your own can not be fetched: `git add -f` keeps it.
+art/recordings/*
+!art/recordings/SOURCES.md

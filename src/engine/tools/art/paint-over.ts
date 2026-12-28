@@ -285,6 +285,52 @@ export function movedBy(
   return better ? best : [0, 0];
 }
 
+/** The width of a brush that finds its way round a figure, but not into it through a gap in the outline. In pixels, halved. */
+const BRUSH = 4;
+
+/**
+ * What has been taken for paper and is not: a shining forehead has the colour of the paper, and a gap of a pixel in the
+ * outline lets it run out. So wherever there is room for a brush, but no way for the brush to get there, and something was
+ * drawn, that is part of the figure.
+ */
+function leaks(w: number, h: number, outside: Uint8Array, drawn: (i: number) => boolean): number[] {
+  const disc: [number, number][] = [];
+  for (let y = -BRUSH; y <= BRUSH; y++)
+    for (let x = -BRUSH; x <= BRUSH; x++) if (x * x + y * y <= BRUSH * BRUSH) disc.push([x, y]);
+  const round = (i: number, each: (n: number) => boolean) => {
+    const [x, y] = [i % w, Math.floor(i / w)];
+    return disc.every(([dx, dy]) => {
+      const [nx, ny] = [x + dx, y + dy];
+      return nx < 0 || ny < 0 || nx >= w || ny >= h || each(ny * w + nx);
+    });
+  };
+  const room = Uint8Array.from(outside, (is, i) => Number(is === 1 && round(i, (n) => outside[n] === 1)));
+  const edge = Array.from({ length: w * h }, (_, i) => i).filter(
+    (i) => i % w === 0 || i % w === w - 1 || i < w || i >= w * (h - 1),
+  );
+  const seen = flood(w, h, edge, (i) => room[i] === 1);
+  const found: number[] = [];
+  for (let i = 0; i < room.length; i++) {
+    if (!room[i] || seen[i]) continue;
+    const pocket: number[] = [];
+    flood(w, h, [i], (n) => room[n] === 1 && !seen[n]).forEach((is, n) => {
+      if (!is) return;
+      seen[n] = 1;
+      pocket.push(n);
+    });
+    // A window between an arm and the body has a narrow way in too, but there nothing was drawn.
+    if (pocket.filter(drawn).length < pocket.length * 0.8) continue;
+    const whole = new Set<number>();
+    for (const n of pocket)
+      round(n, (at) => {
+        whole.add(at);
+        return true;
+      });
+    found.push(...whole);
+  }
+  return found;
+}
+
 /**
  * Cuts a whole figure out of its paper. Its outline is that of the painting and not that of the drawing: hair, folds and
  * coats go their own way. Whatever does not hang together with it, such as the hand of the next one, stays behind.
@@ -322,6 +368,7 @@ export function cutOut(
   );
   const isPaper = (i: number) => distance(i) < ((deep[i * 4 + 3] as number) > 200 ? 3 : 13);
   const outside = flood(w, h, edge, isPaper);
+  for (const i of leaks(w, h, outside, (at) => (drawing[at * 4 + 3] as number) > 128)) outside[i] = 0;
   // Between the legs and under an arm there is paper as well, but not where the drawing has something.
   const seen = new Uint8Array(outside);
   for (let i = 0; i < seen.length; i++) {

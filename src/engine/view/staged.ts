@@ -53,6 +53,10 @@ export function missingOnStage<F extends Flags>(
     heard(typeof music === 'string' ? music : music?.name, `the music of ${state.view}`);
   }
 
+  const { view } = show.cover ?? {};
+  if (view !== undefined && ![...found.visited].some((state) => state.view === view))
+    problems.add(`the cover shows ${view}, where nobody ever comes`);
+
   for (const cue of found.cues) if (!show.cues?.[cue]) problems.add(`nobody has made the cue ${cue}`);
   for (const cue of Object.keys(show.cues ?? {}))
     if (!found.cues.has(cue)) problems.add(`the cue ${cue} is never seen`);
