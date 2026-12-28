@@ -15,8 +15,7 @@ export function meeting(turn: Doing): void {
 /** The next afternoon. St George is there, and has a list. */
 export function afternoon(turn: Doing): void {
   turn.say(
-    happens('My father only told the baker. By the next afternoon there are flags.'),
-    'They’ve sent for St George.',
+    happens('My father only told the baker. By the next afternoon there are flags, and St George.'),
     keeper('Seven hens! One after the other, like peas! And our bell! The church bell! Swallowed whole!'),
     george('Seven hens. One bell.'),
     keeper('And my niece!'),
@@ -64,10 +63,7 @@ export function settled(turn: Doing): void {
   if (arranged(turn.state.flags) < 3) return;
   // What is left over goes home.
   for (const item of ['straw', 'wetstraw', 'bracken', 'lace']) if (turn.has(item)) turn.drop(item);
-  turn.say(
-    george('Smoke, something red, and a Princess! I have been to large towns that couldn’t do it.'),
-    'So that’s everything.',
-  );
+  turn.say(george('Smoke, something red, and a Princess! I have been to large towns that couldn’t do it.'));
   turn.go({ variant: 'evening' });
   turn.say(
     happens('But nobody goes home. The three of us sit in the clover and look at the view.'),

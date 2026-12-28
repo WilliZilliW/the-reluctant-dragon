@@ -1,9 +1,10 @@
 /**
- * The puzzle chart of the plan, before there is a game to draw one from. Checks that it holds, and draws it.
+ * The puzzle chart of the plan, as it was approved at G1 and changed after the remarks of the maker. Checks that it holds,
+ * and draws it.
  *
  *   node docs/plan-chart/chart.mjs      writes docs/plan-chart/chart.svg
  *
- * When the game exists, `npm run review` draws docs/chart.md from it, and the two must say the same.
+ * `npm run review` draws docs/chart.md from the game itself, and the two must say the same.
  */
 import { writeFileSync } from 'node:fs';
 
@@ -25,30 +26,33 @@ const STEPS = [
   ['moon', 'a', 'See: moon', ['quilt']],
   ['poem', 'a', 'THE POEM\nfill the three gaps', ['fed', 'clover', 'sheep', 'moon'], 'gate'],
 
-  ['wrongs', 'b', 'Hear what St George\nhas been told', ['poem']],
-  ['hens', 'b', 'Count the hens: 12', ['wrongs']],
-  ['bell', 'b', 'Notice the church bell', ['wrongs']],
-  ['niece', 'b', 'Meet Charlotte, who\nhas been eaten', ['wrongs']],
-  ['tall', 'b', 'THREE TALL STORIES\nshow each to be one', ['hens', 'bell', 'niece']],
-  ['agreed', 'b', 'They meet, and agree\nif it can be arranged', ['tall'], 'gate'],
+  ['list', 'b', 'St George has a list', ['poem']],
+  ['oats', 'b', 'Oats from\nthe nosebag', ['list']],
+  ['six', 'b', 'COUNTED\nsix hens stand still', ['oats']],
+  ['hens', 'b', 'The seventh sits\nin his helmet', ['six']],
+  ['garland', 'b', 'A piece of\nthe garland', ['list']],
+  ['bell', 'b', 'HEARD\nthe horse pulls the rope\n(or Charlotte does)', ['garland']],
+  ['niece', 'b', 'BROUGHT ALONG\nCharlotte reads\nthe poem', ['list', 'poem']],
+  ['agreed', 'b', 'They meet. What he wants\nis the banquet', ['hens', 'bell', 'niece'], 'gate'],
 
-  ['spark', 'c', 'See his fire:\none spark', ['agreed']],
-  ['bracken', 'c', 'Wet bracken\nfrom the cottage', ['agreed']],
+  ['bracken', 'c', 'Wet bracken from home\n(or straw in the trough)', ['agreed']],
   ['straw', 'c', 'Dry straw\nfrom the stable', ['agreed']],
-  ['smoke', 'c', 'SMOKE\nstraw below, bracken on top', ['spark', 'bracken', 'straw']],
+  ['smoke', 'c', 'SMOKE\nstraw below, wet on top', ['bracken', 'straw']],
   ['spot', 'c', 'THE SPARE PLACE\ntouch him until he\nnotices nothing', ['agreed']],
-  ['flannel', 'c', 'Red flannel\nfrom Mother', ['agreed']],
-  ['red', 'c', 'Red flannel round\nthe spare place', ['spot', 'flannel']],
-  ['rules', 'c', 'The rules about\nPrincesses', ['agreed']],
-  ['badger', 'c', 'A dreadful tale for the\ninnkeeper: the badger', ['rules']],
+  ['flannel', 'c', 'Red flannel\nfrom Mother', ['spot']],
+  ['red', 'c', 'Red flannel round\nthe spare place', ['flannel']],
+  ['badger', 'c', 'A dreadful tale for the\ninnkeeper: the badger', ['agreed']],
   ['lace', 'c', 'Lace curtain\nfrom Charlotte', ['agreed']],
   ['princess', 'c', 'THE PRINCESS\nbadger and lace,\non the stone', ['badger', 'lace']],
-  ['ready', 'c', 'Everything is arranged', ['smoke', 'red', 'princess'], 'gate'],
+  ['ready', 'c', 'Everything is arranged.\nThe three in the clover', ['smoke', 'red', 'princess'], 'gate'],
 
-  ['cue1', 'd', '"Where is the smoke?"', ['ready']],
-  ['cue2', 'd', '"What is he\nfighting for?"', ['cue1']],
-  ['cue3', 'd', '"Is nobody\ngoing to be hurt?"', ['cue2']],
-  ['banquet', 'd', 'The banquet', ['cue3'], 'gate'],
+  ['cue1', 'd', '“I can see everything!”\nThe sign for the smoke', ['ready']],
+  ['fright', 'd', 'STAGE FRIGHT\n“Look at me”, or the poem', ['cue1']],
+  ['cue2', 'd', '“What’s it about?”\nThe Princess', ['fright']],
+  ['away', 'd', 'SHE WALKS OFF\na pie brings her back', ['cue2']],
+  ['cue3', 'd', '“Did he say sorry?”\nThe red', ['away']],
+  ['chin', 'd', 'HIS CHIN IS ON IT\nCharlotte cheers, or\nMother calls', ['cue3']],
+  ['banquet', 'd', 'The banquet', ['chin'], 'gate'],
 
   ['wake', 'e', 'THE WRONG WORD\nwakes a poet', ['banquet', 'poem']],
   ['home', 'e', 'Home', ['wake'], 'end'],
@@ -82,9 +86,8 @@ console.log(`${STEPS.length} steps, ${rows.length} one after another, side by si
 
 // An order inside the rows that keeps the lines short.
 const ORDER = {
-  5: ['hens', 'bell', 'niece'],
-  8: ['straw', 'spark', 'bracken', 'spot', 'flannel', 'rules', 'lace'],
-  9: ['smoke', 'red', 'badger'],
+  5: ['oats', 'garland', 'niece'],
+  9: ['straw', 'bracken', 'spot', 'badger', 'lace'],
 };
 for (const row of rows) {
   const order = ORDER[level[row[0][0]]];
@@ -102,10 +105,16 @@ rows.forEach((row, y) => {
   });
 });
 at.fed[0] = at.supper[0];
-at.badger[0] = at.rules[0];
-at.smoke[0] = at.spark[0];
-at.red[0] = (at.spot[0] + at.flannel[0]) / 2;
-at.princess[0] = (at.rules[0] + at.lace[0]) / 2;
+for (const [below, ...above] of [
+  ['six', 'oats'],
+  ['bell', 'garland'],
+  ['hens', 'six'],
+  ['smoke', 'straw', 'bracken'],
+  ['flannel', 'spot'],
+  ['red', 'flannel'],
+  ['princess', 'badger', 'lace'],
+])
+  at[below][0] = above.reduce((sum, name) => sum + at[name][0], 0) / above.length;
 const H = 60 + rows.length * GAP;
 
 const escaped = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');

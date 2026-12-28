@@ -28,7 +28,7 @@ flowchart TD
   s29["princess<br><i>princess on stone</i>"]
   s30["part: 4<br>round: 1<br><i>talk, or 1 more</i>"]
   s31["trouble<br><i>fight heap, or 2 more</i>"]
-  s32["round: 2<br><i>poem on fight dragon, or 1 more</i>"]
+  s32["round: 2<br><i>poem on dragon in the cave, or 1 more</i>"]
   s33["item pie<br><i>basket</i>"]
   s34["round: 3<br><i>pie on captive</i>"]
   s35["part: 5<br><i>fight mother</i>"]

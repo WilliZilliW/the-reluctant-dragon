@@ -602,7 +602,6 @@ function comesOut(turn: Doing): void {
       'If they’d made him up, it’d be bones. Nobody makes up *clover.* Can I meet him? Does he mind questions?',
     ),
     'He’s been waiting for some.',
-    charlotte('Hold my pie.'),
     happens('She climbs over the half-door and goes straight across the street.'),
     george('Are you the niece?'),
     charlotte('Yes. Is that a real spear? Is it heavy? Do you *have* to do it?'),

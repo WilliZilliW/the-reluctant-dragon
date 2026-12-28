@@ -59,8 +59,7 @@ function shout(turn: Doing): void {
     turn.vary('reason', [
       [
         voice('Very nice. What’s it *about?*'),
-        another('Yes, what have they got against each other?'),
-        voice('They looked quite friendly to me.'),
+        another('Yes, what have they got against each other? They looked quite friendly.'),
       ],
       [
         another('I don’t like to see two gentlemen fall out over nothing.'),
@@ -108,13 +107,11 @@ function smoke(turn: Doing): void {
     dragon('I BEG YOUR PARDON!'),
     'In all that smoke, it sounds very like a roar.',
     everybody('OOOH!'),
-    happens('At that his head goes up. I never knew he had so much neck.'),
+    happens('At that his head goes up, and up. I never knew he had so much neck.'),
   );
   turn.cue('charge');
   turn.say(
-    happens(
-      'St George gallops past, shouting. The dragon rears up. The ground shakes, and somebody drops a pie.',
-    ),
+    happens('St George gallops past, shouting. The dragon rears up. Somebody drops a pie.'),
     voice('*That’s* more like it!'),
   );
   shout(turn);
@@ -127,10 +124,7 @@ function unveil(turn: Doing): void {
     'Oh, look! The poor Princess!',
     happens('Everybody turns round. My mother gets out her handkerchief.'),
     keeper('So *that’s* what he’s after!'),
-    happens('Then the Princess puts up her nose. The wind’s coming from the pies.'),
-  );
-  turn.say(
-    happens('She climbs down from the stone, and walks off towards them on all fours.'),
+    happens('Then the Princess smells the pies. She climbs down, and walks off towards them on all fours.'),
     voice('What’s the matter with her?'),
     charlotte('She’s fainting!'),
     charlotte('Some people do it like that.'),
@@ -168,7 +162,7 @@ function chin(turn: Doing): void {
     happens('And gallops past.'),
     george('I can’t *see* it!'),
     happens(
-      'The dragon’s got his chin on his chest. He’s bowing. It’s very good manners, and it’s right on top of the flannel.',
+      'The dragon’s bowing, with his chin on his chest. It’s very good manners, and it’s right on top of the flannel.',
     ),
   );
 }
@@ -176,7 +170,6 @@ function chin(turn: Doing): void {
 /** His head is up, and there it is, as red as anything on this hill. */
 function strike(turn: Doing): void {
   turn.cue('charge');
-  turn.say(happens('St George comes down the hill as if he meant it.'));
   turn.cue('strike');
   turn.set({ round: 4, trouble: false });
   turn.say(
@@ -190,11 +183,9 @@ function strike(turn: Doing): void {
     happens('says the dragon, dead, without opening his eyes.'),
     george('That was his last word.'),
     voice('Take his head off, then!'),
-    george('Not today. It is very well where it is. He is sorry, and he will not do it again.'),
+    george('Not today. It is very well where it is.'),
     keeper('Wait! That’s never a Princess! That’s my *badger!*'),
-    george(
-      'I have rescued her in front of four hundred people. Nobody may lay a hand on her now. The rules are strict about it.',
-    ),
+    george('I have rescued her. Nobody may lay a hand on her now. The rules are strict about it.'),
     happens('The Princess finishes her pie, and goes home through the bracken, in lace.'),
     charlotte('Can he come to dinner? Can he sit by me? *Can* he?'),
   );
