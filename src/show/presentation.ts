@@ -109,6 +109,12 @@ export const presentation: Presentation<Facts> = {
       heading: 'The story',
       lines: ['After “The Reluctant Dragon” by Kenneth Grahame, from “Dream Days”, 1898.'],
     },
-    { heading: 'Pictures and sounds', lines: ['None yet. What is seen is drawn by the engine.'] },
+    {
+      heading: 'Pictures and sounds',
+      lines: [
+        'The pictures were painted by a computer, with the free model FLUX.2 klein 4B by Black Forest Labs, over drawings that were made for this game.',
+        'What has no picture yet is drawn by the engine. There are no sounds yet.',
+      ],
+    },
   ],
 };

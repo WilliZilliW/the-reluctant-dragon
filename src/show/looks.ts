@@ -90,6 +90,8 @@ function look(id: string, name: string, cut: Chosen): Art<Facts> {
     name,
     cut,
     folder,
+    // The hill is one picture that stands still, so nobody may slide on it when the pointer moves.
+    look: { lean: [0, 0] },
     // Only the evening of the first day is there. The fight and the days have their own light.
     picture: ({ view, flags }) => (view === 'downs' && flags.part === 1 ? 'downs' : `${view} by day`),
     shows: ({ flags }, thing) => thing === 'pot' && flags.fed,
