@@ -43,11 +43,13 @@ What Claude has chosen stands in the plan under "Chosen by Claude", and the make
 
 ## The engine
 
-The shared base is the repository `adventure-engine`. **For now `src/engine` is a copy of a state that is not a version yet.** It has to become a submodule on a version with a tag before this game is pushed anywhere. Read `src/engine/CLAUDE.md` before changing anything there. Nothing of this game goes into it.
+The shared base is the repository `adventure-engine`. **For now `src/engine` is a copy of a state that is not a version yet.** It becomes a submodule as soon as `v0.5.0` has its tag. Until then change nothing in it here: what is changed in the engine itself is copied over it. Read `src/engine/CLAUDE.md` before changing anything there. Nothing of this game goes into it.
 
 1. The engine is always pushed before the game. `git config push.recurseSubmodules check` makes git refuse the wrong order. Set it in every new clone.
 2. The game stands on a version with a tag, never on whatever is newest.
 3. A new version is accepted only when the tests and the play-through succeed with it. What it means for a game is in `src/engine/CHANGELOG.md`.
+
+Commits are made as `WilliZilliW` with GitHub's hidden address, set in this repository's own git config, never with a work address or another name, also not as a co-author in the message.
 
 If `src/engine` is empty: `git submodule update --init`. Do not run `npm install` in `src/engine`.
 
