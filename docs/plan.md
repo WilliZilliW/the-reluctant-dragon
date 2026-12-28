@@ -256,6 +256,6 @@ In a talk nothing lies over a face (the maker, G2). From three answers on they s
 - **No sounds and no music.**
 - The time is not measured (see "How large it is").
 - The figures are the engine's jointed dolls. They stand stiffly, and only the Boy walks.
-- Both languages have been played through on the screen by `npm run playtest`. It takes the way round the puzzle with the poem, which has been played with the mouse by a script of ours, in English.
+- Both languages have been played through on the screen by `npm run playtest`. It takes the way round the puzzle with the poem, which has been played with the mouse by a script of ours, in both languages. In Finnish also in the smallest window, 1024 × 576.
 - Every other way that the table names has been clicked with the mouse once, by a script, in English. Touch and playing with the keyboard alone have not been tried in this game.
 - `src/engine` is a copy and not a version.
