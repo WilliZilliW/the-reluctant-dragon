@@ -1,6 +1,25 @@
 import type { ArtPlan } from '../src/engine/view/art-plan';
-import { cottageAt, kitchenSmoke, petticoat, wetBracken } from '../src/show/drawn/cottage';
-import { downsByDay, downsInTheEvening, downsInTheMorning, pot } from '../src/show/drawn/downs';
+import {
+  cottageAt,
+  flagsOutside,
+  kitchenSmoke,
+  petticoat,
+  twoOutside,
+  wetBracken,
+} from '../src/show/drawn/cottage';
+import { bank, downsByDay, downsInTheEvening, downsInTheMorning, pot } from '../src/show/drawn/downs';
+import {
+  crowdSits,
+  crowdStands,
+  haze,
+  pieOnStone,
+  readyHeap,
+  smoke,
+  spear,
+  spot,
+  strawHeap,
+} from '../src/show/drawn/hill';
+import { itemPlans } from '../src/show/drawn/things';
 import {
   badgerBox,
   banner,
@@ -23,6 +42,16 @@ const STREET =
 /** Home, as it is at any hour. */
 const ROOM =
   'One low room in a thatched cottage in the south of England about the year 1500, seen from inside, with walls of old warm lime plaster between oak timbers, heavy oak beams under the roof and a floor of worn flagstones with a round rag mat. From left to right: a shut door of oak planks with iron hinges; a small bookshelf on the wall, with old brown books on the left half and coloured books on the right half; a wooden bed with a patchwork quilt; an oak table under a window with four panes; a clothes line with two wooden pegs on the wall; a large stone hearth with an oak beam, a black iron kettle on a hook over the fire, a jug and a plate on the mantelpiece, and an old brown felt hat on a hook; and a door of oak planks whose upper half stands open, so that one sees the hill outside.';
+/** What has been brought up for the fight. */
+const HEAPED = {
+  words:
+    'a heap of golden straw in the grass with wet dark green fern fronds lying over it, with drops of water',
+  paint: [readyHeap],
+};
+const SPEAR = {
+  words: 'a long wooden spear with a steel point and a small yellow pennant, that lies in the grass',
+  paint: [spear],
+};
 const FLOCK = 'Eight sheep sit in a half circle in the grass and look up the hill.';
 
 export const plan: ArtPlan = {
@@ -32,7 +61,8 @@ export const plan: ArtPlan = {
   style:
     'a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges',
   light: 'warm low golden light of the setting sun from the left, long soft violet shadows, mist in the vale',
-  paper: '#e9e2d0',
+  // Nobody has this green. On the cream that it was at first, lace, aprons and a white horse were cut away with the paper.
+  paper: '#c3d29a',
   figures: figures(),
   places: {
     downs: {
@@ -47,18 +77,55 @@ export const plan: ArtPlan = {
           paint: [pot],
           foot: 815,
         },
+        ready: HEAPED,
+        spear: SPEAR,
       },
     },
     'downs-day': {
       words: `The chalk Downs in the south of England on a bright afternoon in early summer, about the year 1500. ${HILL} ${FLOCK} A blue sky with soft white clouds and a few rooks.`,
       light: 'warm clear light of an afternoon in June from the left, soft shadows, blue haze over the vale',
       draw: downsByDay(),
+      things: {
+        spot: { words: 'a small black burnt spot in the grass with a few scorched blades', paint: [spot] },
+        straw: { words: 'a heap of dry golden straw in the grass', paint: [strawHeap] },
+        ready: HEAPED,
+        spear: SPEAR,
+      },
     },
     'downs-morning': {
       words: `The chalk Downs in the south of England early on a perfectly clear morning, about the year 1500. ${HILL} The sky is wide, pale and clear, with one thin cloud. Dew in the grass.`,
       light:
         'cool clear light of the early morning from the left, long light shadows, everything sharp to the horizon',
       draw: downsInTheMorning(),
+      // In the first round he is still inside.
+      layers: [{ id: 'bank', paint: [bank], foot: 712 }],
+      things: {
+        ready: HEAPED,
+        crowd: {
+          words:
+            'village people of about the year 1500 who sit on three striped rugs in the grass and look to the right: three with a cap, a cream headcloth and a straw hat behind, then one with a straw hat and the parson in black with a round black hat, then two with a cream headcloth and a brown cap in front, a wicker basket, and one sheep that sits among them',
+          paint: [crowdSits],
+        },
+        'crowd up': {
+          words:
+            'village people of about the year 1500 who stand on three striped rugs, cheer with both arms in the air and look to the right: three behind, then one with a straw hat and the parson in black, then two in front, a wicker basket, one sheep that sits among them, and two hats that fly in the air',
+          paint: [crowdStands],
+        },
+        smoke: {
+          words:
+            'a great bank of thick soft white smoke that rolls down the hill and hides the whole vale, and rises from a dark smouldering heap of straw and leaves on the right',
+          paint: [smoke],
+        },
+        haze: {
+          words:
+            'long thin veils of white smoke over the vale, and a burnt-out dark heap on the right with one thin curl of smoke',
+          paint: [haze],
+        },
+        pie: {
+          words: 'a small round golden pie with a bite out of it on the grey stone',
+          paint: [pieOnStone],
+        },
+      },
     },
     cottage: {
       words: `${ROOM} In the bed somebody lies all covered up under the quilt, with a tuft of grey hair on the pillow and a pair of big brown boots looking out at the other end. On the table are a loaf of bread, a bowl and a burning candle. Through the window and the door one sees the green hill with the setting sun.`,
@@ -80,6 +147,16 @@ export const plan: ArtPlan = {
           words:
             'a heap of wet green and brown fern fronds on the floor beside the hearth, dripping, in a small puddle',
           paint: [wetBracken],
+        },
+        flags: {
+          words:
+            'a string of nine tiny three-cornered flags in yellow, cream, green and blue outside the window, far away on the hill',
+          paint: [flagsOutside],
+        },
+        two: {
+          words:
+            'far away on the hill outside the window, very small, a long blue dragon who lies in the grass and a knight in steel who sits beside him',
+          paint: [twoOutside],
         },
         smoke: {
           words:
@@ -105,7 +182,7 @@ export const plan: ArtPlan = {
       things: {
         curtain: {
           words:
-            'a white lace curtain with a pattern of flowers, that hangs behind the panes of the large window',
+            'a white lace curtain with a pattern of ferns, that hangs behind the panes of the large window',
           paint: [laceCurtain],
         },
         garlands: {
@@ -139,6 +216,7 @@ export const plan: ArtPlan = {
       },
     },
   },
+  items: itemPlans,
   films: {
     boy: {
       words:
@@ -173,21 +251,137 @@ export const plan: ArtPlan = {
         'a tail that ends in one yellow spike',
         'big soft paws with four pale claws',
       ],
-      moves: {
-        down: 1,
-        back: 1,
-        laughs: 1,
-        'red-rest': 1,
-        'red-down': 1,
-        'red-back': 1,
-        'red-stands': 1,
-        'red-rears': 1,
-        'red-sleeps': 1,
-      },
+      // His nods, his fright and his laughter are the painted head, held in other ways (see src/show/looks.ts).
+      moves: { 'red-rest': 1, 'red-stands': 1, 'red-rears': 1, 'red-sleeps': 1 },
       moods: ['glad', 'hungry', 'afraid', 'sad'],
       mouths: ['a', 'e'],
-      // He and three more of him on each: there is not room for more.
+      // They are painted one by one and put together on it by art/large.py.
+      sheets: 1,
+    },
+    // The first painting of each of the others is one out of a picture with several of them: see art/large.py.
+    george: {
+      words:
+        'It is St George, a young knight of about twenty-five, slim and polite, with a kind, a little tired face and blue eyes, clean-shaven.',
+      details: [
+        'smooth fair hair that falls down to the collar behind the ear',
+        'plain steel armour on the shoulders, the arms and the legs, with a round steel plate on each elbow and each knee',
+        'a steel collar round the neck',
+        'one plain smooth cream linen tabard, down to the middle of the thighs, open at the sides',
+        'a brown leather belt with a square brass buckle',
+        'a small folded paper with writing that sticks up behind the belt',
+        'a brown leather cuff at each wrist, and bare hands',
+      ],
+      moves: { bows: 1, starts: 1, sits: 1 },
+      moods: ['afraid', 'glad', 'sad'],
+      mouths: ['a', 'e'],
+      sheets: 1,
+    },
+    innkeeper: {
+      words:
+        'It is an innkeeper of about fifty, short and very round, with a big belly, a double chin, a round nose and brown eyes.',
+      details: [
+        'a bald smooth head with one ring of brown curls round the back of it',
+        'round red cheeks',
+        'a rust-brown shirt with sleeves rolled up over the elbows, and bare forearms',
+        'a long clean white apron over the belly, tied with a cream ribbon',
+        'grey-brown breeches and dark boots',
+      ],
+      moods: ['afraid', 'cross'],
+      mouths: ['a'],
+      sheets: 1,
+    },
+    charlotte: {
+      words: 'It is Charlotte, a lively girl of nine with a round face, big green eyes and rosy cheeks.',
+      details: [
+        'smooth auburn hair in two long plaits, each with a yellow bow at the end',
+        'a long dress of old rose with long sleeves and cream cuffs',
+        'a plain white pinafore over it, tied at the waist',
+        'a small round white collar',
+        'brown leather shoes',
+      ],
+      moves: { walk: 4 },
+      mouths: ['a', 'e'],
+      sheets: 1,
+    },
+    mother: {
+      words:
+        'It is a shepherd’s wife of about forty, straight and quick, with a warm firm face and brown eyes.',
+      details: [
+        'a white linen cap that covers the ears and is tied in a knot at the back, with a little brown hair at the forehead',
+        'a plain long blue dress with long sleeves and cream cuffs',
+        'a long cream apron with a square light blue patch sewn on it below the knee',
+        'a cream band round the waist',
+        'a white collar',
+      ],
+      moves: { starts: 1, gives: 1 },
+      moods: ['glad', 'sad'],
+      mouths: ['a'],
+      sheets: 1,
+    },
+    father: {
+      words: 'It is an old shepherd of about sixty, lean and quiet, with a lined brown face and dark eyes.',
+      details: [
+        'grey hair and a short full grey beard',
+        'a sleeveless waistcoat of cream sheepskin over a green linen shirt with long sleeves',
+        'a brown leather belt with a square brass buckle',
+        'brown breeches and brown leather boots',
+      ],
+      mouths: ['a'],
+      sheets: 1,
+    },
+    horse: {
+      bare: true,
+      words: 'It is a big calm white horse with a long grey mane and a long grey tail.',
+      details: [
+        'a few pale round spots on the rump',
+        'a dark green saddle blanket with one yellow stripe near its lower edge',
+        'a brown leather saddle on it, with one girth',
+        'a brown leather bridle with a brass ring',
+        'long white hair over the dark hooves',
+        'a soft pink-grey nose',
+      ],
+      moves: { walk: 4, grazes: 1 },
+      sheets: 1,
+    },
+    knight: {
+      bare: true,
+      words:
+        'It is St George, a young knight with a kind polite face, who sits on a big calm white horse with a grey mane and a grey tail.',
+      details: [
+        'the knight has smooth fair hair down to the collar, a bare head and a clean-shaven face',
+        'plain steel armour on his shoulders, arms and legs, with a round steel plate on each elbow and each knee',
+        'one plain smooth cream linen tabard, a brown belt with a brass buckle, and a small folded paper behind the belt',
+        'one long wooden spear with a steel point and one small yellow pennant in his hand',
+        'a dark green saddle blanket with one yellow stripe, a brown saddle and a brown bridle with a brass ring',
+        'long white hair over the dark hooves of the horse',
+      ],
+      moves: { walk: 4, run: 4, points: 1 },
       sheets: 3,
+    },
+    princess: {
+      bare: true,
+      words:
+        'It is a grey badger with a white lace curtain over his back and his head, so that only his face and his feet are seen.',
+      details: [
+        'a long white pointed face with one broad black stripe over the eye and a black nose',
+        'a white lace curtain with a pattern of ferns that hangs over the back down to the ground, with a scalloped edge',
+        'the same lace over the back of the head, down to the shoulders',
+        'short dark feet with pale claws',
+        'a short grey tail that looks out behind',
+      ],
+      moves: { walk: 4, sits: 1 },
+      sheets: 1,
+    },
+    hen: {
+      bare: true,
+      words: 'It is a plump brown hen.',
+      details: [
+        'warm brown feathers, darker on the wings and the tail',
+        'an orange-red comb and one wattle under the beak',
+        'yellow legs and a yellow beak',
+      ],
+      moves: { walk: 4, pecks: 1 },
+      sheets: 1,
     },
   },
 };

@@ -4,6 +4,7 @@ import {
   bush,
   type Ctx,
   dice,
+  fern,
   flat,
   inside,
   line,
@@ -668,12 +669,17 @@ export const laceCurtain: Paint = (ctx) => {
   inside(ctx, all, () => {
     for (let x = 1026; x < 1180; x += 18)
       line(ctx, `M${x} 266 C${x + 5} 320 ${x - 4} 380 ${x + 2} 440`, 2.6, '#cfc6b2');
-    for (let y = 330; y < 430; y += 26)
-      for (let x = 1034; x < 1178; x += 26) {
-        const [cx, cy] = [x + ((y / 26) % 2) * 8, y];
-        shape(ctx, `M${cx} ${cy - 7} a7 7 0 1 0 0.1 0 Z`, '#8fa0a4', 1.2, '#b8ae98');
-        line(ctx, `M${cx - 7} ${cy} h14 M${cx} ${cy - 7} v14`, 1.4, '#f3eddc');
-      }
+    for (const [x, y] of [
+      [1036, 330],
+      [1070, 372],
+      [1036, 414],
+      [1128, 330],
+      [1162, 372],
+      [1128, 414],
+      [1070, 306],
+      [1162, 306],
+    ] as const)
+      fern(ctx, x, y, 38, 0.08, '#94a295', 1.6);
     line(ctx, 'M1020 424 H1180', 2.4, '#b8ae98');
   });
   line(ctx, all, 2.2);

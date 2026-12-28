@@ -158,6 +158,8 @@ const POSITIONS: Record<string, Move> = {
   down: held('nods', 0.25),
   back: held('starts', 0.2),
   laughs: held('shakes', 0.15),
+  // Flat on the ground, with his chin on it, and wide awake.
+  peeps: held('sleeps', 0, { eyes: { shows: 'open' } }),
 };
 const red: Pose = { [FLANNEL]: { shows: 'on' } };
 /** The same with the flannel round his neck. */
@@ -176,7 +178,7 @@ export const dragonBody: Body = { ...plain, moves: { ...plain.moves, ...POSITION
 export const dragonInRed: Body = {
   ...plain,
   moves: Object.fromEntries(
-    Object.entries(plain.moves).map(([name, move]) => [
+    Object.entries({ ...plain.moves, ...POSITIONS }).map(([name, move]) => [
       name,
       { ...move, frames: move.frames.map(([at, pose]): [number, Pose] => [at, together(pose, red)]) },
     ]),

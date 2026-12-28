@@ -77,7 +77,7 @@ const princess = (at: Partial<Cast> = {}): Cast => ({
 function inCottage({ flags }: State, from?: string): Cast[] {
   if (flags.part === 6)
     return [
-      boy({ x: 800, y: 785, faces: 'right' }),
+      boy({ x: 800, y: 758, faces: 'right' }),
       { id: 'father', name: 'Father', x: 420, y: 745, faces: 'right' },
       mother({ x: 1100, y: 745, faces: 'left', mood: 'glad' }),
       george({ x: 1420, y: 760, faces: 'left', mood: 'glad' }),
@@ -85,7 +85,7 @@ function inCottage({ flags }: State, from?: string): Cast[] {
   return [
     boy({
       x: from === 'downs' ? 1690 : from === 'village' ? 230 : 800,
-      y: 785,
+      y: 758,
       faces: from === 'downs' ? 'left' : 'right',
     }),
     mother({ x: 1100, y: 745, faces: 'left' }),
@@ -99,9 +99,9 @@ function onHill({ flags, variant }: State): Cast[] {
   // The evening before the fight all three of them sit in the clover.
   const together = variant === 'evening';
   return [
-    boy(together ? { x: 880, y: 800, faces: 'left', move: 'sits' } : { x: 300, y: 760, faces: 'right' }),
+    boy(together ? { x: 850, y: 700, faces: 'left', move: 'sits' } : { x: 300, y: 760, faces: 'right' }),
     lies,
-    george(together ? { x: 640, y: 790, faces: 'right', move: 'sits' } : { x: 505, y: 750, faces: 'right' }),
+    george(together ? { x: 430, y: 752, faces: 'right', move: 'sits' } : { x: 505, y: 750, faces: 'right' }),
     { id: 'horse', x: 790, y: 572, scale: 0.5, foot: 572, faces: 'left', move: 'grazes' },
     ...(flags.princess ? [princess()] : []),
   ];
@@ -110,10 +110,10 @@ function onHill({ flags, variant }: State): Cast[] {
 function atFight(flags: Facts): Cast[] {
   const { round, trouble } = flags;
   return [
-    boy({ x: 930, y: 806, faces: 'right' }),
-    mother({ x: 320, y: 790, faces: 'right' }),
-    charlotte({ x: 545, y: 800, faces: 'right' }),
-    innkeeper({ x: 430, y: 800, faces: 'right' }),
+    boy({ x: 930, y: 758, faces: 'right' }),
+    mother({ x: 320, y: 770, faces: 'right' }),
+    charlotte({ x: 545, y: 742, faces: 'right' }),
+    innkeeper({ x: 430, y: 760, faces: 'right' }),
     {
       id: 'knight',
       name: 'St George',
@@ -129,7 +129,7 @@ function atFight(flags: Facts): Cast[] {
     ),
     // In the first round one sees no more of him than has come out of the cave.
     round < 2
-      ? dragon(flags, { x: 1990, y: 700, scale: 0.8, foot: 700, mood: 'afraid' })
+      ? dragon(flags, { x: 2136, y: 700, scale: 0.8, foot: 700, mood: 'afraid', move: 'peeps' })
       : dragon(flags, { x: 1800, y: 750, scale: 0.9, move: round === 4 ? 'sleeps' : 'stands' }),
   ];
 }
@@ -168,20 +168,20 @@ const hens = ({ hens: how }: Facts): Cast[] =>
 function inStreet({ flags }: State, from?: string): Cast[] {
   if (flags.part >= 5)
     return [
-      boy({ x: 740, y: 795, faces: 'right' }),
+      boy({ x: 740, y: 758, faces: 'right' }),
       george({ x: 480, y: 750, faces: 'right' }),
       dragon(flags, { x: 1400, y: 785, move: 'sleeps' }),
     ];
   const early = flags.part === 2;
   return [
-    boy({ x: from === 'downs' ? 1700 : 230, y: 790, faces: from === 'downs' ? 'left' : 'right' }),
+    boy({ x: from === 'downs' ? 1700 : 230, y: 758, faces: from === 'downs' ? 'left' : 'right' }),
     innkeeper({ x: 945, y: 715, faces: early ? 'left' : 'front' }),
     // Behind the half-door for as long as she has been eaten.
     !flags.niece
       ? charlotte({ x: 1580, y: 512, scale: 0.75, foot: 600, faces: 'left' })
       : early
-        ? charlotte({ x: 310, y: 775, faces: 'right', walks: true })
-        : charlotte({ x: 1230, y: 765, faces: 'left', walks: true }),
+        ? charlotte({ x: 310, y: 742, faces: 'right', walks: true })
+        : charlotte({ x: 1230, y: 742, faces: 'left', walks: true }),
     ...hens(flags),
     ...(early
       ? [

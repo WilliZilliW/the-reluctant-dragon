@@ -129,3 +129,26 @@ export function plank(ctx: Ctx, x: number, y: number, w: number, h: number, colo
   });
   if (width > 0) line(ctx, d, width);
 }
+
+/** A leaf of fern, as it is on the curtain of lace. */
+export const fern = (
+  ctx: Ctx,
+  x: number,
+  y: number,
+  long: number,
+  turn: number,
+  colour = '#aeb7a6',
+  width = 1.3,
+) => {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(turn);
+  let d = `M0 0 V${-long}`;
+  for (let i = 1; i < 6; i++) {
+    const at = -(long * i) / 6;
+    const out = long * 0.26 * (1 - i / 8);
+    d += ` M0 ${at} l${-out} ${-out * 0.7} M0 ${at} l${out} ${-out * 0.7}`;
+  }
+  line(ctx, d, width, colour);
+  ctx.restore();
+};

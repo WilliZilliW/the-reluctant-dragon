@@ -555,6 +555,8 @@ const ground = (sheep: boolean): Paint[] => [
   front,
 ];
 
+const MORNING = 'hue-rotate(22deg) saturate(0.98) brightness(1.12)';
+
 /** The first evening, and the last one before the fight. */
 export const downsInTheEvening = (): Paint[] => [sky, moon, ...ground(true)];
 
@@ -570,10 +572,29 @@ export const downsByDay = (): Paint[] => [
   lit('hue-rotate(10deg) saturate(1.12) brightness(1.05)', ground(true)),
 ];
 
+/**
+ * The hill round the right half of the cave. In the first round of the fight he lies inside, so this is in front of him, and
+ * his nose comes out past the other half.
+ */
+export const bank: Paint = lit(MORNING, [
+  (ctx) =>
+    inside(
+      ctx,
+      'M1640 414 C1664 410 1680 402 1700 392 C1736 372 1776 392 1800 420 C1836 446 1826 500 1850 540 C1868 580 1856 630 1884 680 L1888 712 L1930 712 L1930 250 L1640 290 Z',
+      () => {
+        for (const paint of [hill, junipers, cave]) {
+          ctx.save();
+          paint(ctx);
+          ctx.restore();
+        }
+      },
+    ),
+]);
+
 /** The morning of the fight: so clear that one sees everything, which is what the people complain about. */
 export const downsInTheMorning = (): Paint[] => [
   daySky('#8fb9d2', '#f6f1df', [[1240, 74, 330, 18]]),
-  lit('hue-rotate(22deg) saturate(0.98) brightness(1.12)', ground(false)),
+  lit(MORNING, ground(false)),
 ];
 
 /** The pot of the supper, empty and washed, with its lid and its cloth beside it. */

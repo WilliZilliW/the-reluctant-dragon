@@ -423,7 +423,7 @@ export const fight: Hotspot[] = [
     ...inFight,
     id: 'dragon in the cave',
     when: at(1),
-    area: box(-520, -470, 390, 480),
+    area: box(-740, -230, 500, 250),
     label: 'the dragon, in the cave',
   },
   { ...inFight, when: ({ flags }) => flags.round > 1 },

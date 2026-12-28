@@ -754,3 +754,49 @@ export const kitchenSmoke: Paint = (ctx) => {
       line(ctx, d, 4, 'rgb(255 252 240 / 70%)');
   });
 };
+
+/** Nine flags, all the way down to the inn, as small as they are from up here. */
+export const flagsOutside: Paint = (ctx) => {
+  inside(
+    ctx,
+    'M752 182 H849 V273 H752 Z M860 182 H958 V273 H860 Z M752 285 H849 V378 H752 Z M860 285 H958 V378 H860 Z',
+    () => {
+      const at = (t: number): [number, number] => [910 - 150 * t, 296 + 62 * t + 26 * t * (1 - t)];
+      line(
+        ctx,
+        Array.from({ length: 21 }, (_, i) => `${i ? 'L' : 'M'}${at(i / 20).join(' ')}`).join(' '),
+        1.8,
+        '#6f5a3a',
+      );
+      for (let i = 0; i < 9; i++) {
+        const [x, y] = at(0.05 + i * 0.112);
+        shape(
+          ctx,
+          `M${x - 7} ${y - 2} L${x + 6} ${y + 2} L${x - 2} ${y + 17} Z`,
+          ['#e6b63e', '#f7efda', '#3f7d4a', '#3f6696'][i % 4] as string,
+          1.4,
+        );
+      }
+    },
+  );
+};
+
+/** A long one and a short one, up there. */
+export const twoOutside: Paint = (ctx) => {
+  inside(ctx, 'M860 182 H958 V273 H860 Z M860 285 H958 V378 H860 Z', () => {
+    shape(
+      ctx,
+      'M864 312 C858 304 862 298 870 298 C880 296 892 296 900 290 C906 284 906 268 912 264 L926 268 C930 270 928 275 922 275 L916 276 C916 288 914 304 906 310 C894 316 874 316 864 312 Z',
+      '#3f79a0',
+      1.8,
+    );
+    line(
+      ctx,
+      'M872 297 l3 -4 l3 4 M882 296 l3 -4 l3 3 M894 292 l2 -5 l4 1 M903 283 l-1 -5 l4 -2',
+      1.6,
+      '#c99a34',
+    );
+    shape(ctx, 'M938 296 C934 290 936 284 941 283 C947 283 949 290 946 296 L948 310 H935 Z', '#d6dade', 1.7);
+    shape(ctx, 'M942 274 a5 5 0 1 0 0.1 0 Z', '#d3a548', 1.5);
+  });
+};

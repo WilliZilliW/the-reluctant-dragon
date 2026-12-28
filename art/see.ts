@@ -48,10 +48,18 @@ async function see(name: string, ...how: string[]): Promise<string> {
     const known: Record<string, DrawnPuppet> = figures();
     const { floor } = (await import('../src/show/presentation')).presentation;
     const of = typeof floor === 'function' ? floor(state) : floor;
-    for (const { id, puppet = id, x, y, scale = 1, faces, move = 'rest', mood, foot = y } of cast(
-      state,
-    ).toSorted((a, b) => (a.foot ?? a.y) - (b.foot ?? b.y))) {
-      void foot;
+    const everybody = cast(state).map((one) => ({ ...one, foot: one.foot ?? one.y, layer: undefined }));
+    const inFront = (place.layers ?? []).map((layer) => ({ foot: layer.foot, layer }));
+    for (const one of [...everybody, ...inFront].toSorted((a, b) => a.foot - b.foot)) {
+      if (one.layer) {
+        for (const paint of one.layer.paint) {
+          ctx.save();
+          paint(ctx);
+          ctx.restore();
+        }
+        continue;
+      }
+      const { id, puppet = id, x, y, scale = 1, faces, move = 'rest', mood } = one;
       const body = known[puppet] ?? dressed(bodies[puppet] as never, plain(colours[puppet] as never));
       const { seen, pose } = poseOf(body, {
         name: 'rest',

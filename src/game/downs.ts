@@ -362,7 +362,7 @@ export const downs: Hotspot[] = [
     label: 'St George',
     kind: 'act',
     person: true,
-    stand: { x: 650, y: 760, face: 'left' },
+    stand: { x: 650, y: 758, face: 'left' },
     click: (turn) => turn.talk('plans'),
     verbs: {
       look: (turn) =>
