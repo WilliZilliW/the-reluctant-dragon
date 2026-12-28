@@ -92,8 +92,16 @@ function inCottage({ flags }: State, from?: string): Cast[] {
   ];
 }
 
+/** The opening screen. There is no fourth round in the first part of the story, so the game is never like this. */
+export const ON_COVER = { met: true, round: 4 } satisfies Partial<Facts>;
+
 function onHill({ flags, variant }: State): Cast[] {
   if (variant === 'fight') return atFight(flags);
+  if (flags.part === 1 && flags.round === ON_COVER.round)
+    return [
+      boy({ x: 905, y: 735, faces: 'left', move: 'sits' }),
+      dragon(flags, { x: 1372, y: 750, scale: 0.92, mood: 'glad' }),
+    ];
   const lies = dragon(flags, { x: 1372, y: 750, scale: 0.92, mood: flags.fed ? 'glad' : 'hungry' });
   if (flags.part < 3) return [boy({ x: 300, y: 760, faces: 'right' }), lies];
   // The evening before the fight all three of them sit in the clover.

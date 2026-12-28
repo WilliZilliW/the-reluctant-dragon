@@ -2,7 +2,7 @@ import type { Floor } from '../engine/core/walk';
 import type { Goal, Presentation } from '../engine/play';
 import { FI } from '../engine/view/words-fi';
 import { arranged, crossed, type Facts, type State } from '../game/state';
-import { bodies, cast, colours } from './cast';
+import { bodies, cast, colours, ON_COVER } from './cast';
 import { cues } from './cues';
 import { heard, heardFrom } from './heard';
 import { arts, icons } from './looks';
@@ -82,6 +82,8 @@ export const presentation: Presentation<Facts> = {
   icons,
   title: 'The Reluctant Dragon',
   tagline: 'After the story by Kenneth Grahame',
+  // The two of them and the view. That there is a dragon is in the title, and nothing else is told by it.
+  cover: { view: 'downs', flags: ON_COVER },
   languages: [
     { id: 'en', name: 'English' },
     { id: 'fi', name: 'Suomi', words: FI, texts: async () => (await import('../texts/fi')).texts },
