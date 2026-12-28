@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { BEASTS, beast } from '../core/animals';
 import { undrawn } from '../core/body';
 import { apartFrom, fromLab, toLab } from '../core/colour';
-import { facesOf, filmed, headIn, headOf, poseOf, shotsOf } from '../core/film';
+import { facesOf, filmed, headIn, headOf, poseOf, shotNamed, shotsOf } from '../core/film';
+import { person } from '../core/person';
 import { layOut, missingIn, mouthsOf, type Puppet, poseAt, together } from '../core/puppet';
 import { largestScale, layOutSheets, spread } from '../core/sheet';
-import { jobsOf } from '../view/art-plan';
+import { jobsOf, wordsToThinkOf } from '../view/art-plan';
 
 describe('colours', () => {
   it('come back as they were', () => {
@@ -318,5 +319,75 @@ describe('what is asked of whoever paints', () => {
         1,
       ]),
     ]);
+  });
+
+  it('names every detail that has to stay the same, in every picture of the whole figure', () => {
+    const ask = (details?: string[]) =>
+      jobsOf(
+        {
+          folder: 'art/ink',
+          out: 'out',
+          cut: 'cut.json',
+          style: 'an ink drawing',
+          films: { ann: { words: 'Ann.', ...(details && { details }) } },
+        },
+        { films: { ann: ['ann-1', 'ann-2'] } },
+      ).map(({ prompt }) => prompt);
+    const all = ask(['three brass buttons', 'plain wool on the chest']);
+    expect(all).toHaveLength(3);
+    for (const one of all) expect(one).toMatch(/details.*: three brass buttons; plain wool on the chest\./);
+    // Whoever has nothing to say about them says nothing.
+    for (const one of ask()) expect(one).not.toMatch(/details/);
+  });
+
+  it('are told when a painter is known to take them the wrong way', () => {
+    const plan = {
+      folder: '',
+      out: '',
+      cut: '',
+      style: 'an ink drawing',
+      places: {
+        yard: {
+          words: 'A yard, with nobody in it.',
+          draw: [],
+          things: { kennel: { words: 'an empty kennel', draw: [], foot: 0 } },
+        },
+      },
+      films: {
+        ann: {
+          words: 'Ann.',
+          details: ['three brass buttons', 'no pocket on the chest', 'hair like a bush'],
+        },
+      },
+    };
+    expect(wordsToThinkOf(plan as unknown as Parameters<typeof wordsToThinkOf>[0])).toEqual([
+      expect.stringMatching(/^yard: "with nobody in it"/),
+      expect.stringMatching(/^ann: "no pocket on the chest"/),
+      expect.stringMatching(/^ann: "hair like a bush"/),
+    ]);
+    // The words of the tool itself keep to it.
+    for (const { prompt } of jobsOf({ ...plan, films: { ann: { words: 'Ann.' } } } as never, {
+      looks: {
+        ann: [
+          { name: 'rest', move: 'rest', at: 0 },
+          { name: 'rest', move: 'rest', at: 0, side: 'back' },
+        ],
+      },
+      films: { ann: ['ann-1'] },
+      items: [['x']],
+    }))
+      expect(prompt.replace(plan.places.yard.words, '')).not.toMatch(/\b(no|not|without|never)\b/);
+  });
+});
+
+describe('a position that somebody wants to look at', () => {
+  const ann = undrawn(person({}));
+  it('is named like the drawings', () => {
+    expect(shotNamed(ann, 'rest')).toMatchObject({ move: 'rest', at: 0 });
+    expect(shotNamed(ann, 'walk-3', { walk: 4 })).toMatchObject({ move: 'walk', at: 0.5, name: 'walk-3' });
+    expect(shotNamed(ann, 'rest~cross~a/front')).toMatchObject({ mood: 'cross', mouth: 'a', side: 'front' });
+    expect(shotNamed(ann, 'rest~blink')).toMatchObject({ shut: true });
+    expect(() => shotNamed(ann, 'flies')).toThrow(/No move flies/);
+    expect(() => shotNamed(ann, 'rest/above')).toThrow(/No side above/);
   });
 });

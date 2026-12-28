@@ -1,7 +1,7 @@
 import type { FilmOf, Shot } from '../core/film';
 import type { DrawnPuppet } from './figures';
 import type { Layer } from './layers';
-import type { Paint } from './picture';
+import type { Paint } from './look';
 
 /** What a painter gets of one place: a drawing to paint over, and words. */
 export interface PlacePlan {
@@ -58,6 +58,14 @@ export interface SheetPlan {
 export interface FilmPlan extends FilmOf {
   /** Who it is: age, build, hair, clothes from head to foot. The same words for every sheet. */
   words: string;
+  /**
+   * What must be the same in every position, one by one, with its number, its place and its colour: `three brass buttons
+   * down the front of the jacket`. Whoever paints is asked to take care of each. All of them have to be in the drawing too:
+   * what is only told comes out differently every time.
+   */
+  details?: string[];
+  /** An animal, or anything else that wears nothing: a horse, a dragon, a tree. The painter is told so. */
+  bare?: boolean;
   /** On how many sheets. As few as it takes to be sharp on the screen without this. */
   sheets?: number;
   seed?: number;
@@ -158,6 +166,39 @@ const viewOf = ({ side, name }: Shot): string => {
   return 'from the side with the face turned a little towards us, so that both eyes are seen';
 };
 
+/**
+ * Words that a painter is known to take the wrong way. What is named is painted, also after `no`: `no pocket on the chest`
+ * brought a pocket on the chest. And a comparison is painted as it stands: `a head like that of a horse` brought a mane.
+ */
+export function wordsToThinkOf({
+  style,
+  places = {},
+  sheets = {},
+  items = {},
+  films = {},
+}: ArtPlan): string[] {
+  const all: [where: string, words: string][] = [
+    ['style', style],
+    ...Object.entries(places).flatMap(([name, { words, things = {} }]): [string, string][] => [
+      [name, words],
+      ...Object.entries(things).map(([id, thing]): [string, string] => [`${name}, ${id}`, thing.words]),
+    ]),
+    ...Object.entries({ ...sheets, ...items }).map(([name, { words }]): [string, string] => [name, words]),
+    ...Object.entries(films).flatMap(([name, { words, details = [] }]) =>
+      [words, ...details].map((some): [string, string] => [name, some]),
+    ),
+  ];
+  return all.flatMap(([where, words]) =>
+    words.split(/[.;,:]\s*/).flatMap((part) => {
+      if (/\b(no|not|never|without|nothing|nobody|none)\b/i.test(part))
+        return [`${where}: "${part}". What is named is painted. Say what is there instead`];
+      if (/\b(like (a|an|that|those|the)|as if)\b/i.test(part))
+        return [`${where}: "${part}". A comparison is painted as it stands. Describe the thing itself`];
+      return [];
+    }),
+  );
+}
+
 /** The words for a painter who paints over a drawing and must not move anything in it. */
 export function jobsOf(
   plan: ArtPlan,
@@ -196,7 +237,7 @@ export function jobsOf(
     jobs.push({
       out: `paintings/items-${i + 1}.webp`,
       images: [`sources/items-${i + 1}.png`],
-      prompt: `Repaint these separate things as ${plan.style}${even}. From left to right, row by row: ${words}. Keep every one exactly where it is, with the same outline, size and colour. The background stays plain empty paper of one colour, without any shadows or letters on it.`,
+      prompt: `Repaint these separate things as ${plan.style}${even}. From left to right, row by row: ${words}. Keep every one exactly where it is, with the same outline, size and colour. The background stays plain empty paper of one even colour.`,
       w,
       h,
       seed: 4,
@@ -207,14 +248,24 @@ export function jobsOf(
       jobs.push({
         out: `paintings/sheet-${one}.webp`,
         images: [`sources/sheet-${one}.png`, ...like],
-        prompt: `Repaint these loose pieces of paper puppets as ${plan.style}${even}. ${words}${manner(like)} Keep every single piece exactly where it is, with the same outline, size and colour. The background stays plain empty paper, without any shadows on it.`,
+        prompt: `Repaint these loose pieces of paper puppets as ${plan.style}${even}. ${words}${manner(like)} Keep every single piece exactly where it is, with the same outline, size and colour. The background stays plain empty paper of one even colour.`,
         w,
         h,
         seed,
       });
   const still =
-    'Keep every position, the direction in which each one looks, the size and the place exactly as they are. There are no more figures than in the drawing. The background stays one even colour, clean and empty: no ground, no shadow at their feet, no spots, no letters.';
-  for (const [name, { words, seed = 4 }] of Object.entries(plan.films ?? {})) {
+    'Keep every position, the direction in which each one looks, the size and the place exactly as they are. There are exactly as many figures as in the drawing. The background stays one flat even colour from edge to edge, clean and empty, also between the feet and right under the soles.';
+  for (const [name, { words, details = [], bare, seed = 4 }] of Object.entries(plan.films ?? {})) {
+    const same = bare
+      ? 'exactly the same head, body, skin, marks and colours'
+      : 'exactly the same clothes, with the same pockets, buttons, seams and colours, and the same hair, face and shoes';
+    const alive = bare
+      ? 'real anatomy, with muscles under the skin'
+      : 'real anatomy, hands, folds of cloth and hair';
+    const care =
+      details.length > 0
+        ? ` Take great care of the details. Each of these is there wherever that side of the figure is seen, and always looks the same: ${details.join('; ')}.`
+        : '';
     const film = (one: string, prompt: string) =>
       jobs.push({
         out: `paintings/film-${one}.webp`,
@@ -227,13 +278,12 @@ export function jobsOf(
     const first = looks[name] ?? [];
     film(
       `${name}-look`,
-      `Repaint these simple dolls as ${plan.style}${even}. One and the same figure is seen ${count[first.length] ?? first.length} times: ${first.map(viewOf).join(', then ')}. Every one of them has exactly the same clothes, with the same pockets, buttons, seams and colours, and the same hair, face and shoes. ${words} Give the simple shapes real anatomy, hands, folds of cloth and hair.`,
+      `Repaint these simple dolls as ${plan.style}${even}. One and the same figure is seen ${count[first.length] ?? first.length} times: ${first.map(viewOf).join(', then ')}. Every one of them has ${same}. ${words}${care} Give the simple shapes ${alive}.`,
     );
-    // What it looks like is in the picture. The words of the plan would only pull it away from there.
     for (const one of films[name] ?? [])
       film(
         one,
-        `Repaint this as ${plan.style}${even}. One and the same figure is seen in several positions, like the pictures of a film. It has been put together from cut pieces, so some edges are rough and the joints do not fit. Paint it whole in every position: natural shoulders, elbows, hips and knees, sleeves and legs of cloth with clean outlines and folds that go on from one piece to the next, and hands with five fingers. In every position it is exactly the same one, with the same face, the same hair, the same clothes with every pocket, button, collar and cuff where it is now, the same shoes and the same colours.`,
+        `One and the same figure is seen in several positions, like the pictures of a film. The first one is finished, and the others are only simple flat dolls. Paint every doll as well, as ${plan.style}${even}, with ${alive}, so that it is the same one as the finished one, with ${same}. ${bare ? 'Every spike, spot and claw that is drawn on a doll is painted there, in the same place and of the same size.' : 'Every pocket, button, collar and cuff that is drawn on a doll is painted there, in the same place and of the same size, and the cloth between them is plain.'} ${words}${care}`,
       );
     for (const { name: one, face } of heads[name] ?? [])
       jobs.push({
@@ -243,7 +293,7 @@ export function jobsOf(
           face.name === 'rest'
             ? `Paint this head once more, as ${plan.style}${even}, in finer detail. It is calm, looks ahead with open eyes and has a shut mouth.`
             : `Change only the expression of this face. ${faceIn(face)} It stays ${plan.style}.`
-        } Everything else stays exactly as it is: the hair, the nose, the ears, the skin with every spot and wrinkle in it, the clothes, the outline, the size and the place of the head. The background stays empty.`,
+        } Everything else stays exactly as it is: ${bare ? 'the nose, the ears' : 'the hair, the nose, the ears, the clothes'}, the skin with every spot and wrinkle in it, the outline, the size and the place of the head. The background stays empty.`,
         w: CLOSE,
         h: CLOSE,
         seed,

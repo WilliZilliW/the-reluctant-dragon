@@ -121,8 +121,11 @@ Return to Monkey Island takes 7 to 11 hours ([SVG](https://svg.com/1015157/how-l
 
 | | Places | Steps to the end | Words | How long it takes |
 |---|---|---|---|---|
-| The story in the starter | 2 | 10 | 570 | Nobody has measured it. Five minutes at a guess |
+| The story in the starter | 2 | 10 | 570, of them 170 on the shortest way | Nobody has measured it. Five minutes at a guess |
 | An opening scene with a chase, a talk and a trial | 3 | 22 | 6400 | Nobody has measured it. 20 to 30 minutes at a guess |
+| A short story as a whole game, asked to be about twenty minutes | 3, each at several times | 29 | 12,000, of them 2,400 on the shortest way | Nobody has measured it. The text alone is 19 minutes straight to the end, and 48 with a look at everything |
+
+`npm run review` tells how long the text takes at the pace at which it goes on by itself: on the shortest way, and for somebody who also looks at everything and asks everything. Most people come between the two, and think and walk on top of it. That pace is slow on purpose, about 125 words a minute. Grown-ups read their own language at 240 to 260 ([Brysbaert 2019](https://www.gwern.net/doc/psychology/linguistics/2019-brysbaert.pdf)), and whoever clicks the text on is that much faster.
 
  Then the plan for the rest is made from the first chapter.
 
@@ -208,6 +211,12 @@ Build in this order, and run `npm run check` after each:
 6. `npm run review`. Compare `docs/chart.md` with the chart of the plan. They must say the same.
 7. `npm run playtest`, and look at every picture it takes.
 
+If `review` stops at too many states, it names what makes the most of them. What is still carried or known long after it was needed doubles everything that follows. Take it away at the end of its chapter with `turn.drop` and `turn.forget`.
+
+`playtest` takes minutes. Save nothing in `src/` meanwhile, because the page loads itself again. It names the puzzles that it has not solved with the mouse on its way: try those with `npm run try`. It goes to the beginning of a chapter, does one thing after another and writes down everything that is said, which is the fastest way to find words that do not fit what was done before: `npm run try -- begin:cellar click:barrel use:key+door shot:open`.
+
+Something that somebody wears is not in the drafts, but it has a dashed frame if it has a hotspot of its own. Lines that are to stand over a head or low in the picture have a dark box as long as the place is a draft: how they look is judged when there is a picture.
+
 Then play it yourself in the browser, by clicking. A tool finds dead ends. It does not find boredom.
 
 **Done when** the story can be played from beginning to end, the tests are clean, and the chart is the one that was planned.
@@ -221,8 +230,8 @@ Read the chapters Responses, Talk, Hints and Teaching in [game-design.md](game-d
 3. Every text again after the world has changed (R3).
 4. Three to five hints for each problem, written together with it (H3, H6).
 5. The last page, `ending`: what became of everybody, in two or three sentences, and `credits`.
-6. Read it all aloud, in your head at least, from `texts.ts`. Cut a third.
-7. `npm run review` again. It lists what is never used, said twice, too long, or heard all too often. Aim for few tries that end in a general reply where the player is likely to try something. In our own opening scene it is 3 of a hundred. The story in the starter has 68: it shows how a game is laid out, and not how much there is to say in a good one.
+6. Read it all aloud, in your head at least, from `texts.ts`. Cut a third of what everybody hears on the way. What only somebody who tries things hears is beside it, and there more is better.
+7. `npm run review` again. It lists what is never used, said twice, too long, or heard all too often. Aim for few tries that end in a general reply where the player is likely to try something. In our own opening scene it is 3 of a hundred. The story in the starter has 68: it shows how a game is laid out, and not how much there is to say in a good one. No number is known for the best games. The review lists where the shared replies are: ten in one place where nobody would try anything are fine, and so are the many parts of one beast that answer alike on purpose.
 
 Things to watch in your own writing, because they come by themselves:
 
@@ -267,7 +276,7 @@ For each figure: first one picture of it from all sides, then its parts or its p
 
 ## 11. Sound
 
-A place has a sound of its own, everything that is done makes one, and music comes where the story turns. Where they come from, how `npm run sounds` calculates them, how a tune is written and how loud everything is to be is in [sound.md](sound.md). Nobody but a person can tell whether a sound is good, so the maker listens to all of them on the page `art/sounds.html`. Every sound that means something has words (A3). Try the game once with the sound off, and once with your eyes shut.
+A place has a sound of its own, everything that is done makes one, and music comes where the story turns. They are recordings out of free libraries: `npm run find-sound` looks for them, and `npm run sounds` cuts them and writes down where they are from. Nobody has to download anything by hand. All of that, what a licence has to allow and how loud everything is to be is in [sound.md](sound.md). With `--hear` a model listens to them and puts the best first, and at the end it names those that do not sound like what they should be. The maker is not asked to go through them: they hear them in the game. Every sound that means something has words (A3). Try the game once with the sound off.
 
 ## 12. People play it
 
@@ -286,6 +295,7 @@ Nobody can say how many people a session of Claude replaces, but it is not five.
 Show the maker the finished game and this list:
 
 - [ ] Rights and `CREDITS.md`: every text, picture, sound and font, with its licence
+- [ ] No sound is only a calculated draft: `npm run sounds` names them
 - [ ] The name of the game is not somebody else's
 - [ ] No file with the text of the book, nothing of `docs/`, names of people or paths of a computer in the finished files. Words that must not be there: `publish.never` in `package.json`
 - [ ] What was made with AI is told where the shop asks for it. [Steam](https://partner.steamgames.com/doc/gettingstarted/contentsurvey) asks for what the player sees and hears, and itch.io has a field for it

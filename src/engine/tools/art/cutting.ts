@@ -1,7 +1,7 @@
 import { apartFrom, type Lab } from '../../core/colour';
 import { headIn, headOf, poseOf, type Shot } from '../../core/film';
 import type { DrawnPuppet } from '../../view/figures';
-import { drawFilm, fromFilm } from '../../view/films';
+import { drawFilm, fromFilm, keyOf } from '../../view/films';
 import type { Cut } from '../../view/painted';
 import { stamp } from '../../view/plain';
 import { type Sheet, withSheets } from '../../view/sheets';
@@ -24,7 +24,7 @@ import {
 } from './drawn';
 import { oneHead } from './faces';
 import { fitted, inTwo, type Piece } from './heads';
-import { type Compared, contact, everyFace, fourWays, sameEverywhere } from './looks';
+import { contact, everyFace, fourWays } from './looks';
 import {
   type Box,
   blurred,
@@ -40,7 +40,7 @@ import {
   recoloured,
   sameLight,
 } from './paint-over';
-import { changedIn } from './skins';
+import { comparedParts, type Position, sideBySide } from './same';
 
 /** What comes out: files by their names, where everything lies, and what somebody should look at. */
 export interface Out {
@@ -200,7 +200,13 @@ export async function cutFilms({ made, cut, notes }: Out): Promise<void> {
     const [mine, sheets]: [Sheets, HTMLCanvasElement[]] = [[], []];
     const all = await filmsOf(key, planned);
     const { look, films } = all;
-    const compared: Compared[] = [];
+    // The first painting is what all the others should be like.
+    const positions: Position[] = all.first.map(({ shot, piece }) => ({
+      name: `look ${shot.side ?? ''}`,
+      shot,
+      piece,
+    }));
+    const done = new Set<string>();
     if (films.length === 0) notes.push(`film-${look.name} is not painted yet`);
     const faces = await facesIn(key, puppet, all, notes);
     // How large the painted heads are beside the painted bodies.
@@ -213,7 +219,10 @@ export async function cutFilms({ made, cut, notes }: Out): Promise<void> {
       }
       const finished = canvasOf(raw.width, raw.height);
       const onto = finished.getContext('2d') as Ctx;
-      const shots = shotsOn(raw, drawn).map(({ one, box, canvas, piece, tall, covered }) => {
+      // The finished one stands on every sheet beside the others, and is needed once.
+      const fresh = shotsOn(raw, drawn).filter(({ one }) => !done.has(keyOf(one.shot)));
+      const shots = fresh.map(({ one, box, canvas, piece, tall, covered }) => {
+        done.add(keyOf(one.shot));
         const where = `${name} ${[one.shot.name, one.shot.side].filter(Boolean).join(' ')}`;
         if (covered < 0.8)
           notes.push(
@@ -221,15 +230,7 @@ export async function cutFilms({ made, cut, notes }: Out): Promise<void> {
           );
         else if (Math.abs(tall - 1) > 0.06)
           notes.push(`${where}: ${Math.round(tall * 100)} % as high as the drawing`);
-        const was = canvasOf(box.w, box.h, (ctx) =>
-          ctx.drawImage(inSize(drawn.dolls, raw.width, raw.height), -box.x, -box.y),
-        );
-        const changed = changedIn(puppet, one.shot, piece, was);
-        compared.push({ name: one.shot.name + (one.shot.side ?? ''), is: canvas, was, changed });
-        for (const { part, how, share } of changed)
-          notes.push(
-            `${where}: something is ${how === 'lost' ? 'gone from' : 'new on'} ${part}, ${Math.round(share * 100)} % of it`,
-          );
+        positions.push({ name: keyOf(one.shot), shot: one.shot, piece });
         const two = faces && !one.shot.side && inTwo(puppet, one.shot, piece);
         if (!two) {
           onto.drawImage(canvas, box.x, box.y);
@@ -253,14 +254,20 @@ export async function cutFilms({ made, cut, notes }: Out): Promise<void> {
       made[`out/${name}.webp`] = webp(sheets[i] as HTMLCanvasElement);
     });
     cut.films = { ...cut.films, [key]: mine };
-    const done = fromFilm(
+    const figure = fromFilm(
       puppet,
       mine.map(({ film }) => film),
       sheets,
     );
-    made[`look/film-${key}.png`] = png(contact(done));
-    made[`look/same-${key}.png`] = png(sameEverywhere(compared));
-    if (faces) made[`look/faces-${key}.png`] = png(everyFace(done));
+    made[`look/film-${key}.png`] = png(contact(figure));
+    const parts = comparedParts(puppet, positions);
+    made[`look/same-${key}.png`] = png(sideBySide(parts));
+    for (const { part, name, changed } of [...parts.values()].flat())
+      for (const { how } of changed)
+        notes.push(
+          `${key} ${name}: ${how === 'lost' ? 'the others have something that is not' : 'something is'} on ${part} ${how === 'lost' ? 'here' : 'that the others do not have'}`,
+        );
+    if (faces) made[`look/faces-${key}.png`] = png(everyFace(figure));
   }
 }
 

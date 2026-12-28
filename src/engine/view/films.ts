@@ -1,6 +1,6 @@
 import { filmed, HEAD, poseOf, type Shot } from '../core/film';
 import type { Drawing } from '../core/puppet';
-import { largestScale, layOutSheets, type SheetSize, spread } from '../core/sheet';
+import { type Lying, largestScale, layOutSheets, type SheetSize, spread } from '../core/sheet';
 import type { DrawnPuppet } from './figures';
 import { stamp } from './plain';
 import type { DrawnSheet } from './sheets';
@@ -28,8 +28,6 @@ export interface Film {
 
 export interface DrawnFilm extends Omit<DrawnSheet, 'sheet'> {
   film: Film;
-  /** The figures alone, without the paper: what the painting is compared with. */
-  dolls: HTMLCanvasElement;
 }
 
 type Box = [left: number, top: number, right: number, bottom: number];
@@ -44,9 +42,10 @@ const canvasOf = (w: number, h: number): [HTMLCanvasElement, CanvasRenderingCont
 };
 
 /** How far the figure reaches in one position, measured from the ground between its feet, in units. */
-function reachOf(puppet: DrawnPuppet, shot: Shot): Box {
+export function reachOf(puppet: DrawnPuppet, shot: Shot): Box {
   const { seen, pose } = poseOf(puppet, shot);
-  const half = Math.ceil(puppet.tall * 0.8);
+  // An animal with a tail is much longer than it is high.
+  const half = Math.ceil(puppet.tall * 1.8);
   // Small is enough to measure, and quicker.
   const by = Math.min(1, 200 / puppet.tall);
   const side = Math.ceil(half * 2 * by);
@@ -75,11 +74,28 @@ function reachOf(puppet: DrawnPuppet, shot: Shot): Box {
 
 export const keyOf = ({ name, side }: Shot): string => name + (side ?? '');
 
+type Piece = { w: number; h: number };
+
+/** The places of the pieces. When `first` is given, that one is the first on every further sheet as well. */
+function inRows(pieces: Piece[], size: SheetSize, scale: number, first?: number): [which: number[], Lying[]] {
+  const which = pieces.map((_, i) => i);
+  for (;;) {
+    const mine = which.map((i) => pieces[i] as Piece);
+    const lying = layOutSheets(mine, size, scale);
+    const at = lying.findIndex(
+      ({ sheet }, n) => sheet > 0 && sheet !== lying[n - 1]?.sheet && which[n] !== first,
+    );
+    if (first === undefined || at < 0) return [which, spread(lying, mine, size, scale)];
+    which.splice(at, 0, first);
+  }
+}
+
 /**
  * Draws a figure in many positions on sheets, to be painted over. All stand on the same line in their row.
  *
- * `worn` is the same figure with other drawings, such as those of its first painting, and is what the painter gets to see.
- * `painted` has positions that need not be put together, by `keyOf`. The outlines are still those of `puppet`. `most` is how many pixels a unit gets if there is room.
+ * `painted` has the positions that have been painted already, by `keyOf`. They are drawn into the sheets as they are, and
+ * the first of them comes on every sheet: whoever paints the others sees who it is. `most` is how many pixels a unit gets
+ * if there is room.
  */
 export function drawFilm(
   puppet: DrawnPuppet,
@@ -88,36 +104,33 @@ export function drawFilm(
   {
     sheets = 1,
     paper = '#e9e2d0',
-    worn = puppet,
     painted = new Map(),
     most = 2,
   }: {
     sheets?: number;
     paper?: string;
-    worn?: DrawnPuppet;
     painted?: Map<string, Drawing<HTMLCanvasElement>>;
     most?: number;
   } = {},
 ): DrawnFilm[] {
-  // Whatever has been painted already can be larger than the drawing.
-  const reaches = shots.map((shot): Box => {
-    const [a, b] = [reachOf(puppet, shot), reachOf(worn, shot)];
-    return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
-  });
+  const reaches = shots.map((shot) => reachOf(puppet, shot));
   const [top, bottom] = [Math.min(...reaches.map((r) => r[1])), Math.max(...reaches.map((r) => r[3]))];
   const pieces = reaches.map(([left, , right]) => ({ w: right - left, h: bottom - top }));
   // Room between them for hair, hats and coats that are larger than the drawing.
   const paperSize = { gap: 28, ...size, inOrder: true };
-  const scale = largestScale(pieces, paperSize, sheets, most);
-  const lying = spread(layOutSheets(pieces, paperSize, scale), pieces, paperSize, scale);
+  const known = shots.findIndex((shot) => painted.has(keyOf(shot)));
+  const lay = (scale: number) => inRows(pieces, paperSize, scale, known < 0 ? undefined : known);
+  let scale = largestScale(pieces, paperSize, sheets, most);
+  while (lay(scale)[1].some(({ sheet }) => sheet >= sheets)) scale = Number((scale - 0.01).toFixed(2));
+  const [which, lying] = lay(scale);
   return Array.from({ length: Math.max(...lying.map(({ sheet }) => sheet)) + 1 }, (_, i) => {
     const [mask, ctx] = canvasOf(size.w, size.h);
     const [picture, on] = canvasOf(size.w, size.h);
     on.fillStyle = paper;
     on.fillRect(0, 0, size.w, size.h);
-    const [dolls, plainly] = canvasOf(size.w, size.h);
-    const placed = lying.flatMap(({ sheet, at }, n): FilmShot[] => {
+    const placed = lying.flatMap(({ sheet, at }, place): FilmShot[] => {
       if (sheet !== i) return [];
+      const n = which[place] as number;
       const shot = shots[n] as Shot;
       const { w, h } = pieces[n] as { w: number; h: number };
       const foot: [number, number] = [-(reaches[n] as Box)[0] * scale, -top * scale];
@@ -128,12 +141,11 @@ export function drawFilm(
       if (ready) {
         const by = scale / (ready.density ?? 1);
         const [x, y] = [ground[0] - ready.joint[0] * by, ground[1] - ready.joint[1] * by];
-        plainly.drawImage(ready.source, x, y, ready.source.width * by, ready.source.height * by);
-      } else stamp(plainly, poseOf(worn, shot).seen as DrawnPuppet, pose, ...ground, scale);
+        on.drawImage(ready.source, x, y, ready.source.width * by, ready.source.height * by);
+      } else stamp(on, seen as DrawnPuppet, pose, ...ground, scale);
       return [{ shot, at, size: [Math.ceil(w * scale), Math.ceil(h * scale)], foot }];
     });
-    on.drawImage(dolls, 0, 0);
-    return { film: { size: [size.w, size.h], scale, shots: placed }, picture, mask, dolls };
+    return { film: { size: [size.w, size.h], scale, shots: placed }, picture, mask };
   });
 }
 

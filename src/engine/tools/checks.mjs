@@ -685,18 +685,30 @@ const paintOver = `(async (made) => {
     const canvas = document.createElement('canvas');
     [canvas.width, canvas.height] = [image.width, image.height];
     const ctx = canvas.getContext('2d');
-    // Somebody who is put together from a painting keeps the colours of it.
-    ctx.filter = kind === 'film' && one !== 'ann-look' ? 'blur(1px)' : 'hue-rotate(25deg) blur(1px)';
-    ctx.drawImage(image, 0, 0);
+    // Loose figures do not stay where they were drawn.
+    const away = one === 'ann-look' ? 34 : 0;
+    ctx.filter = 'hue-rotate(25deg) blur(1px)';
+    if (away) ctx.drawImage(image, 0, 0, 2, image.height, 0, 0, away + 2, image.height);
+    ctx.drawImage(image, away, 0);
     ctx.filter = 'none';
     // A dark thing that nobody asked for.
     if (kind === 'place') ctx.fillRect(1000, 60, 120, 160);
-    // A detail that is only in the painting, and has to be found again in every other position.
-    if (one === 'ann-look')
+    // A detail that is only in the paintings, and has to be the same in every position.
+    if (kind === 'film' && one !== 'ann-face')
       for (const [x, y] of await pointsOn('ann', one, 'body', 34, -92)) {
         ctx.fillStyle = '#f0e020';
-        ctx.fillRect(x - 11, y - 11, 22, 22);
+        ctx.fillRect(x + away - 11, y - 11, 22, 22);
       }
+    // A shadow on the paper beside the feet, although nobody wants one.
+    if (one === 'ann-1') {
+      const [middle, y] = (await pointsOn('ann', one, 'near-foot', 0, 0))[0].map(Math.round);
+      const [paper] = ctx.getImageData(3, 3, 1, 1).data;
+      let x = middle;
+      while (Math.abs(ctx.getImageData(x, y + 5, 1, 1).data[0] - paper) > 4) x++;
+      ctx.fillStyle = '#a09482';
+      ctx.fillRect(x - 1, y, 30, 9);
+      window.shadowAt = [x + 15, y + 5];
+    }
     if (one !== 'ann-face') given[kind + '-' + one] = canvas.toDataURL('image/webp', 0.95);
   }
   // Every face is painted from the same head. This painter also puts a white lock into the hair, and only sometimes.
@@ -813,6 +825,21 @@ const artChecks = {
       return [alpha(20), alpha(200)];
     })()`);
     assert.deepEqual(seen, [0, 255]);
+    const shadow = await game.run(`(async () => {
+      const at = async (from) => {
+        const image = new Image();
+        image.src = from;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        [canvas.width, canvas.height] = [image.width, image.height];
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(image, 0, 0);
+        return [...ctx.getImageData(...shadowAt, 1, 1).data];
+      };
+      return [await at(given['film-ann-1']), await at(made['out/film-ann-1.webp'])];
+    })()`);
+    assert.ok(shadow[0][0] < 175, `there is no shadow in the painting: ${shadow[0]}`);
+    assert.equal(shadow[1][3], 0, 'the shadow under the feet came along');
     // Whoever paints one of the positions without that detail, or with another one, is told about it.
     await game.run(`(async () => {
       const image = new Image();
@@ -836,8 +863,8 @@ const artChecks = {
     for (const [r, g, b] of await game.run('colours'))
       assert.ok(r > 130 && g > 170 && b < 110, `the yellow pocket is ${[r, g, b]} in one of the positions`);
     const told = JSON.parse(await game.run('made.notes'));
-    assert.match(told.join('; '), /walk-2: something is gone from body/);
-    assert.match(told.join('; '), /walk-3: something is new on near-shin/);
+    assert.match(told.join('; '), /ann walk-2: the others have something that is not on body here/);
+    assert.match(told.join('; '), /ann walk-3: something is on near-shin that the others do not have/);
     assert.equal(told.length, 2, told.join('; '));
     await look();
   },
@@ -951,6 +978,22 @@ const starterChecks = {
       return [...source.getContext('2d').getImageData(source.width / 2, source.height / 2, 1, 1).data]; })()`);
     assert.ok(blue[2] > 150 && blue[0] < 60, `the coat is ${blue}`);
     await game.shot(`${folder}/joined.png`);
+  },
+  async 'what somebody wears is seen on a figure that the engine has drawn'(game) {
+    await game.until('running.drafts.has("figure baker")');
+    const worn = () => game.run('[...document.querySelectorAll(".hotspots .part")].map((e) => e.dataset.id)');
+    assert.deepEqual(await worn(), []);
+    await game.run(`(async () => {
+      const { game: def } = await import('/starter/src/game/game.ts');
+      def.hotspots.push({ id: 'scarf', view: 'square', on: 'baker', label: 'Scarf', kind: 'look',
+        when: (s) => s.had.includes('horseshoe'), area: { x: -50, y: -270, w: 100, h: 60 }, click: (turn) => turn.say('Red.') });
+    })()`);
+    await game.tap('[data-id="horseshoe"]');
+    await game.until('running.state.items.includes("horseshoe") && !running.busy');
+    assert.deepEqual(await worn(), ['scarf']);
+    const stroke = 'getComputedStyle(document.querySelector("[data-id=scarf]")).stroke';
+    assert.notEqual(await game.run(stroke), 'rgba(0, 0, 0, 0)', 'the scarf is not seen');
+    await game.shot(`${folder}/worn.png`);
   },
 };
 

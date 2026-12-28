@@ -1,11 +1,12 @@
+import { isRecording, type Recording, type Trimmed } from './recordings';
 import type { AlwaysName, OnceName, Told } from './sounds';
 import { ALWAYS } from './sounds';
 import type { Chance, Stereo } from './synth';
 import { barOf, type Tune } from './tune';
 
 /**
- * Every sound and every tune of a game, for `tools/sound.mjs`. The files are calculated out of it, and `soundsOf` gives them
- * to the game. The plan itself never comes along with the game.
+ * Every sound and every tune of a game, for `tools/sound.mjs`. The files are cut out of recordings, or calculated as long as
+ * there is none, and `soundsOf` gives them to the game. The plan itself never comes along with the game.
  */
 export interface SoundPlan {
   /** The folder for the files. */
@@ -18,11 +19,20 @@ export interface SoundPlan {
   music?: Record<string, PlannedMusic>;
 }
 
-export interface PlannedSound extends Told {
-  /** A ready sound, see `core/sounds.ts`, or one of the game's own out of the pieces in `core/synth.ts`. */
-  is: OnceName | AlwaysName | ((by: Chance, told: Told) => Stereo);
+type Calculated = OnceName | AlwaysName | ((by: Chance, told: Told) => Stereo);
+
+export interface PlannedSound extends Told, Trimmed {
+  /**
+   * A recording, see `core/recordings.ts`. For a draft a ready sound, see `core/sounds.ts`, or one out of the pieces in
+   * `core/synth.ts`.
+   */
+  is: Recording | Calculated;
+  /** What is heard as long as nobody has fetched the recording. */
+  draft?: Calculated;
   /** What it sounds like, for players who read it. Needed for every sound that tells something. */
   words?: string;
+  /** What one should hear, for the tool that listens, if `words` do not say it: `footsteps on gravel`. */
+  like?: string;
   /** What goes on in the background follows another volume. A ready sound knows it by itself. */
   bus?: 'ambience' | 'effects';
   /** How loud, in LUFS. */
@@ -33,7 +43,15 @@ export interface PlannedSound extends Told {
   variants?: number;
 }
 
-export type PlannedMusic = Tune & { words?: string; lufs?: number };
+/** Played by musicians. With `beat` and `bar` another tune waits for the end of a bar. */
+export interface RecordedMusic extends Trimmed {
+  is: Recording;
+  draft?: Tune;
+  beat?: number;
+  bar?: number;
+}
+
+export type PlannedMusic = (Tune | RecordedMusic) & { words?: string; like?: string; lufs?: number };
 
 /**
  * How loud things are if the plan does not say. The whole game is to be about -23, as EBU R 128 says. What stands under what
@@ -48,34 +66,90 @@ export interface MadeSound {
   /** Seconds from one bar to the next, in music. */
   bar?: number;
   seconds: number;
+  /** The recording that it is from. Without this it was calculated. */
+  from?: Recording;
   /** What it was made of. If that has not changed, it is not made again. */
   of: string;
 }
 
 /** One file that is to be made. */
 export type SoundJob = { name: string; bus: MadeSound['bus']; lufs: number; words?: string } & (
-  | { sound: PlannedSound; seed: number }
-  | { tune: PlannedMusic }
+  | { sound: Omit<PlannedSound, 'is'> & { is: Calculated }; seed: number }
+  | { tune: Tune }
+  | { from: Recording; trim: Trimmed; which: number; bar?: number }
 );
 
-export function soundJobs(plan: SoundPlan): SoundJob[] {
+/** All recordings in a plan. */
+export const recordingsIn = ({ sounds = {}, music = {} }: SoundPlan): [name: string, Recording][] =>
+  Object.entries({ ...sounds, ...music }).flatMap(([name, one]): [string, Recording][] =>
+    'is' in one && isRecording(one.is) ? [[name, one.is]] : [],
+  );
+
+/** What is to be made. `there` tells whether somebody has fetched a recording. Without it the draft is made, if there is one. */
+export function soundJobs(plan: SoundPlan, there: (one: Recording) => boolean = () => true): SoundJob[] {
   const jobs: SoundJob[] = [];
   for (const [name, sound] of Object.entries(plan.sounds ?? {})) {
     const { is, variants = 1, seed = 1, words } = sound;
-    const bus = sound.bus ?? (typeof is === 'string' && is in ALWAYS ? 'ambience' : 'effects');
-    for (let i = 0; i < variants; i++)
+    const background = (one: unknown) => typeof one === 'string' && one in ALWAYS;
+    const bus =
+      sound.bus ?? (background(is) || background(sound.draft) || sound.overlap ? 'ambience' : 'effects');
+    const lufs = sound.lufs ?? LOUD[bus];
+    if (isRecording(is) && there(is)) {
+      const { cuts, fade, overlap } = sound;
+      const count = cuts?.length ?? 1;
+      for (let which = 0; which < count; which++)
+        jobs.push({
+          name: count > 1 ? `${name}-${which + 1}` : name,
+          bus,
+          lufs,
+          words,
+          from: is,
+          trim: { cuts, fade, overlap },
+          which,
+        });
+      continue;
+    }
+    const drawn = isRecording(is) ? sound.draft : is;
+    if (!drawn) continue;
+    // As many as there will be of the recording, so that the game has the same names.
+    const count = isRecording(is) ? (sound.cuts?.length ?? 1) : variants;
+    for (let i = 0; i < count; i++)
       jobs.push({
-        name: variants > 1 ? `${name}-${i + 1}` : name,
+        name: count > 1 ? `${name}-${i + 1}` : name,
         bus,
-        lufs: sound.lufs ?? LOUD[bus],
+        lufs,
         words,
-        sound,
+        sound: { ...sound, is: drawn },
         seed: seed + i * 1009,
       });
   }
-  for (const [name, tune] of Object.entries(plan.music ?? {}))
-    jobs.push({ name, bus: 'music', lufs: tune.lufs ?? LOUD.music, words: tune.words, tune });
+  for (const [name, one] of Object.entries(plan.music ?? {})) {
+    const music = { name, bus: 'music', lufs: one.lufs ?? LOUD.music, words: one.words } as const;
+    if (!('is' in one)) jobs.push({ ...music, tune: one });
+    else if (there(one.is)) {
+      const { cuts, fade, overlap, beat, bar = 4 } = one;
+      jobs.push({
+        ...music,
+        from: one.is,
+        trim: { cuts, fade, overlap },
+        which: 0,
+        ...(beat && { bar: (bar * 60) / beat }),
+      });
+    } else if (one.draft) jobs.push({ ...music, tune: one.draft });
+  }
   return jobs;
+}
+
+/** What one should hear in each of the files, by the plan. */
+export function likesIn({ sounds = {}, music = {} }: SoundPlan, names: string[]): Record<string, string> {
+  const all: Record<string, { words?: string; like?: string }> = { ...sounds, ...music };
+  return Object.fromEntries(
+    names.flatMap((name) => {
+      const one = all[name] ?? all[name.replace(/-\d+$/, '')];
+      const like = one?.like ?? one?.words;
+      return like ? [[name, like]] : [];
+    }),
+  );
 }
 
 /** What a job was made of, short. */
@@ -86,7 +160,8 @@ export function madeOf(job: SoundJob): string {
   return hash.toString(36);
 }
 
-export const madeBar = (job: SoundJob): number | undefined => ('tune' in job ? barOf(job.tune) : undefined);
+export const madeBar = (job: SoundJob): number | undefined =>
+  'tune' in job ? barOf(job.tune) : 'from' in job ? job.bar : undefined;
 
 /** The files for `sounds` of the presentation. `folder` ends with a stroke. */
 export const soundsOf = (made: Record<string, MadeSound>, folder: string) =>

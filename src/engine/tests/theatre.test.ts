@@ -22,6 +22,9 @@ it('every text of the theatre is there in the other language, and no more', () =
 it('waits for the next bar of the music, but not when it is there already', () => {
   expect(untilBar(1, 2.4)).toBeCloseTo(1.4);
   expect(untilBar(5.8, 2.4)).toBeCloseTo(1.4);
+  // Whoever looks a second time takes what is nearly there.
+  expect([untilBar(2.5, 2.4, 0.12), untilBar(2.3, 2.4, 0.12)]).toEqual([0, 0]);
+  expect(untilBar(2.5, 2.4)).toBeCloseTo(2.3);
   expect([untilBar(2.4, 2.4), untilBar(2.42, 2.4), untilBar(2.38, 2.4), untilBar(1, undefined)]).toEqual([
     0, 0, 0, 0,
   ]);

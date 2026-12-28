@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { chartOf, mermaid, told } from '../core/chart';
 import { explore } from '../core/explore';
+import { lengthOf } from '../core/length';
 import { review, written } from '../core/review';
 import type { GameDef, HotspotDef } from '../core/types';
 
@@ -114,6 +115,47 @@ describe('the review', () => {
     expect(found.tries.use).toEqual({ all: 9, shared: 8 });
     expect(found.commonest[0]).toEqual(['That does not work.', 8]);
     expect(found.wording).toEqual(['banned: That does not work.']);
+    // The key has a reply of its own at the door.
+    expect(found.sharedAt).toContainEqual(['door', 1, 2]);
+    expect(found.sharedAt).toContainEqual(['lamp', 2, 2]);
+  });
+
+  it('tells how long the text takes, on the way and with a look at everything beside it', () => {
+    expect(found.length?.straight).toMatchObject({ lines: 4, words: 5 + 2 + 3 + 1 });
+    // Beside it are what the door and the bell say, and the look at the key.
+    expect(found.length?.curious).toMatchObject({ lines: 7, words: 11 + 4 + 2 + 2 });
+    expect(found.length?.curious.minutes).toBeGreaterThan(found.length?.straight.minutes ?? 9);
+    expect(written(found)).toContain('Straight to the end: 11 words in 4 lines, 0.2 minutes');
+  });
+
+  it('follows every question of a talk once, also of one that goes round', () => {
+    const round: GameDef<F> = {
+      ...game,
+      hotspots: [...game.hotspots, spot('neighbour', { click: (t) => t.talk('neighbour') })],
+      talks: {
+        neighbour: {
+          start: 'hello',
+          nodes: {
+            hello: {
+              lines: ['Yes?'],
+              options: [{ text: 'And the weather?', next: 'weather' }, { text: 'Goodbye.' }],
+            },
+            weather: { lines: ['It rains.'], options: [{ text: 'Really?', next: 'hello' }] },
+          },
+        },
+      },
+    };
+    const { curious, straight } = lengthOf(round, explore(round).shortest ?? []);
+    expect(straight.words).toBe(11);
+    expect(curious.words).toBe(11 + 4 + 2 + 2 + 1 + 2);
+  });
+
+  it('tells what makes too many states', () => {
+    expect(() => explore(game, undefined, { limit: 12 })).toThrow(/More than 12 states.*the flag/);
+  });
+
+  it('leaves out what it is told to', () => {
+    expect(explore(game, undefined, { leave: ({ type }) => type === 'use' }).shortest).toBeUndefined();
   });
 
   it('tells what is not needed', () => {

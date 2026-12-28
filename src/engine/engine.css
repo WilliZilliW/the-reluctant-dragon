@@ -145,6 +145,14 @@ button {
     fill 120ms;
 }
 
+/* What somebody wears is on no picture yet, but the player has to see that it is there. */
+.drafted .part {
+  fill: rgb(240 212 138 / 35%);
+  stroke: #f0d48a;
+  stroke-width: 4;
+  stroke-dasharray: 14 8;
+}
+
 /* The mouse gets only the name beside the cursor. A keyboard and a finger have no cursor, so they need the frame. */
 .hotspot:focus-visible,
 .by-keys .hotspot:focus,
@@ -1227,8 +1235,9 @@ html:not(.still) .goal.new {
   display: none;
 }
 
-/* For whoever needs it, every text has something dark behind it. */
+/* For whoever needs it, every text has something dark behind it. The boxes of a place without a picture need it as well. */
 .text-back .captions .line:not(.at-none),
+.drafted .captions .line:is(.at-head, .at-bottom),
 .text-back .mutter {
   background: rgb(0 0 0 / 88%);
   border-radius: calc(8 * var(--u));
@@ -1784,6 +1793,10 @@ html {
 .ending-panel .start {
   justify-content: center;
   margin: 1.4em 0;
+}
+
+.ending-panel .stay {
+  min-height: 44px;
 }
 
 .credits {

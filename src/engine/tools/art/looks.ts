@@ -3,7 +3,6 @@ import { layOut, mouthsOf, type Pose, poseAt, together } from '../../core/puppet
 import type { DrawnPuppet } from '../../view/figures';
 import { stamp } from '../../view/plain';
 import { canvasOf, strangers } from './paint-over';
-import type { Changed } from './skins';
 
 /** Pages to look at. No tool sees whether a picture is good. */
 
@@ -72,43 +71,6 @@ export function everyFace(puppet: DrawnPuppet): HTMLCanvasElement {
         stamp(ctx, puppet, together(rest, mood, mouth), ...ground, scale);
         ctx.restore();
       });
-    });
-  });
-}
-
-/** One painted position beside the figure that was put together from the first painting. */
-export interface Compared {
-  name: string;
-  is: HTMLCanvasElement;
-  was: HTMLCanvasElement;
-  changed: Changed[];
-}
-
-/**
- * Every position twice: how it was put together from the first painting, and what the painter has made of it. Red frames
- * stand round what is gone, and yellow ones round what is new.
- */
-export function sameEverywhere(all: Compared[]): HTMLCanvasElement {
-  const across = 4;
-  const [wide, tall] = [2, 1].map((pair) =>
-    Math.max(...all.map(({ is }) => (pair === 2 ? is.width : is.height))),
-  ) as [number, number];
-  return canvasOf(across * wide * 2, Math.ceil(all.length / across) * (tall + 30), (ctx) => {
-    ctx.fillStyle = '#b9b2a4';
-    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-    ctx.font = '20px sans-serif';
-    ctx.lineWidth = 2;
-    all.forEach(({ name, is, was, changed }, i) => {
-      const [left, top] = [(i % across) * wide * 2, Math.floor(i / across) * (tall + 30) + 30];
-      ctx.fillStyle = '#2a2622';
-      ctx.fillText(name, left + 8, top - 8);
-      for (const [n, picture] of [was, is].entries()) {
-        ctx.drawImage(picture, left + n * wide, top);
-        for (const { how, box } of changed) {
-          ctx.strokeStyle = how === 'lost' ? '#e0103a' : '#ffd400';
-          ctx.strokeRect(left + n * wide + box[0], top + box[1], box[2], box[3]);
-        }
-      }
     });
   });
 }

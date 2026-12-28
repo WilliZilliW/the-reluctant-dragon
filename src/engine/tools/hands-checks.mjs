@@ -119,10 +119,10 @@ export const handsChecks = (folder) => ({
   },
   async 'a finger uses things on each other and drags them'(game) {
     await game.touch('.item[data-id="mask"]');
-    assert.equal(await game.run('running.inventory.held.id'), 'mask');
-    assert.equal(await game.run(cursor), 'mask');
+    await game.until('running.inventory.held?.id === "mask"');
+    await game.until(`${cursor} === "mask"`);
     await game.touch(spot('teller'));
-    assert.equal(await game.run(cursor), 'Give mask to: Teller');
+    await game.until(`${cursor} === "Give mask to: Teller"`);
     await game.touch(spot('teller'));
     await game.until(`${line} === "My other face!"`);
     await game.settle();

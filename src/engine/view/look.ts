@@ -1,0 +1,57 @@
+import type { Layer } from './layers';
+
+/** Draws something on a 1920 x 1080 canvas. An image, a crop of one, or shapes. */
+export type Paint = (ctx: CanvasRenderingContext2D) => void;
+
+/**
+ * One picture, split into passes. A pass holds the light of one source, so that each source can
+ * flicker on its own. A look decides which passes there are and how they are mixed.
+ */
+export interface Picture {
+  /** Pictures with the same key are identical and are not drawn again. */
+  key: string;
+  passes: Record<string, Paint[]>;
+  /** What stands in front of the picture. Figures can go behind these. */
+  layers?: Layer[];
+  /** A place that is wider or higher than the stage. The camera follows the hero, or the pointer if there is none. */
+  size?: { w: number; h: number };
+}
+
+export type UniformValue = number | number[];
+
+export interface Look {
+  id: string;
+  name: string;
+  passes: string[];
+  /**
+   * GLSL that defines `vec3 look(vec2 uv)`. Samplers `uPass0`, `uPass1` ... follow `passes`, then
+   * `uExtra0` ... follow `extras`. `uTime` and `uPan` are always there,
+   * and `uCalm`, which is 1 when the player wants no movement that is not part of the story. `STAGE` is the size of the
+   * picture. `uv` goes over the whole of it, also when it is wider than what is seen, and `uSeen` tells which part that
+   * is: left, top, width and height. For something that belongs to the screen, like darker corners, use
+   * `(uv - uSeen.xy) / uSeen.zw`.
+   */
+  fragment: string;
+  extras?: HTMLCanvasElement[] | (() => HTMLCanvasElement[]);
+  /**
+   * How far the nearest layers and figures move when the player looks around, in stage units. The picture behind them
+   * moves only if the look itself does that with `uPan`.
+   */
+  lean?: [number, number];
+  /** Drawings of large square pixels stay sharp when they are made larger, instead of soft. */
+  pixels?: boolean;
+  uniforms: (seconds: number) => Record<string, UniformValue>;
+}
+
+/** Shows the passes simply added together. */
+export function plainLook(passes: string[] = ['picture']): Look {
+  return {
+    id: 'plain',
+    name: 'Plain',
+    passes,
+    fragment: `vec3 look(vec2 uv) { return ${passes
+      .map((_, i) => `texture2D(uPass${i}, uv).rgb`)
+      .join(' + ')}; }`,
+    uniforms: () => ({}),
+  };
+}

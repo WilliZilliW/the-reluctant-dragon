@@ -19,12 +19,12 @@ interface Deck {
   now?: string;
 }
 
-/** Seconds until the next place in a tune where it may go over into another. */
-export function untilBar(at: number, bar: number | undefined): number {
+/** Seconds until the next place in a tune where it may go over into another. So `near` to it is near enough. */
+export function untilBar(at: number, bar: number | undefined, near = 0.05): number {
   if (bar === undefined || bar <= 0) return 0;
   const left = bar - (at % bar);
   // Just missed, or just there: both sound right.
-  return left < 0.05 || bar - left < 0.05 ? 0 : left;
+  return left < near || bar - left < near ? 0 : left;
 }
 
 /** A tenth of a second of silence. Safari lets a page play what has once been played in a click. */
@@ -89,10 +89,19 @@ export class MusicDesk {
   play(music: Music | undefined): void {
     this.wanted = music;
     window.clearTimeout(this.waits);
+    if (music?.name === this.heard?.name) this.change();
+    else this.changeAtBar();
+  }
+
+  /**
+   * A busy computer is late, or the tune itself has stood still for a moment. So where it is gets looked at again when the
+   * time is up, but not for ever: a change beside the bar is better than none.
+   */
+  private changeAtBar(tries = 3, near?: number): void {
     const { element } = this.decks[this.at] as Deck;
     const bar = this.heard && this.files(this.heard.name)?.bar;
-    const left = element.paused || music?.name === this.heard?.name ? 0 : untilBar(element.currentTime, bar);
-    if (left > 0) this.waits = window.setTimeout(() => this.change(), left * 1000);
+    const left = element.paused || tries === 0 ? 0 : untilBar(element.currentTime, bar, near);
+    if (left > 0) this.waits = window.setTimeout(() => this.changeAtBar(tries - 1, 0.12), left * 1000);
     else this.change();
   }
 

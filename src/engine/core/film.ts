@@ -122,6 +122,36 @@ export function shotsOf(puppet: Puppet, { moves = {}, sides = {} }: FilmOf): Sho
   return shots;
 }
 
+/**
+ * A position as somebody writes it who wants to look at it: `sits`, `walk-3`, `rest~cross~a`, `rest~blink`, `walk-2/back`.
+ * The number is one out of as many as `count` says.
+ */
+export function shotNamed(puppet: Puppet, text: string, count: Record<string, number> = {}): Shot {
+  const [front = '', side] = text.split('/');
+  if (side !== undefined && side !== 'front' && side !== 'back') throw new Error(`No side ${side}`);
+  const [first = 'rest', ...words] = front.split('~');
+  const [move, number] = puppet.moves[first] ? [first] : first.split(/-(?=\d+$)/);
+  const one = move ? puppet.moves[move] : undefined;
+  if (!move || !one) throw new Error(`No move ${first}. There are ${Object.keys(puppet.moves).join(', ')}`);
+  const many = count[move] ?? 8;
+  const at = number
+    ? (Number(number) - 1) / (one.loop ? many : Math.max(many - 1, 1))
+    : one.loop
+      ? 0
+      : (one.at ?? 0.5);
+  const mood = words.find((word) => puppet.moods?.[word]);
+  const mouth = words.find((word) => word !== mood && word !== SHUT);
+  return {
+    name: front,
+    move,
+    at: Math.min(at, 1),
+    ...(mood && { mood }),
+    ...(mouth && { mouth }),
+    ...(words.includes(SHUT) && { shut: true }),
+    ...(side && { side }),
+  };
+}
+
 /** How the figure with joints stands in a drawing. */
 export function poseOf(
   puppet: Puppet,

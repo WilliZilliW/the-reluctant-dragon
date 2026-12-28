@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { layOut, missingIn, mix, type Puppet, poseAt, together } from '../core/puppet';
+import { inOrder } from '../view/figures';
 
 const drawing = { source: null, joint: [0, 0] as [number, number] };
 const puppet: Puppet = {
@@ -102,5 +103,30 @@ describe('puppets', () => {
       'mood sad: no drawing flat in hand',
       'talk: no part mouth',
     ]);
+  });
+});
+
+describe('the parts of somebody on the screen', () => {
+  it('lie in their order, also when some of them show nothing now', () => {
+    let all = ['far leg', 'tail', 'tip', 'near leg', 'chest'];
+    const box = {
+      getIndex: (one: string) => all.indexOf(one),
+      moveTo: (one: string, to: number) => {
+        if (to < 0 || to >= all.length) throw new Error('There is no such place');
+        all = all.filter((other) => other !== one);
+        all.splice(to, 0, one);
+      },
+    };
+    const seen = (shown: string[]) => {
+      inOrder(box, shown);
+      return all.filter((one) => shown.includes(one));
+    };
+    // Somebody who lies on the tail: it is there, but nobody sees it.
+    for (const shown of [
+      ['far leg', 'chest', 'near leg'],
+      ['near leg', 'far leg', 'tail', 'tip', 'chest'],
+      ['chest', 'tail'],
+    ])
+      expect(seen(shown)).toEqual(shown);
   });
 });

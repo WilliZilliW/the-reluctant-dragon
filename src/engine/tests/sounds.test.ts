@@ -1,7 +1,27 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { LOUD, madeOf, soundJobs, soundsOf } from '../core/sound-plan';
+import { doubtsAbout, faultsIn, UNWANTED } from '../core/hearing';
+import {
+  blowsIn,
+  fileOf,
+  freesound,
+  licenceProblem,
+  mayFetch,
+  momentsIn,
+  soundCredits,
+  trimmed,
+} from '../core/recordings';
+import {
+  LOUD,
+  likesIn,
+  madeBar,
+  madeOf,
+  recordingsIn,
+  type SoundJob,
+  soundJobs,
+  soundsOf,
+} from '../core/sound-plan';
 import { ALWAYS, ONCE, type OnceName, ready, step } from '../core/sounds';
 import {
   band,
@@ -176,7 +196,9 @@ describe('the plan', () => {
     expect(of('dance')?.bus).toBe('music');
     expect(['foot-1', 'foot-2', 'foot-3'].every(of)).toBe(true);
     expect(new Set(jobs.map(({ name }) => name)).size).toBe(jobs.length);
-    expect(Object.values(plan.music ?? {}).flatMap(tuneProblems)).toEqual([]);
+    expect(Object.values(plan.music ?? {}).flatMap((one) => ('is' in one ? [] : tuneProblems(one)))).toEqual(
+      [],
+    );
   });
 
   it('makes only what has changed', () => {
@@ -205,6 +227,188 @@ describe('the plan', () => {
         bar: undefined,
       },
     });
+  });
+});
+
+describe('recordings', () => {
+  const door = freesound('dev/302', 'Creaking door', 'Joe', 'CC0');
+  /** What the maker has recorded. */
+  const kettle = { ...door, file: '0302' };
+  const birds = {
+    page: 'https://example.org/birds',
+    title: 'Birds in May',
+    by: 'Ann',
+    licence: 'CC BY 4.0',
+    file: 'https://example.org/files/Birds%20in%20May.ogg',
+  };
+  /** Silence, a loud moment, silence, and a second one. */
+  const twoKnocks = (): Stereo => {
+    const wave = new Float64Array(4 * RATE);
+    for (const at of [1, 2.5]) for (let i = 0; i < 0.2 * RATE; i++) wave[at * RATE + i] = Math.sin(i / 9);
+    return [wave, wave.slice()];
+  };
+
+  it('need a licence that lets a game be sold and changed', () => {
+    const of = (licence: string) => licenceProblem({ ...birds, licence });
+    for (const fine of ['CC0', 'public domain', 'Public Domain', 'CC BY 3.0'])
+      expect(of(fine)).toBeUndefined();
+    for (const not of ['CC BY-NC 4.0', 'CC BY-ND 4.0', 'CC BY-SA 4.0', 'free', 'royalty free', ''])
+      expect(of(not), not).toBeTruthy();
+    expect(licenceProblem({ ...birds, by: '' })).toMatch(/maker/);
+    expect(licenceProblem({ ...birds, page: '' })).toMatch(/page/);
+    expect(licenceProblem(door)).toBeUndefined();
+  });
+
+  it('are left alone by tools where the library asks for that', () => {
+    expect(mayFetch(birds.file)).toBe(true);
+    expect(mayFetch(door.file)).toBe(true);
+    expect(mayFetch(kettle.file)).toBe(false);
+    expect(mayFetch('https://bigsoundbank.com/UPLOAD/mp3/0302.mp3')).toBe(false);
+    expect(mayFetch('https://www.opengameart.org/x.ogg')).toBe(false);
+  });
+
+  it('are found by how their name begins', () => {
+    expect(fileOf(kettle, ['03021.mp3', '0302.wav'])).toBe('0302.wav');
+    expect(fileOf(kettle, ['0302-kettle.mp3'])).toBe('0302-kettle.mp3');
+    expect(fileOf(kettle, ['03021.mp3'])).toBeUndefined();
+    expect(fileOf(door, ['302.wav'])).toBe('302.wav');
+    expect(fileOf(birds, ['Birds in May.ogg'])).toBe('Birds in May.ogg');
+  });
+
+  it('lose the silence round them, or give what is cut out of them', () => {
+    const seconds = ([left]: Stereo) => left.length / RATE;
+    expect(seconds(trimmed(twoKnocks(), {}))).toBeCloseTo(1.735, 2);
+    const cuts: [number, number][] = [
+      [1, 1.2],
+      [2.4, 2.8],
+    ];
+    expect(seconds(trimmed(twoKnocks(), { cuts }, 1))).toBeCloseTo(0.4, 3);
+    const [first] = trimmed(twoKnocks(), { cuts }, 0);
+    expect(first[0]).toBe(0);
+    expect(Math.abs(first.at(-1) as number)).toBeLessThan(0.001);
+    expect(seconds(trimmed(twoKnocks(), { cuts: [[0, 4]], overlap: 1 }))).toBeCloseTo(3, 3);
+    expect(() => trimmed(twoKnocks(), { cuts: [[5, 6]] })).toThrow(/nothing from 5/);
+    expect(() => trimmed([new Float64Array(99), new Float64Array(99)], {})).toThrow(/silent/);
+  });
+
+  it('are heard where something happens, and not where the room only hisses', () => {
+    const by = chance(3);
+    const [left, right] = twoKnocks();
+    const hissing: Stereo = [left.map((x) => x + by.between(-0.01, 0.01)), right];
+    const near = momentsIn(hissing).flat();
+    expect(near).toHaveLength(4);
+    for (const [i, at] of [1, 1.2, 2.5, 2.7].entries()) expect(near[i]).toBeCloseTo(at, 1);
+    // Rain is loud all the time, and nothing of it is silence.
+    const rain = Float64Array.from({ length: RATE }, () => by.between(-0.5, 0.5));
+    expect(momentsIn([rain, rain])).toEqual([[0, 1]]);
+  });
+
+  it('are looked at again when they do not sound like what they should be', () => {
+    const quiet = Object.fromEntries(UNWANTED.map((one) => [one, 0.05]));
+    const heard = { ...quiet, 'a door creaks': 0.45, 'a bell': 0.1 };
+    expect(doubtsAbout('a door creaks', heard)).toEqual([]);
+    expect(doubtsAbout('a door creaks', { ...heard, 'a bell': 0.6 })).toEqual(['sounds more like "a bell"']);
+    expect(doubtsAbout('a door creaks', { ...heard, 'cars and traffic': 0.42 })).toEqual([
+      'one hears "cars and traffic" in it',
+    ]);
+    expect(doubtsAbout('a bell', { ...quiet, 'a bell': 0.1 })).toEqual(['does not sound much like "a bell"']);
+    // Somebody who wants birds is not told that there are birds.
+    expect(doubtsAbout('birds singing', { ...quiet, 'birds singing': 0.6 })).toEqual([]);
+  });
+
+  it('are looked at again when they are badly recorded', () => {
+    const [left, right] = twoKnocks();
+    expect(faultsIn([left, right])).toEqual([]);
+    const by = chance(4);
+    const hissing = left.map((x) => x + by.between(-0.08, 0.08));
+    expect(faultsIn([hissing, hissing])).toEqual([expect.stringMatching(/under it all the time/)]);
+    expect(faultsIn([hissing, hissing], true)).toEqual([]);
+    const loud = Float64Array.from({ length: RATE }, (_, i) =>
+      Math.max(-0.5, Math.min(0.5, Math.sin((i / RATE) * 2 * Math.PI * 200))),
+    );
+    expect(faultsIn([loud, loud], true)).toEqual([expect.stringMatching(/too loud/)]);
+  });
+
+  it('give single steps even when there is no silence between them', () => {
+    const by = chance(5);
+    // Something crunches all the time, and more so at every step.
+    const steps = [0.4, 1, 1.55, 2.1];
+    const walk = Float64Array.from({ length: 2.6 * RATE }, (_, i) => {
+      const near = Math.max(...steps.map((at) => Math.exp(-(((i / RATE - at) / 0.06) ** 2))));
+      return by.between(-0.5, 0.5) * (0.12 + near);
+    });
+    expect(momentsIn([walk, walk])).toHaveLength(1);
+    const found = blowsIn([walk, walk]);
+    expect(found).toHaveLength(4);
+    for (const [i, [from, to]] of found.entries()) {
+      expect(from).toBeLessThan((steps[i] as number) - 0.05);
+      expect(to).toBeGreaterThan((steps[i] as number) + 0.05);
+      expect(to).toBeLessThanOrEqual(found[i + 1]?.[0] ?? 2.6);
+    }
+  });
+
+  it('are listened to by what the plan says of them', () => {
+    const plan = {
+      out: '',
+      made: '',
+      sounds: {
+        door: { is: door, words: 'the door!', like: 'a heavy door creaks' },
+        steps: {
+          is: door,
+          like: 'footsteps on gravel',
+          cuts: [[0, 1] as [number, number], [1, 2] as [number, number]],
+        },
+        click: { is: door },
+      },
+      music: { morning: { is: birds, words: 'birds' } },
+    };
+    expect(likesIn(plan, ['door', 'steps-1', 'steps-2', 'click', 'morning'])).toEqual({
+      door: 'a heavy door creaks',
+      'steps-1': 'footsteps on gravel',
+      'steps-2': 'footsteps on gravel',
+      morning: 'birds',
+    });
+  });
+
+  it('take the place of a draft when somebody has fetched them', () => {
+    const plan = {
+      out: '',
+      made: '',
+      sounds: {
+        door: { is: door, draft: 'door opens' as const },
+        steps: {
+          is: door,
+          draft: 'steps' as const,
+          cuts: [[0, 1] as [number, number], [1, 2] as [number, number]],
+        },
+        street: { is: birds, overlap: 2 },
+      },
+      music: { morning: { is: birds, beat: 120, bar: 3 } },
+    };
+    const names = (jobs: ReturnType<typeof soundJobs>) =>
+      jobs.map((job) => `${job.name} ${job.bus} ${'from' in job ? 'recorded' : 'calculated'}`);
+    expect(names(soundJobs(plan, () => false))).toEqual([
+      'door effects calculated',
+      'steps-1 effects calculated',
+      'steps-2 effects calculated',
+    ]);
+    const jobs = soundJobs(plan);
+    expect(names(jobs)).toEqual([
+      'door effects recorded',
+      'steps-1 effects recorded',
+      'steps-2 effects recorded',
+      'street ambience recorded',
+      'morning music recorded',
+    ]);
+    expect(madeBar(jobs[4] as SoundJob)).toBe(1.5);
+    // The draft is made again as soon as there is a recording.
+    expect(madeOf(jobs[0] as SoundJob)).not.toBe(madeOf(soundJobs(plan, () => false)[0] as SoundJob));
+    expect(recordingsIn(plan).map(([name]) => name)).toEqual(['door', 'steps', 'street', 'morning']);
+  });
+
+  it('name those first who have to be named, and everybody once', () => {
+    const made = { a: { from: door }, b: { from: birds }, c: { from: door }, d: {} };
+    expect(soundCredits(made)).toEqual(['“Birds in May” by Ann, CC BY 4.0, shortened', 'Joe']);
   });
 });
 

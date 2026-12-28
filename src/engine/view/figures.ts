@@ -127,6 +127,14 @@ interface Walk {
   done: (arrived: boolean) => void;
 }
 
+/** The first of these is behind all the others in the box. Whatever is not among them comes last, because it is not seen. */
+export function inOrder<Item>(
+  box: { getIndex: (item: Item) => number; moveTo: (item: Item, to: number) => unknown },
+  shown: Item[],
+): void {
+  for (const [place, item] of shown.entries()) if (box.getIndex(item) !== place) box.moveTo(item, place);
+}
+
 class Figure {
   readonly box: Phaser.GameObjects.Container;
   cast: Cast;
@@ -482,8 +490,8 @@ class Figure {
   private show(pose: Pose): void {
     const { box, seen: puppet, scale, colour } = this;
     // Moves and moods of another side may name parts that this one does not have.
-    const laid = layOut(puppet, pose);
-    for (const [i, part] of laid.entries()) {
+    const shown: Phaser.GameObjects.Image[] = [];
+    for (const part of layOut(puppet, pose)) {
       const drawing = puppet.parts.find((p) => p.id === part.id)?.drawings[part.shows];
       let image = this.images.get(part.id);
       if (!drawing) {
@@ -505,8 +513,9 @@ class Figure {
         .setAngle(part.turn)
         .setScale(part.wide / density, part.tall / density);
       if (image.tintTopLeft !== colour) image.setTint(colour);
-      if (box.getIndex(image) !== i && i < box.length) box.moveTo(image, i);
+      shown.push(image);
     }
+    inOrder(box, shown);
     const mirrored = puppet === this.puppet && this.side !== (puppet.faces ?? 'right');
     box.setScale(mirrored ? -scale : scale, scale).setDepth(this.foot);
   }

@@ -72,6 +72,7 @@ What a player of an older game can notice: a click on nothing is answered with a
 
 - New: `music` in `Presentation` tells what is played in each state. It is streamed, changes softly, goes on where it was or begins anew, and has a volume of its own.
 - New: `bar` of a sound with music tells where it may go over into another: it waits for the end of the bar. `along` goes on from the same place in the tune, for the same music on other instruments.
+- Fixed: on a busy computer music could change beside the bar. It looks again where the tune is when the time is up.
 - New: `voices` for lines. The mouth follows the voice, the text stays as long as it lasts, and everything else is quieter meanwhile. Whoever wants to can put away the text of what is heard.
 - New: `steps` tells what the feet sound like on each ground. `lands` of a puppet tells when a foot comes down.
 - New: `words` of a sound are shown whenever it is played, for those who do not hear it.
@@ -134,9 +135,10 @@ What a player of an older game can notice: a click on nothing is answered with a
 - New: F2 opens a panel while the game is being made. It goes anywhere, gives and takes things, changes facts, opens talks and puzzles, plays sounds and shows, draws everything that can be clicked and walked on, and pretends another language. A finished game has none of it: the build leaves it out.
 - New: `node src/engine/tools/art.mjs sources` and `cut` make the pictures of a game in any style, from `art/plan.ts`. The engine draws the places, the people in all their positions and the things in simple shapes, somebody paints over them, and the tool cuts them out and compares them with the plan. `tools/art/paint.py` paints them with a free model on an ordinary computer. `painted` in `view/painted.ts` makes a look out of what was cut, and `iconsOf` the pictures of carried things. [docs/art.md](docs/art.md) tells how.
 - New: figures drawn frame by frame with all moods and mouths. `shotsOf`, `facesOf` and `filmed` in `core/film.ts` make them from the positions of a figure with joints. The head is drawn apart and goes on the body in every position: a drawing can tell with `holds` where a part that hangs on it is. In a pose, `adds` chooses a more exact drawing: `rest` with `cross` and `a` is `rest~cross~a`, and what nobody has drawn is seen without the last word.
-- New: somebody who is painted frame by frame stays the same down to the last button. Their first sheet is cut into parts and put together in every other position before it is painted, every face is painted from the same head, and `cut` compares each position with the first sheet part by part and tells what has gone and what is new. This is rule V1 in [docs/game-design.md](docs/game-design.md).
+- New: somebody who is painted frame by frame stays the same down to the last button. Every position is painted whole, beside a finished one, from a drawing that shows every detail, and `details` of a film names them. Every face is painted from the same head. `cut` turns each part of all positions upright, lays them side by side and tells where one has lost something or has something of its own. This is rule V1 in [docs/game-design.md](docs/game-design.md). `bare` is for animals. `art.mjs see` shows a figure in any position while it is being drawn, and `art.mjs again` puts a painting aside to have another one. `sources` tells when the words name something that is not to be there, because painters paint it.
 - New: `ending` in the presentation is the last page. It comes when the story is `over` and the last line has been read. `credits` tells who has made the game, under the ending and on the opening screen. A game without them is as before.
-- New: `node src/engine/tools/sound.mjs` calculates the sounds and the music of a game out of `art/sounds.ts`, without recordings. About fifty ready sounds are in `core/sounds.ts`, the pieces for others in `core/synth.ts`, and tunes are written as text for the instruments in `core/tune.ts`. It writes a page on which one can listen to all of them. Needs `ffmpeg`. [docs/sound.md](docs/sound.md) tells how.
+- New: `node src/engine/tools/sound.mjs` makes the sounds and the music of a game out of a plan, `art/sounds.ts`, as loud as they should be, in the two formats that browsers need, with a page on which one can listen to all of them. Needs `ffmpeg`. [docs/sound.md](docs/sound.md) tells how. For a draft it calculates them: about fifty ready sounds are in `core/sounds.ts`, the pieces for others in `core/synth.ts`, and tunes are written as text for the instruments in `core/tune.ts`.
+- New: the sounds of a game are recordings. In `art/sounds.ts` a sound `is` a recording with its page, maker and licence, `cuts` take single steps out of a walk, and `overlap` makes a background that goes round. `tools/sound.mjs` loads them, refuses licences with which a game can not be sold or changed, and writes `SOURCES.md`. What is calculated is a `draft` until the recording is there. `tools/find-sound.mjs` looks through Freesound (as FSD50K), Wikimedia Commons and Incompetech, and `soundCredits` gives the lines for the last page. With `--hear` both tools listen, by a free model: the one puts the best recording first, and the other names the sounds of the game that do not sound like their words or are badly recorded. `--moments` finds the single steps of a walk.
 - New: people kneel, lie down and sleep, and animals sleep. Animals speak with their jaws: `talk` of a puppet can have `turns`. `beast(BEASTS.dragon)`, or any other animal with `wings`, flies.
 - New: `missingOnStage` in `view/staged.ts` compares the rules with the presentation: who is to be clicked and is not there, cues and sounds that nobody has made, moves that a body does not have, places where the hero can not stand. `new-game` puts it into the tests of a new game.
 - New: `colours` in `Presentation` for the figures that the engine still draws itself.
@@ -153,6 +155,13 @@ What a player of an older game can notice: a click on nothing is answered with a
 - New: bodies that can already move. `person`, `beast` and `bird` in `core/person.ts` and `core/animals.ts` give the joints and the moves of somebody of any size and shape: people from three sides, also in a gown, animals on four legs, and birds. The feet stay where they stand, however long the legs are. `dressed` in `view/plain.ts` gives them their drawings, and `plain` draws them in flat colours until a game has its own.
 - New: a part of a puppet has `turn`, how it is turned when nothing bends it, and a move has `flows`, for one that does not stop at each of its positions.
 - New: `stamp` in `view/plain.ts` draws a figure in one position onto any canvas, for a portrait or a sheet.
+
+- New: `tools/try.mjs`, `npm run try` in a new game. It does single things with the mouse, told on the command line, and writes down everything that is said.
+- New: `review` tells how long the text takes, on the shortest way and with a look at everything beside it, and where the replies are that many things share. `core/length.ts` does the first in a test.
+- New: `leave` of `explore` for what is not to be tried. If there are too many states, the error names what makes the most of them.
+- Changed: `playthrough.mjs` solves the puzzles of a game where a way through them is known, instead of passing them by, and names those that it has not solved.
+- New: what somebody wears has a dashed frame as long as the place is drawn by the engine, and lines without a box get one.
+- Fixed: a hotspot on somebody who stands half outside the picture is measured by what is left of it. The second button of the last page is large enough. `heard` in `tools/browser.mjs` misses no line that is clicked away at once.
 
 ### Saves and settings
 
@@ -178,6 +187,8 @@ What happens to carried things is seen in the inventory, and only things that ar
 
 ## v0.3.1 (28 December 2026)
 
+- Fixed: when some parts of a figure showed nothing, those that had come later in its list could stay in the wrong order, and a leg that is in front was drawn behind.
+- Fixed: `painted` loaded Phaser, so a test of a game that looked at its presentation failed without a browser. `plainLook` and the types of a look are in `view/look.ts`, and can still be had from `view/picture.ts`.
 - Fixed: answers that have just come do not listen for a third of a second. Before, somebody who hurried the text on with many clicks, or by pressing Enter again and again, could give the first answer without having seen it. A game has to change nothing. Tests that click by themselves have to wait for a moment before they give an answer, and `say` in `tools/browser.mjs` does.
 
 ## v0.3.0 (28 December 2026)

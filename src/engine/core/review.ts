@@ -1,6 +1,7 @@
 import { type Chart, chartOf } from './chart';
 import { type Exploration, type ExploreOptions, explore } from './explore';
 import { hintEntries } from './hints';
+import { type Heard, type Length, lengthOf } from './length';
 import { inNotebook } from './notes';
 import { wordsOf } from './phrase';
 import { hotspotsFor, newGame } from './rules';
@@ -19,6 +20,11 @@ export interface Review {
   faults: string[];
   /** What was tried, by kinds, and how much of it ended in a reply that many other things get as well. */
   tries: Record<string, { all: number; shared: number }>;
+  /**
+   * The places and things where most tries end in a shared reply, and how many of all of them. That is lazy in one place
+   * and meant in another, such as the many parts of one beast, so only a person can tell.
+   */
+  sharedAt: [where: string, shared: number, all: number][];
   /** The replies that were heard most, and for how many different things. */
   commonest: [string, number][];
   /** Longer than a line should be. */
@@ -29,6 +35,8 @@ export interface Review {
   beside: string[];
   /** How many words the player can meet. */
   words: number;
+  /** What is heard on the shortest way, and by somebody who also looks at everything. Not there if there is no way. */
+  length?: Length;
 }
 
 export interface ReviewOptions<F extends Flags> extends Omit<ExploreOptions<F>, 'from' | 'each'> {
@@ -158,6 +166,7 @@ export function review<F extends Flags>(
   const rewards = new Set<string>();
   let states = 0;
   let shortest = Number.POSITIVE_INFINITY;
+  let length: Length | undefined;
   let withoutHint = 0;
   let stuck: GameState<F> | undefined;
   /** What is there from the beginning, and has not to be found. */
@@ -177,6 +186,12 @@ export function review<F extends Flags>(
     states += found.states;
     if (!found.shortest) faults.add(`${where}nobody can come to the end`);
     else {
+      if (found.shortest.length < shortest)
+        length = lengthOf(
+          def,
+          found.shortest,
+          from ? { state: from, effects: [] } : newGame(def, level || undefined),
+        );
       shortest = Math.min(shortest, found.shortest.length);
       if (found.deadEnds.length > 0)
         faults.add(
@@ -234,11 +249,17 @@ export function review<F extends Flags>(
   const plain = [...all.spoken].filter((text) => !all.events.has(text));
   const shared = new Set([...heard].filter(([, by]) => by.size > share).map(([text]) => text));
   const tries: Review['tries'] = {};
-  for (const { kind, said } of replies.values()) {
+  const places = new Map<string, { all: number; shared: number }>();
+  for (const [key, { kind, said }] of replies) {
     const of = tries[kind] ?? { all: 0, shared: 0 };
     tries[kind] = of;
     of.all++;
-    if (said.size === 0 || [...said].every((text) => shared.has(text))) of.shared++;
+    const same = said.size === 0 || [...said].every((text) => shared.has(text));
+    if (same) of.shared++;
+    if (kind !== 'use' && kind !== 'show') continue;
+    const where = key.slice(key.lastIndexOf(kind === 'use' ? ' on ' : ' to ') + 4);
+    const at = places.get(where) ?? { all: 0, shared: 0 };
+    places.set(where, { all: at.all + 1, shared: at.shared + (same ? 1 : 0) });
   }
   const needed = new Set(
     Object.values(charts).flatMap(({ steps }) =>
@@ -252,6 +273,11 @@ export function review<F extends Flags>(
     shortest: Number.isFinite(shortest) ? shortest : 0,
     faults: [...faults],
     tries,
+    sharedAt: [...places]
+      .map(([where, { shared, all }]): [string, number, number] => [where, shared, all])
+      .filter(([, count]) => count > 0)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 12),
     commonest: [...heard]
       .map(([text, by]): [string, number] => [text, by.size])
       .filter(([, count]) => count > share)
@@ -283,6 +309,7 @@ export function review<F extends Flags>(
         : []),
     ],
     words: lines.join(' ').split(/\s+/).filter(Boolean).length,
+    ...(length && { length }),
   };
 }
 
@@ -291,6 +318,9 @@ const placeOf = <F extends Flags>(state?: GameState<F>): string =>
     ? `${state.view}, with ${state.items.join(', ') || 'nothing'}, ${JSON.stringify(state.flags)}`
     : 'nowhere';
 
+const spoken = ({ lines, words, minutes }: Heard): string =>
+  `${words} words in ${lines} lines, ${minutes < 10 ? minutes.toFixed(1) : Math.round(minutes)} minutes`;
+
 /** The review for a person to read. */
 export function written({
   charts,
@@ -298,11 +328,13 @@ export function written({
   shortest,
   faults,
   tries,
+  sharedAt,
   commonest,
   long,
   wording,
   beside,
   words,
+  length,
 }: Review): string {
   const list = (title: string, all: string[], none?: string) =>
     all.length > 0
@@ -321,11 +353,22 @@ export function written({
       ([level, { steps, long: chain, wide }]) =>
         `${level && `${level}: `}${steps.filter((s) => s.needed).length} steps to the end, ${chain} of them one after another, side by side: ${wide.join(' ')}`,
     ),
+    ...(length
+      ? [
+          `Straight to the end: ${spoken(length.straight)}`,
+          `With a look at everything on the way, and every question: ${spoken(length.curious)}`,
+          'That is the text alone, at the pace at which it goes on by itself. Walking, watching and thinking come on top.',
+        ]
+      : []),
     '',
     ...list('WRONG', faults, 'Nothing is certainly wrong.'),
     `Tries that end in a reply shared by many: ${share(sum.shared, sum.all)} of ${sum.all}`,
     ...Object.entries(tries).map(([kind, { all, shared }]) => `  - ${kind}: ${share(shared, all)} of ${all}`),
     '',
+    ...list(
+      'Where they are, of the tries with a thing',
+      sharedAt.map(([where, count, of]) => `${where}: ${count} of ${of}`),
+    ),
     ...list(
       'Replies heard most',
       commonest.map(([text, count]) => `${count} times: ${text}`),

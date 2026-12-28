@@ -30,7 +30,13 @@ const MIN = 83;
 /** Lays a grid over every hotspot and counts the part of it that can really be clicked. */
 function problemsOf<F extends Flags>(spots: HotspotDef<F>[], size: Size, heroes: number): string[] {
   const above = hud(size, heroes);
-  const boxes = spots.map((h) => boundsOf(h.area));
+  const boxes = spots.map((h) => {
+    const box = boundsOf(h.area);
+    if (h.on === undefined) return box;
+    // Somebody can stand half outside the picture. What is left of them has to be large enough.
+    const [x, y] = [Math.max(box.x, 0), Math.max(box.y, 0)];
+    return { x, y, w: Math.min(box.x + box.w, size.w) - x, h: Math.min(box.y + box.h, size.h) - y };
+  });
   const inside = (b: Box, x: number, y: number) => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h;
   return boxes.flatMap((box, i) => {
     const step = 8;
@@ -39,7 +45,8 @@ function problemsOf<F extends Flags>(spots: HotspotDef<F>[], size: Size, heroes:
       for (let y = box.y + step / 2; y < box.y + box.h; y += step)
         if (![...boxes.slice(i + 1), ...above].some((b) => inside(b, x, y))) free += step * step;
     const id = spots[i]?.id ?? '';
-    if (Math.min(box.w, box.h) < MIN) return [`${id} is only ${box.w} x ${box.h}`];
+    if (Math.min(box.w, box.h) <= 0) return [`${id} is outside`];
+    if (Math.min(box.w, box.h) < MIN) return [`${id} is only ${Math.round(box.w)} x ${Math.round(box.h)}`];
     if (box.x < 0 || box.y < 0 || box.x + box.w > size.w || box.y + box.h > size.h)
       return [`${id} is outside`];
     return free < MIN * MIN * 0.75 ? [`${id} is mostly covered: ${free} square units free`] : [];

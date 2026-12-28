@@ -5,6 +5,7 @@ import { apart } from '../core/apart';
 import { emphasis } from '../core/emphasis';
 import { explore } from '../core/explore';
 import { hintEntries } from '../core/hints';
+import { readingTime } from '../core/length';
 import { person } from '../core/person';
 import {
   canCombine,
@@ -19,7 +20,6 @@ import { type SaveStore, saveSlot } from '../core/save';
 import { DEFAULT_SETTINGS, loadSettings, storeSettings } from '../core/settings';
 import type { Action, GameState, Turn } from '../core/types';
 import type { Presentation } from '../play';
-import { readingTime } from '../view/captions';
 import { missingOnStage } from '../view/staged';
 import { hardToHit } from '../view/targets';
 import { type RoomFlags, room } from './room/room';
@@ -372,6 +372,12 @@ describe('the stage and the rules', () => {
     );
   });
 
+  it('may be partly outside the picture with somebody who is, if enough of them is left', () => {
+    const at = (x: number): typeof show => ({ ...show, cast: () => [{ id: 'friend', x, y: 900 }] });
+    expect(hardToHit(def, visited, at(0))).toEqual([]);
+    expect(hardToHit(def, visited, at(-500))).toEqual([expect.stringMatching(/^friend is outside/)]);
+  });
+
   it('tell who stands so far behind somebody else that nobody can click them', () => {
     expect(hardToHit(def, visited, show)).toEqual([expect.stringMatching(/^friend is mostly covered/)]);
     expect(hardToHit(def, visited)).toEqual([]);
@@ -426,5 +432,16 @@ describe('emphasis', () => {
     ]);
     expect(emphasis('2 * 3 * 4, and 5*')).toEqual(['2 * 3 * 4, and 5*']);
     expect(emphasis('Nothing here.')).toEqual(['Nothing here.']);
+  });
+});
+
+describe('what a presentation is made of', () => {
+  it('can be loaded without a browser, so that the tests of a game can look at it', async () => {
+    const { painted } = await import('../view/painted');
+    const { plainLook } = await import('../view/look');
+    await import('../view/plain');
+    await import('../view/staged');
+    expect(painted).toBeTypeOf('function');
+    expect(plainLook().passes).toEqual(['picture']);
   });
 });

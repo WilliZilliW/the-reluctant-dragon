@@ -68,7 +68,7 @@ Object.assign(window, { running });
 The engine draws the lamp and the room itself, from the areas and the names, until the game has a picture of them. A picture of a place is painted on a canvas, and what is not painted yet is still drawn by the engine:
 
 ```ts
-import { plainLook } from './engine/view/picture';
+import { plainLook } from './engine/view/look';
 
 const arts = [
   {
@@ -212,11 +212,12 @@ Words, facts and names can be found out as well as things. The test harbour, `te
 
 `npm run dev` shows the game with a panel behind F2: go anywhere, take anything, set any fact, and see what can be clicked and where one can walk. Give the beginnings of chapters names in `situations`, and `?begin=` with a name in the address begins there. A finished game has none of this in it.
 
-Two tools read a whole game. `over` in the rules has to tell where the story ends.
+Two tools read a whole game, and a third does single things in it and writes down what is said. `over` in the rules has to tell where the story ends.
 
 ```bash
 node src/engine/tools/review.mjs src/game/game.ts docs/chart.md
 node src/engine/tools/playthrough.mjs src/game/game.ts screenshots
+node src/engine/tools/try.mjs src/game/game.ts begin:cellar click:barrel use:key+door shot:open
 ```
 
 ## What is where
@@ -236,6 +237,7 @@ A game can use these in its own tests:
 - `core/explore.ts` plays the game in every order.
 - `core/texts.ts` collects every text of the game, and tells what is missing from the table of a language.
 - `core/review.ts` reads the whole game by playing it: the puzzle chart, what is never used, dead ends, and texts that are missing, too long or said twice.
+- `core/length.ts` tells how long the text of a game takes, on the shortest way and with a look at everything beside it.
 - `core/puppet.ts` finds moves and moods that use parts or drawings that do not exist, with `missingIn`, and `core/body.ts` the same for a body, with `missingInBody`.
 - `view/targets.ts` finds hotspots that are too small, outside the picture or behind something, and parts of puzzles that are too small.
 - `core/puzzle.ts` finds puzzles that can not be solved, with `puzzleFaults`.
@@ -243,8 +245,10 @@ A game can use these in its own tests:
 - `core/rules.ts` makes the state of a named beginning, with `situation`.
 - `tools/review.mjs` writes the review and the puzzle chart into a file.
 - `tools/playthrough.mjs` plays any game to its end on the screen, compares it with the rules and photographs every place.
+- `tools/try.mjs` does single things in a game with the mouse, from the command line. Its beginning lists the steps.
 - `tools/art.mjs` draws what is painted over for a game in any style, and cuts the paintings out again. [docs/art.md](docs/art.md) tells how.
-- `tools/sound.mjs` calculates sounds and music out of a plan, without recordings and licences. [docs/sound.md](docs/sound.md) tells how.
+- `tools/sound.mjs` cuts the sounds and the music of a game out of recordings, refuses licences that do not fit, and writes down where everything is from. As long as a recording is missing it calculates a draft. [docs/sound.md](docs/sound.md) tells how.
+- `tools/find-sound.mjs` looks for recordings that a game may use, in Freesound (as FSD50K), Wikimedia Commons and Incompetech. With `--hear` both listen, by `tools/hear.py` and a free model: which recording fits the words best, and which sound of the game does not sound like what it should be.
 - `tools/record.mjs` tells from the files of players who have tried a test version out where they got stuck and what they tried.
 - `tools/browser.mjs` opens the game in Chrome, also in the middle, and clicks, reads and photographs it.
 - `tools/publish.mjs` builds a game, looks that nothing private is in it, and puts it on GitHub Pages.

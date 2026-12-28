@@ -130,7 +130,7 @@ export class HotspotLayer {
         };
         if (h.on !== undefined) this.following.push({ shape, on: h.on });
         this.points.set(h.id, () => point(false));
-        shape.setAttribute('class', `hotspot hotspot-${h.kind}`);
+        shape.setAttribute('class', `hotspot hotspot-${h.kind}${isPart(h, order) ? ' part' : ''}`);
         shape.setAttribute('role', 'button');
         shape.setAttribute('tabindex', '0');
         shape.setAttribute('aria-label', this.events.say(label));
@@ -208,6 +208,15 @@ export class HotspotLayer {
     }
     this.root.toggleAttribute('inert', !on);
   }
+}
+
+/** Something that somebody wears or carries: there is a larger hotspot on the same figure. */
+function isPart(one: Pick<HotspotDef, 'on' | 'area'>, all: Pick<HotspotDef, 'on' | 'area'>[]): boolean {
+  const size = ({ area }: Pick<HotspotDef, 'area'>) => {
+    const { w, h } = boundsOf(area);
+    return w * h;
+  };
+  return one.on !== undefined && all.some((other) => other.on === one.on && size(other) > size(one));
 }
 
 function shapeFor(area: Area): SVGElement {

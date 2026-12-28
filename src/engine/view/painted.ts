@@ -4,7 +4,7 @@ import type { Art } from '../play';
 import type { DrawnPuppet } from './figures';
 import { type Film, fromFilm } from './films';
 import type { Layer } from './layers';
-import { type Look, type Picture, plainLook } from './picture';
+import { type Look, type Picture, plainLook } from './look';
 import { type Sheet, withSheets } from './sheets';
 
 /** What `tools/art.mjs cut` writes beside the pictures: where everything lies in them. */

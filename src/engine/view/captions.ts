@@ -1,11 +1,9 @@
+import { readingTime } from '../core/length';
 import type { Line } from '../core/types';
 import { el, keyed, spoken } from './dom';
 
 /** Milliseconds in which a second click still belongs to the first one, so that it does not skip what nobody has read. */
 export const SAME_CLICK = 350;
-
-/** Milliseconds that are enough to read a text without hurry, also for someone who reads a foreign language. */
-export const readingTime = (text: string): number => 1500 + 65 * text.length;
 
 /**
  * Where a line is written. `box` is a dark box low in the picture, with a portrait if the speaker has one. `head` is over

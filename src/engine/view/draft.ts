@@ -7,7 +7,7 @@ import type { Art, Presentation } from '../play';
 import { chance, colour, draftIcon } from './draft-icon';
 import type { Cast, DrawnPuppet } from './figures';
 import type { Icon } from './inventory-bar';
-import { type Paint, type Picture, plainLook } from './picture';
+import { type Paint, type Picture, plainLook } from './look';
 import { type Colours, dressed, plain, stamp } from './plain';
 import { shade } from './shade';
 import { STAGE_HEIGHT, STAGE_WIDTH } from './stage-size';
@@ -204,11 +204,14 @@ export function draftPlace<F extends Flags>(
     for (const { thing, label } of things) drawThing(ctx, thing as HotspotDef, label, w);
   };
   return {
-    key: `draft ${state.view} ${state.variant} ${things.map(({ thing, label }) => `${thing.id}=${label}`).join()}`,
+    key: `${DRAFT}${state.view} ${state.variant} ${things.map(({ thing, label }) => `${thing.id}=${label}`).join()}`,
     passes: { [pass]: [paint] },
     size: { w, h },
   };
 }
+
+/** The key of every picture that the engine has drawn itself begins so. */
+export const DRAFT = 'draft ';
 
 /**
  * The same presentation without holes. Whatever has a picture keeps it, and the rest is drawn here, and told in `drafts`

@@ -175,14 +175,25 @@ export async function openGame(url, { width = 1920, height = 1080, stored = {}, 
 
   const heard = [];
   let lastLine = '';
+  // Somebody inside the page writes down every line, because one can come and go between two looks from here.
   const listen = async () => {
-    const [line, busy] = JSON.parse(
-      await run(
-        `JSON.stringify([document.querySelector('.line:not([hidden]) .text')?.textContent ?? '', window.running?.busy ?? true])`,
-      ),
+    const [lines, busy] = JSON.parse(
+      await run(`JSON.stringify((() => {
+        const now = () => document.querySelector('.line:not([hidden]) .text')?.textContent ?? '';
+        const captions = document.querySelector('.captions');
+        if (captions && window.linesHeard?.of !== captions) {
+          const all = [];
+          new MutationObserver(() => { if (now() !== all.at(-1)) all.push(now()); })
+            .observe(captions, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
+          window.linesHeard = { of: captions, all };
+        }
+        return [[...(window.linesHeard?.all.splice(0) ?? []), now()], window.running?.busy ?? true];
+      })())`),
     );
-    if (line && line !== lastLine) heard.push(line);
-    lastLine = line;
+    for (const line of lines) {
+      if (line && line !== lastLine) heard.push(line);
+      lastLine = line;
+    }
     return busy;
   };
 

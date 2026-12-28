@@ -1,7 +1,8 @@
-import { HEAD, headIn, poseOf, type Shot, shotsOf } from '../../core/film';
+import { HEAD, headIn, poseOf, type Shot, shotNamed, shotsOf } from '../../core/film';
 import { type Laid, layOut } from '../../core/puppet';
-import { CLOSE, type Drawn, type FilmPlan, jobsOf } from '../../view/art-plan';
+import { CLOSE, type Drawn, type FilmPlan, jobsOf, wordsToThinkOf } from '../../view/art-plan';
 import type { DrawnPuppet } from '../../view/figures';
+import { type DrawnFilm, drawFilm } from '../../view/films';
 import { stamp } from '../../view/plain';
 import { cutFilms, cutItems, cutPlaces, cutSheets, type Out, png } from './cutting';
 import {
@@ -25,11 +26,22 @@ import { type Box, canvasOf } from './paint-over';
  * The part of `tools/art.mjs` that needs a canvas. What is made waits in `window.made` until the tool has written it down.
  */
 
+/** One figure in a few positions, as large as they go. For somebody who is drawing it. */
+async function see(name: string, wanted: string[]): Promise<Record<string, string>> {
+  const puppet = plan.figures?.[name];
+  if (!puppet) throw new Error(`No figure ${name}. There are ${Object.keys(plan.figures ?? {}).join(', ')}`);
+  const shots = (wanted.length > 0 ? wanted : ['rest']).map((one) =>
+    shotNamed(puppet, one, plan.films?.[name]?.moves),
+  );
+  const [drawn] = drawFilm(puppet, shots, { w: W, h: H }, { paper, most: 4 });
+  return { 'look/see.png': png((drawn as DrawnFilm).picture), notes: '[]' };
+}
+
 /** Everything that whoever paints needs. */
 async function sources(): Promise<Record<string, string>> {
   const made: Record<string, string> = {};
   const names: Record<string, string[]> = {};
-  const notes: string[] = [];
+  const notes: string[] = wordsToThinkOf(plan);
   for (const [name, sheet] of Object.entries(plan.sheets ?? {})) {
     names[name] = [];
     for (const { name: one, picture, mask } of sheetsOf(name, sheet)) {
@@ -157,6 +169,7 @@ Object.assign(window, {
   faceOn,
   headsOf,
   pointsOn,
+  see,
   sources,
   cut,
   made: {},

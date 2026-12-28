@@ -7,8 +7,9 @@ card, and takes about five minutes for a picture on four processor cores and 16 
     hf download black-forest-labs/FLUX.2-klein-4B --local-dir model
 
 Every picture that is asked for is in `jobs.json`: the words, the drawings that are looked at, the size and the seed. A
-painting that is there already is not made again: delete it to get another one, and change its seed in the plan."""
+painting that is there already is not made again. `art.mjs again <name>` puts it aside, and then it comes with another seed."""
 import gc
+import glob
 import json
 import os
 import sys
@@ -27,6 +28,10 @@ jobs = [
     for job in json.load(open("jobs.json"))
     if not os.path.exists(job["out"]) and (not only or any(name in job["out"] for name in only))
 ]
+for job in jobs:
+    # Every one that has been turned down stands for a seed that did not do.
+    name = os.path.splitext(os.path.basename(job["out"]))[0]
+    job["seed"] += len(glob.glob(os.path.join("turned-down", glob.escape(name) + "-[0-9]*")))
 if not jobs:
     sys.exit("Everything is painted")
 card = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"

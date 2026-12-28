@@ -1,6 +1,7 @@
 import type { Body } from './core/body';
 import { hintEntries } from './core/hints';
 import { type KeyName, keyOf, meantBy } from './core/keys';
+import { readingTime } from './core/length';
 import { canConclude, inNotebook, topicsFor } from './core/notes';
 import { otherOf } from './core/puzzle';
 import { Recorder } from './core/record';
@@ -40,13 +41,13 @@ import type {
 } from './core/types';
 import { alongAll, type Floor, nearest, onFloor, type Spot, within } from './core/walk';
 import type { Camera, Shot } from './view/camera';
-import { Captions, readingTime, SAME_CLICK, type Shown, type TextPlace, type Topics } from './view/captions';
+import { Captions, SAME_CLICK, type Shown, type TextPlace, type Topics } from './view/captions';
 import { Clocks } from './view/clocks';
 import { ContainerBox } from './view/container-box';
 import { Cursor } from './view/cursor';
 import { Curtain, type Passing } from './view/curtain';
 import { el } from './view/dom';
-import { type Drafts, filledIn, type WholeArt, type WholePresentation } from './view/draft';
+import { DRAFT, type Drafts, filledIn, type WholeArt, type WholePresentation } from './view/draft';
 import { type Cast, type DrawnPuppet, type Figures, type Glide, speakingTime } from './view/figures';
 import { Fingers, turnPhone } from './view/fingers';
 import { HeroesBar } from './view/heroes-bar';
@@ -1164,7 +1165,7 @@ class Player<F extends Flags> implements Running<F> {
     this.shown = state;
     this.renderHud(state);
     this.hear(state);
-    const next = this.art.paint(state);
+    const next = this.paint(state);
     if (before.view === state.view && before.variant === state.variant) {
       this.show.follow?.(state);
       const ms = this.skipsAll ? 0 : 220;
@@ -2189,6 +2190,13 @@ class Player<F extends Flags> implements Running<F> {
 
   // Settings and art
 
+  private paint(state: GameState<F>): Picture {
+    const picture = this.art.paint(state);
+    // Words without a box can not be read on the boxes of a place that has no picture yet.
+    this.stage.classList.toggle('drafted', picture.key.startsWith(DRAFT));
+    return picture;
+  }
+
   private applySettings(): void {
     const { settings } = this;
     const root = document.documentElement;
@@ -2576,7 +2584,7 @@ class Player<F extends Flags> implements Running<F> {
       this.show.follow?.(saved);
       this.keep(saved);
       this.hear(saved);
-      this.picture.show(this.art.paint(saved), 0);
+      this.picture.show(this.paint(saved), 0);
       this.arrange(saved, 0, true);
       this.setBusy(false);
       this.refresh();
@@ -2589,7 +2597,7 @@ class Player<F extends Flags> implements Running<F> {
     this.renderHud(first.state);
     this.show.follow?.(first.state);
     this.hear(first.state);
-    this.picture.show(this.art.paint(first.state), 0);
+    this.picture.show(this.paint(first.state), 0);
     this.arrange(first.state, 0, true);
     this.perform(first.state, first.effects);
   }

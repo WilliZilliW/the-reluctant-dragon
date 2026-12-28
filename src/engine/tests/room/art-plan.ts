@@ -1,6 +1,6 @@
 import { person } from '../../core/person';
 import type { ArtPlan } from '../../view/art-plan';
-import type { Paint } from '../../view/picture';
+import type { Paint } from '../../view/look';
 import { dressed, plain } from '../../view/plain';
 
 const rect =

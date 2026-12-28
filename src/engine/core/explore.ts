@@ -50,6 +50,8 @@ export interface ExploreOptions<F extends Flags> {
    * much can be found out in any order small enough to be tried. If something does depend on one, it is not found.
    */
   aside?: string[];
+  /** What is not tried, such as `({ type }) => type === 'pass'` for a way on which every puzzle is solved. */
+  leave?: (action: Action) => boolean;
   /** Is told of everything that is tried, and what came of it. */
   each?: (before: GameState<F>, action: Action, effects: Effect<F>[], after: GameState<F>) => void;
 }
@@ -68,7 +70,7 @@ interface Visit<F extends Flags> {
 export function explore<F extends Flags>(
   def: GameDef<F>,
   goal: (state: Readonly<GameState<F>>) => boolean = def.over ?? noEnd,
-  { limit = 200_000, from, until, aside = [], each }: ExploreOptions<F> = {},
+  { limit = 200_000, from, until, aside = [], leave, each }: ExploreOptions<F> = {},
 ): Exploration<F> {
   const levels = Object.keys(def.levels ?? {});
   const starts = from
@@ -102,7 +104,13 @@ export function explore<F extends Flags>(
     for (const id of rewardsIn(def, state)) rewards.add(id);
     const key = keyOf(state, new Set(aside));
     if (!visits.has(key)) {
-      if (visits.size >= limit) throw new Error(`More than ${limit} states`);
+      if (visits.size >= limit)
+        throw new Error(
+          `More than ${limit} states. ${multipliers(
+            [...visits.values()].map((visit) => visit.state),
+            aside,
+          )}`,
+        );
       visits.set(key, { state, from, next: new Map() });
       queue.push(key);
     }
@@ -118,6 +126,7 @@ export function explore<F extends Flags>(
     const visit = visits.get(key) as Visit<F>;
     if (until?.(visit.state)) continue;
     for (const action of possibleActions(def, visit.state)) {
+      if (leave?.(action)) continue;
       actions++;
       const result = perform(def, visit.state, action);
       if (result.effects.length === 0) silent.push({ state: visit.state, action });
@@ -169,6 +178,45 @@ export function explore<F extends Flags>(
       );
     },
   };
+}
+
+/** How many states are looked at to find out why there are so many. */
+const SAMPLE = 20_000;
+
+/**
+ * What makes the most states, for whoever has too many of them. Something that is still carried or known long after it was
+ * needed has everything that follows tried once with it and once without.
+ */
+function multipliers<F extends Flags>(all: GameState<F>[], aside: string[]): string {
+  // Those that were found last: what is left over from earlier is in them.
+  const states = all.slice(-SAMPLE);
+  const count = (keys: string[]) => new Set(keys).size;
+  const whole = count(states.map((state) => keyOf(state, new Set(aside))));
+  const without = (change: (state: GameState<F>) => GameState<F>, ignored: string[] = []) =>
+    whole / count(states.map((state) => keyOf(change(state), new Set([...aside, ...ignored]))));
+  const names = (of: (state: GameState<F>) => string[]) => [...new Set(states.flatMap(of))];
+  const found = [
+    ...Object.keys(states[0]?.flags ?? {})
+      .filter((flag) => !aside.includes(flag))
+      .map((flag) => [`the flag ${flag}`, without((state) => state, [flag])] as const),
+    ...names(({ notes }) => notes)
+      .filter((id) => !aside.includes(id))
+      .map((id) => [`the note ${id}`, without((state) => state, [id])] as const),
+    ...names(({ had, items }) => [...had, ...items]).map((id) => {
+      const leave = (list: string[]) => list.filter((one) => one !== id);
+      return [
+        `carrying ${id}, now or before`,
+        without((state) => ({ ...state, items: leave(state.items), had: leave(state.had) })),
+      ] as const;
+    }),
+  ]
+    .filter(([, times]) => times > 1.2)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([what, times]) => `${what} (${times.toFixed(1)} times as many)`);
+  return found.length > 0
+    ? `What makes the most of them: ${found.join(', ')}. What nobody needs any more can be taken away at the end of its chapter, and what nothing depends on can go into \`aside\``
+    : 'No single thing makes the most of them. Explore one chapter at a time, with `from` and `until`';
 }
 
 /** Everything counts as a dead end if nobody has told where the story ends, so it has to be told. */

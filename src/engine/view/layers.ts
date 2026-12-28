@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import type { Paint } from './picture';
+import type { Paint } from './look';
 
 /**
  * Something that stands in front of the picture, such as a pillar or a bush. Figures can go behind it. It is see-through

@@ -222,10 +222,82 @@ export interface CutOut {
 }
 
 /**
+ * How far something was moved on its paper, in pixels. Loose figures are painted a little beside where they were drawn, and
+ * one that is cut out there loses an arm and jumps in the game. Nothing if it lies as well where it was drawn. `far` is how
+ * far it is looked for: not as far as the next one.
+ */
+export function movedBy(
+  painting: HTMLCanvasElement,
+  mask: HTMLCanvasElement,
+  { x, y, w, h }: Box,
+  far: number,
+): [across: number, down: number] {
+  /** How well the drawing lies on the painting, both made `by` times as large, for every way to move it. */
+  const search = (by: number, around: [number, number], reach: [across: number, down: number]) => {
+    const [wide, high] = [Math.round(painting.width * by), Math.round(painting.height * by)];
+    const small = (of: HTMLCanvasElement) =>
+      pixelsOf(canvasOf(wide, high, (ctx) => ctx.drawImage(of, 0, 0, wide, high)));
+    const [pixels, drawn] = [small(painting), small(mask)];
+    const paper = paperRound(pixels, drawn);
+    const inked = Uint8Array.from({ length: wide * high }, (_, i) =>
+      Number(apartFrom(labAt(pixels, i * 4), paper) > 13),
+    );
+    // The room round it can reach over the edge of the paper. What was drawn can not.
+    let [left, top, right, bottom] = [wide, high, 0, 0];
+    for (let row = Math.max(Math.round(y * by), 0); row < Math.min(Math.round((y + h) * by), high); row++)
+      for (let at = Math.max(Math.round(x * by), 0); at < Math.min(Math.round((x + w) * by), wide); at++)
+        if ((drawn[(row * wide + at) * 4 + 3] as number) > 128) {
+          [left, top] = [Math.min(left, at), Math.min(top, row)];
+          [right, bottom] = [Math.max(right, at + 1), Math.max(bottom, row + 1)];
+        }
+    // What is painted beside the drawing counts too, so a little more than the drawing is looked at.
+    const round = Math.ceil(12 * by);
+    // What is painted where something was drawn counts, and what is painted beside it counts against it.
+    const fits = (dx: number, dy: number) => {
+      let sum = 0;
+      for (let row = Math.max(top - round, 0, -dy); row < Math.min(bottom + round, high, high - dy); row++)
+        for (
+          let column = Math.max(left - round, 0, -dx);
+          column < Math.min(right + round, wide, wide - dx);
+          column++
+        )
+          if (inked[(row + dy) * wide + column + dx])
+            sum += (drawn[(row * wide + column) * 4 + 3] as number) > 128 ? 1 : -0.5;
+      return sum;
+    };
+    const still = fits(0, 0);
+    const middle = around.map((at) => Math.round(at * by)) as [number, number];
+    const [across, down] = reach.map((at) => Math.ceil(at * by)) as [number, number];
+    let [best, most] = [middle, fits(...middle)];
+    for (let dy = middle[1] - down; dy <= middle[1] + down; dy++)
+      for (let dx = middle[0] - across; dx <= middle[0] + across; dx++) {
+        if (left + dx < 0 || right + dx > wide || top + dy < 0 || bottom + dy > high) continue;
+        const sum = fits(dx, dy);
+        if (sum > most) [best, most] = [[dx, dy], sum];
+      }
+    return { best: best.map((at) => at / by) as [number, number], better: most > still * 1.02 + 4 };
+  };
+  const rough = Math.min(1, 120 / Math.max(w, h));
+  const first = search(rough, [0, 0], [far, far / 3]);
+  if (!first.better) return [0, 0];
+  const near = 1.5 / rough;
+  const { best, better } = search(1, first.best, [near, near]);
+  return better ? best : [0, 0];
+}
+
+/**
  * Cuts a whole figure out of its paper. Its outline is that of the painting and not that of the drawing: hair, folds and
  * coats go their own way. Whatever does not hang together with it, such as the hand of the next one, stays behind.
+ *
+ * `stands` is for somebody with feet. Painters like to put a grey shadow under them, whatever they are told, and in the game
+ * the figure has a shadow of its own.
  */
-export function cutOut(painting: HTMLCanvasElement, mask: HTMLCanvasElement, { x, y, w, h }: Box): CutOut {
+export function cutOut(
+  painting: HTMLCanvasElement,
+  mask: HTMLCanvasElement,
+  { x, y, w, h }: Box,
+  stands = false,
+): CutOut {
   const take = (from: HTMLCanvasElement) => (from.getContext('2d') as Ctx).getImageData(x, y, w, h).data;
   const [pixels, drawing] = [take(painting), take(mask)];
   const near = pixelsOf(
@@ -266,6 +338,21 @@ export function cutOut(painting: HTMLCanvasElement, mask: HTMLCanvasElement, { x
       hole.forEach((is, n) => {
         if (is) outside[n] = 1;
       });
+  }
+  if (stands) {
+    let [top, bottom] = [h, 0];
+    for (let i = 0; i < w * h; i++)
+      if ((drawing[i * 4 + 3] as number) > 128)
+        [top, bottom] = [Math.min(top, Math.floor(i / w)), Math.floor(i / w)];
+    const low = (bottom - (bottom - top) * 0.12) * w;
+    /** Pale and without a colour of its own, where nothing was drawn. The outline of a shoe is dark and stops it. */
+    const isShadow = (i: number) => {
+      if (i < low || (drawing[i * 4 + 3] as number) > 128) return false;
+      const [light, a, b] = labAt(pixels, i * 4);
+      return light > 42 && light < paper[0] && Math.hypot(a, b) < 18;
+    };
+    const around = Array.from({ length: w * h }, (_, i) => i).filter((i) => outside[i]);
+    outside.set(flood(w, h, around, (i) => outside[i] === 1 || isShadow(i)));
   }
   // Only what hangs together with something that was drawn.
   const drawnAt = Array.from({ length: w * h }, (_, i) => i).filter(
