@@ -26,22 +26,41 @@ export interface LookOf {
 
 /** Who is where on a sheet, how large, and from which side. */
 export interface OnSheet {
+  /** Where the painter has put it, if that is somewhere else. */
+  found?: number;
+  /** Nothing of it is outside of these two, for somebody who touches the next one. */
+  between?: [left: number, right: number];
   who: 'boy' | 'dragon' | 'pot';
   x: number;
   y: number;
   by: number;
   side?: Shot['side'];
 }
-export const SHEETS: Record<'boy' | 'dragon', OnSheet[]> = {
+export const sheetsOf = (id: string): Record<'boy' | 'dragon', OnSheet[]> => ({
   boy: [
     { who: 'boy', x: 230, y: 1020, by: 3.35 },
-    { who: 'boy', x: 760, y: 1020, by: 3.35, side: 'front' },
-    { who: 'boy', x: 1250, y: 1020, by: 3.35, side: 'back' },
+    // In the first painting, that of the full look, two of them were painted beside where they had been drawn.
+    {
+      who: 'boy',
+      x: id === 'full' ? 760 : 715,
+      y: 1020,
+      by: 3.35,
+      side: 'front',
+      ...(id === 'full' && { found: 940, between: [0, 1099] }),
+    },
+    {
+      who: 'boy',
+      x: id === 'full' ? 1250 : 1270,
+      y: 1020,
+      by: 3.35,
+      side: 'back',
+      ...(id === 'full' && { found: 1264, between: [1101, 1920] }),
+    },
     // Its own middle is at 1003, 770.
     { who: 'pot', x: 1690, y: 840, by: 1.9 },
   ],
   dragon: [{ who: 'dragon', x: 1025, y: 985, by: 1.5 }],
-};
+});
 
 export const drawn = ({ who, x, y, by, side }: OnSheet): Paint => {
   const puppet = who === 'pot' ? undefined : (figures()[who] as DrawnPuppet);
@@ -86,14 +105,19 @@ export const planFor = ({ id, style, light, paper, even, tone, seeds = {} }: Loo
       },
       boy: {
         light: 'soft even light',
-        words: `One and the same boy is seen three times: from the side with his face turned a little towards us, then from the front, then from behind. He is ten years old, a shepherd’s son of long ago: slim, with thick tousled straw-coloured hair that stands up at the crown, brown eyes, freckles, rosy cheeks, a friendly thoughtful face. He wears a loose knee-long smock of ochre-brown linen with rows of fine stitches across the chest, a broad cream collar and cream cuffs, one large patch pocket with a button and with a small dark green book looking out of it, dark brown breeches, thick grey stockings and heavy brown laced boots. Real anatomy, natural hands with five fingers, soft folds of cloth. On the far right a round black iron cooking pot with a handle, its lid leaning against it, and a blue and white checked cloth. ${BARE}`,
-        draw: [...downsInTheEvening(even).slice(0, 1), onPaper(paper), ...SHEETS.boy.map(drawn), ...last],
+        words: `One and the same boy is seen three times: from the side with his face turned a little towards us, then from the front, then from behind. He is ten years old, a shepherd’s son of long ago: slim, with thick tousled straw-coloured hair that stands up at the crown, brown eyes, freckles, rosy cheeks, a friendly thoughtful face. He wears a loose knee-long smock of ochre-brown linen with rows of fine stitches across the chest, a broad cream collar and cream cuffs, a single large patch pocket with a button on his right hip and a small dark green book looking out of it, while the cloth over his left hip is smooth and plain, dark brown breeches, thick grey stockings and heavy brown laced boots. Real anatomy, natural hands with five fingers, soft folds of cloth. On the far right a round black iron cooking pot with a handle, its lid leaning against it, and a blue and white checked cloth. ${BARE}`,
+        draw: [
+          ...downsInTheEvening(even).slice(0, 1),
+          onPaper(paper),
+          ...sheetsOf(id).boy.map(drawn),
+          ...last,
+        ],
         seed: seeds.boy ?? 4,
       },
       dragon: {
         light: 'soft light from the right',
-        words: `A very large, old, gentle dragon lies in the grass like a lion at rest, seen from the side, and looks to the right. He has no wings and no horns. A long heavy body with a round belly, a strong curved neck, a long head like that of a horse with a soft muzzle, a kind, sleepy, amused look under heavy eyelids, and two long soft pointed ears laid back. Deep blue scales on his back, sides, legs and head, which turn into tender green on the throat and the belly. A row of ochre-yellow pointed plates goes from the back of his head to the end of his tail, and the tail is rolled up and ends in a yellow spike. Big soft paws with pale claws, muscles and folds of skin under the scales. ${BARE}`,
-        draw: [onPaper(paper), ...SHEETS.dragon.map(drawn), ...last],
+        words: `A very large, old, gentle dragon of the fairy tales rests with his forepaws stretched out in front of him, seen from the side, and looks to the right. He has no wings. A long heavy body with a round belly, a strong curved neck, a long scaly head with a broad round snout and one small tooth that looks out, a kind, sleepy, amused look under heavy scaly eyelids. Both his ears are long, pointed and webbed like the fins of a fish, blue outside and pale pink inside, with three ribs, and are laid back over his neck. He is covered with scales from the snout to the tail, deep blue on his back, sides, legs and head, turning into tender green on the throat and the belly. One row of ochre-yellow pointed plates goes from his forehead over the back of his head, his neck and his back to the end of his tail, and the tail is rolled up and ends in a yellow spike. Big soft paws with four pale claws, muscles and folds of skin under the scales. ${BARE}`,
+        draw: [onPaper(paper), ...sheetsOf(id).dragon.map(drawn), ...last],
         seed: seeds.dragon ?? 4,
       },
     },

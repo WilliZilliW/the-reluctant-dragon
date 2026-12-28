@@ -230,7 +230,7 @@ Nothing on anybody is red, except the flannel. That is what the crowd wants to s
 
 ### Where faces may be
 
-In a talk nothing lies over a face (the maker, G2). In the smallest window five answers and a long line above them reach up to y 548 of 1080, in two columns (`src/style.css`). So the place where people stand on the Downs is higher up than before: feet between y 690 and 810, and the chins of children above y 548. The cottage and the street still have the old low ground, and get the same when they are drawn. The width of the answers is free of targets then, because nothing can be clicked while somebody talks.
+In a talk nothing lies over a face (the maker, G2). From three answers on they stand in two columns (`src/style.css`). Measured in the smallest window, 1024 × 576: five answers with a line of one row above them begin at y 705 of 1080, and each further row of the line takes about 45 more. The rule is that every face ends above y 548. So people stand higher up on the Downs than before: feet between y 690 and 810. The cottage and the street still have the old low ground, and get the same when they are drawn. The width of the answers is free of targets then, because nothing can be clicked while somebody talks.
 
 ## Chosen by Claude, because the maker has not said it
 

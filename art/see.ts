@@ -84,9 +84,9 @@ const see = {
     return one.toDataURL('image/png');
   },
   /** Cuts the paintings of one look for the game: `cut full`. */
-  cut: async (id: string) => {
+  cut: async (id: string, from = 'paintings') => {
     const { plan } = (await import(`./plan-${id}.ts`)) as { plan: ArtPlan };
-    const { SHEETS, drawn } = await import('./scene');
+    const { sheetsOf, drawn } = await import('./scene');
     const { boundsOf, canvasOf, cutOut, inSize, larger, recoloured } = await import(
       '../src/engine/tools/art/paint-over'
     );
@@ -95,7 +95,7 @@ const see = {
     const whole = (canvas: HTMLCanvasElement) => canvas.toDataURL('image/webp', 0.9);
     const painting = async (name: string) => {
       try {
-        const image = await loadImage(`/${plan.folder}/paintings/place-${name}.webp`);
+        const image = await loadImage(`/${plan.folder}/${from}/place-${name}.webp`);
         return inSize(image, image.width, image.height);
       } catch {
         return undefined;
@@ -116,11 +116,13 @@ const see = {
       made['out/place-downs.webp'] = whole(larger(recoloured(place, drawing, 60, by), 1920, 1080));
       cut.places.downs = { size: [1920, 1080], layers: {} };
     }
-    for (const [sheet, all] of Object.entries(SHEETS)) {
+    for (const [sheet, all] of Object.entries(sheetsOf(id))) {
       const raw = await painting(sheet);
       if (!raw) continue;
       const k = raw.width / 1920;
-      for (const one of all) {
+      for (const asked of all) {
+        const one = { ...asked, x: asked.found ?? asked.x };
+
         const mask = canvasOf(raw.width, raw.height, (ctx) => {
           ctx.scale(k, raw.height / 1080);
           drawn(one)(ctx);
@@ -134,7 +136,11 @@ const see = {
           w: Math.min(x + w + spare, raw.width) - left,
           h: Math.min(y + h + spare, raw.height) - top,
         };
-        const { canvas } = cutOut(raw, mask, box);
+        const canvas = tidy(cutOut(raw, mask, box).canvas, mask, box.x, box.y);
+        const [from, to] = one.between ?? [0, 1920];
+        const wipe = canvas.getContext('2d');
+        wipe?.clearRect(0, 0, from * k - box.x, box.h);
+        wipe?.clearRect(to * k - box.x, 0, box.w, box.h);
         const density = one.by * k;
         if (one.who === 'pot') {
           made['out/thing-downs-pot.webp'] = whole(canvas);
@@ -161,6 +167,32 @@ const see = {
     return made;
   },
 };
+
+/** Takes away what is not of the figure: the sleeve of the next one, and the hatched shadow that is painted under the feet. */
+function tidy(cut: HTMLCanvasElement, mask: HTMLCanvasElement, x: number, y: number): HTMLCanvasElement {
+  const { width: w, height: h } = cut;
+  const spread = (by: number): Uint8ClampedArray => {
+    const [soft, ctx] = canvas(w, h);
+    ctx.clearRect(0, 0, w, h);
+    ctx.filter = `blur(${by}px)`;
+    ctx.drawImage(mask, -x, -y);
+    return (soft.getContext('2d') as CanvasRenderingContext2D).getImageData(0, 0, w, h).data;
+  };
+  const [near, close] = [spread(9), spread(2.5)];
+  const ctx = cut.getContext('2d') as CanvasRenderingContext2D;
+  const data = ctx.getImageData(0, 0, w, h);
+  const { data: d } = data;
+  for (let i = 0; i < d.length; i += 4) {
+    const row = Math.floor(i / 4 / w);
+    const [r, g, b] = [d[i] as number, d[i + 1] as number, d[i + 2] as number];
+    const grey = Math.max(r, g, b) - Math.min(r, g, b) < 26 && r > 90;
+    const outside = 1 - Math.min((close[i + 3] as number) / 128, 1);
+    const keep = Math.min((near[i + 3] as number) / 14, 1) * (row > h * 0.9 && grey ? 1 - outside : 1);
+    d[i + 3] = (d[i + 3] as number) * keep;
+  }
+  ctx.putImageData(data, 0, 0);
+  return cut;
+}
 type Box = [number, number, number, number];
 export type See = typeof see;
 Object.assign(window, { see });

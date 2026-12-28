@@ -14,13 +14,14 @@ const TAIL = SIZE.tall * SIZE.tail * 0.5;
 
 /** Every drawing needs more room than the plain ones of the engine. */
 const ROOM = 90;
+const roomFor = (id: string) => (id === 'ears' ? ROOM + 70 : ROOM);
 const roomy = (bone: Bone, dx: number): Bone => ({
   ...bone,
   at: bone.parent ? bone.at : [bone.at[0] + dx, bone.at[1]],
   box: {
-    w: bone.box.w + 2 * ROOM,
-    h: bone.box.h + 2 * ROOM,
-    joint: [bone.box.joint[0] + ROOM, bone.box.joint[1] + ROOM],
+    w: bone.box.w + 2 * roomFor(bone.id),
+    h: bone.box.h + 2 * roomFor(bone.id),
+    joint: [bone.box.joint[0] + roomFor(bone.id), bone.box.joint[1] + roomFor(bone.id)],
   },
   ...(bone.id === 'neck' && { front: 8.2 }),
 });
@@ -188,6 +189,25 @@ const claws = (ctx: Ctx, x: number, y: number, size = 1): void => {
       1.8,
     );
 };
+
+/** An ear: scales outside, pink inside, and three ribs that hold it. */
+function fin(ctx: Ctx, colour: string): void {
+  const all =
+    'M12 -24 C-24 -54 -90 -58 -148 -30 C-128 -22 -116 -12 -108 2 C-92 -6 -76 -2 -62 14 C-48 6 -30 12 -8 22 C12 16 22 -8 12 -24 Z';
+  shape(ctx, all, colour, 2.8);
+  shape(
+    ctx,
+    'M-6 -18 C-36 -40 -88 -44 -128 -30 C-116 -22 -108 -14 -102 -8 C-88 -14 -74 -12 -58 2 C-44 -4 -28 0 -10 8 C0 2 2 -10 -6 -18 Z',
+    '#d79a8a',
+    1.6,
+  );
+  line(
+    ctx,
+    'M-4 -10 C-40 -30 -84 -38 -124 -30 M-4 -6 C-34 -18 -70 -20 -100 -10 M-6 0 C-22 -8 -40 -8 -57 0',
+    2,
+    '#a8665c',
+  );
+}
 
 /** One eye, with the heavy lid of somebody who has lain down for four hundred years. */
 function eye(ctx: Ctx, shows: string): void {
@@ -427,8 +447,8 @@ export const dragonSkin: DrawBone = (ctx, { id, box }, shows) => {
       return;
     }
     case 'head': {
-      // Long like that of a horse, heavy at the back and soft at the nose. The far brow looks over the near one.
-      shape(ctx, 'M30 -62 C38 -92 70 -98 88 -76 C96 -64 98 -54 96 -44 Z', top, 2.8);
+      // Long and scaly, heavy at the back and round at the nose. The far brow looks over the near one.
+      shape(ctx, 'M34 -62 C42 -86 70 -92 88 -74 C96 -64 98 -54 96 -44 Z', top, 2.8);
       const all =
         'M-72 14 C-86 -36 -58 -80 -10 -86 C26 -90 52 -76 82 -56 C116 -38 150 -48 178 -36 C208 -22 214 8 196 24 C176 38 136 32 96 36 C48 42 8 58 -28 54 C-56 50 -68 36 -72 14 Z';
       shape(ctx, all, top, 0);
@@ -441,6 +461,8 @@ export const dragonSkin: DrawBone = (ctx, { id, box }, shows) => {
       line(ctx, all, 3);
       // The mouth goes up at its end, which looks like a smile.
       line(ctx, 'M204 18 C160 30 108 22 66 28 C46 31 28 26 18 10', 3);
+      // One tooth looks out.
+      shape(ctx, 'M170 24 l6 13 l7 -14 Z', '#fbf4dc', 1.8);
       shape(ctx, 'M166 -22 C174 -32 192 -26 191 -14 C188 -4 172 -6 166 -22 Z', INK, 0);
       line(ctx, 'M156 -28 C166 -46 194 -42 202 -20', 2.4);
       spikes(
@@ -450,26 +472,24 @@ export const dragonSkin: DrawBone = (ctx, { id, box }, shows) => {
           [-66, -48],
           [-44, -72],
           [-16, -86],
+          [10, -88],
+          [32, -82],
         ],
-        [28, 22],
+        [28, 16],
         1,
       );
       return;
     }
     case 'ears': {
-      // Long and soft, like those of a deer, and laid back. The far one first.
+      // Long and pointed, laid back, and like the fins of a fish: an ear like that of a horse makes a donkey of him,
+      // and one that shows no inside becomes a horn. The far one first.
       ctx.save();
-      ctx.translate(38, -12);
-      ctx.rotate(0.24);
-      shape(
-        ctx,
-        'M-14 10 C-44 -6 -84 -26 -128 -34 C-98 -60 -30 -58 12 -28 C28 -10 14 18 -14 10 Z',
-        '#27547a',
-        2.8,
-      );
+      ctx.translate(34, -10);
+      ctx.rotate(0.3);
+      ctx.scale(0.92, 0.92);
+      fin(ctx, '#27547a');
       ctx.restore();
-      shape(ctx, 'M-14 10 C-44 -6 -84 -26 -134 -34 C-98 -62 -30 -62 12 -28 C28 -10 14 18 -14 10 Z', top, 2.8);
-      shape(ctx, 'M-14 -4 C-42 -18 -70 -28 -102 -32 C-70 -48 -24 -44 2 -20 Z', '#d79a8a', 1.6);
+      fin(ctx, top);
       return;
     }
     case 'eyes': {
