@@ -17,15 +17,43 @@ function dice(seed: number): () => number {
   };
 }
 
+/** Without any gradient, for a look with few flat colours. */
+let even = false;
+
 function flat(ctx: Ctx, d: string, from: [number, number, string], to: [number, number, string]): void {
   const colours = ctx.createLinearGradient(from[0], from[1], to[0], to[1]);
-  colours.addColorStop(0, from[2]);
+  colours.addColorStop(0, even ? to[2] : from[2]);
   colours.addColorStop(1, to[2]);
   ctx.fillStyle = colours;
   ctx.fill(new Path2D(d));
 }
 
+/** The sky in bands, each of one colour. */
+const bands: Paint = (ctx) => {
+  ctx.fillStyle = '#7f9ba3';
+  ctx.fillRect(0, 0, 1920, 620);
+  for (const [y, colour] of [
+    [70, '#a9bdb4'],
+    [150, '#c9cf9a'],
+    [196, '#f0e4c4'],
+    [246, '#f6d98a'],
+    [306, '#e3c98f'],
+  ] as const) {
+    ctx.fillStyle = colour;
+    ctx.fill(
+      new Path2D(
+        `M0 ${y - 34} C300 ${y - 50} 560 ${y + 26} 900 ${y} C1250 ${y - 26} 1500 ${y + 40} 1920 ${y + 46} L1920 620 L0 620 Z`,
+      ),
+    );
+  }
+  shape(ctx, 'M170 246 a60 60 0 1 0 0.1 0 Z', '#f0e4c4', 0);
+};
+
 const sky: Paint = (ctx) => {
+  if (even) {
+    bands(ctx);
+    return;
+  }
   const up = ctx.createLinearGradient(0, 0, 0, 380);
   up.addColorStop(0, '#8ba7bf');
   up.addColorStop(0.45, '#b9c3c2');
@@ -67,6 +95,10 @@ const sky: Paint = (ctx) => {
 };
 
 const moon: Paint = (ctx) => {
+  if (even) {
+    shape(ctx, 'M1440 98 a70 70 0 1 0 0.1 0 Z', '#f0e4c4', 2.4, '#8a5f3c');
+    return;
+  }
   const halo = ctx.createRadialGradient(1440, 168, 60, 1440, 168, 170);
   halo.addColorStop(0, 'rgb(250 244 220 / 55%)');
   halo.addColorStop(1, 'rgb(250 244 220 / 0%)');
@@ -135,7 +167,7 @@ const vale: Paint = (ctx) => {
   // Far away the next hills.
   flat(
     ctx,
-    'M0 318 C140 292 300 300 430 280 C560 262 700 300 860 292 C1000 286 1150 300 1300 290 L1300 560 L0 560 Z',
+    'M0 318 C140 292 300 300 430 280 C560 262 700 300 860 292 C1000 286 1150 300 1300 290 C1360 288 1400 292 1420 290 L1420 560 L0 560 Z',
     [0, 270, '#a9b0a8'],
     [0, 400, '#c0bb98'],
   );
@@ -161,7 +193,7 @@ const vale: Paint = (ctx) => {
       ['M700 376 L980 380 L960 430 L800 430 Z', '#c4b970'],
       ['M0 474 L300 452 L380 540 L0 560 Z', '#a9b66c'],
       ['M300 452 L560 440 L660 530 L380 540 Z', '#94ab64'],
-      ['M560 440 L960 430 L960 560 L660 530 Z', '#a5b068'],
+      ['M560 440 L960 430 L1400 440 L1400 560 L660 530 Z', '#a5b068'],
     ] as const)
       shape(ctx, d, colour, 1.6, '#6f8757');
     // White roads.
@@ -515,7 +547,10 @@ const front: Paint = (ctx) => {
   }
 };
 
-export const downsInTheEvening: Paint[] = [
+export const downsInTheEvening = (flatColours = false): Paint[] => [
+  () => {
+    even = flatColours;
+  },
   sky,
   moon,
   vale,

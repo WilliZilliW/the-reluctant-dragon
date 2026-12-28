@@ -5,20 +5,21 @@ import { riding } from '../engine/core/ride';
 import type { Cast } from '../engine/view/figures';
 import type { Colours } from '../engine/view/plain';
 import type { Facts, State } from '../game/state';
+import { boyBody } from './drawn/boy';
+import { dragonBody } from './drawn/dragon';
 
 /** Who is where, and how they are built. */
 
 const HORSE = { ...BEASTS.horse, tall: 300 };
 
 export const bodies: Record<string, Body> = {
-  boy: person({ tall: 262, heads: 4.7 }),
+  boy: boyBody,
   mother: person({ tall: 340, heads: 5.4, gown: true, wide: 0.3 }),
   father: person({ tall: 372, heads: 5.8, wide: 0.29 }),
   george: person({ tall: 368, heads: 5.9 }),
   innkeeper: person({ tall: 318, heads: 4.4, wide: 0.44 }),
   charlotte: person({ tall: 252, heads: 4.5, gown: true }),
-  // He has no wings: “He walked.”
-  dragon: beast({ ...BEASTS.dragon, tall: 300, long: 1.5, wings: 0 }),
+  dragon: dragonBody,
   horse: beast(HORSE),
   knight: riding(person({ tall: 330, heads: 5.9 }), beast(HORSE)),
   // The badger, in the lace curtain.
@@ -55,9 +56,9 @@ const dragon = (at: Where): Cast => ({ id: 'dragon', name: 'Dragon', faces: 'lef
 /** On the stone, unless she is told to be somewhere else. */
 const princess = (at: Partial<Cast> = {}): Cast => ({
   id: 'princess',
-  x: 830,
-  y: 625,
-  foot: 780,
+  x: 700,
+  y: 612,
+  foot: 720,
   scale: 0.9,
   faces: 'left',
   move: 'sits',
@@ -84,42 +85,42 @@ function inCottage({ flags }: State, from?: string): Cast[] {
 
 function onHill({ flags, variant }: State): Cast[] {
   if (variant === 'fight') return atFight(flags);
-  const lies = dragon({ x: 1440, y: 815, move: 'lies', mood: flags.fed ? 'glad' : undefined });
-  if (flags.part < 3) return [boy({ x: 300, y: 900, faces: 'right' }), lies];
+  const lies = dragon({ x: 1390, y: 750, scale: 0.92, mood: flags.fed ? 'glad' : 'hungry' });
+  if (flags.part < 3) return [boy({ x: 300, y: 760, faces: 'right' }), lies];
   // The evening before the fight all three of them sit in the clover.
   const together = variant === 'evening';
   return [
-    boy(together ? { x: 960, y: 930, faces: 'left', move: 'sits' } : { x: 300, y: 900, faces: 'right' }),
+    boy(together ? { x: 880, y: 800, faces: 'left', move: 'sits' } : { x: 300, y: 900, faces: 'right' }),
     lies,
-    george(together ? { x: 750, y: 920, faces: 'right', move: 'sits' } : { x: 600, y: 880, faces: 'right' }),
-    { id: 'horse', x: 620, y: 500, scale: 0.5, foot: 500, faces: 'left', move: 'grazes' },
+    george(together ? { x: 640, y: 790, faces: 'right', move: 'sits' } : { x: 505, y: 750, faces: 'right' }),
+    { id: 'horse', x: 790, y: 572, scale: 0.5, foot: 572, faces: 'left', move: 'grazes' },
     ...(flags.princess ? [princess()] : []),
   ];
 }
 
 function atFight({ round, trouble }: Facts): Cast[] {
   return [
-    boy({ x: 990, y: 945, faces: 'right' }),
-    mother({ x: 420, y: 930, faces: 'right' }),
-    charlotte({ x: 545, y: 940, faces: 'right' }),
-    innkeeper({ x: 670, y: 950, faces: 'right' }),
+    boy({ x: 930, y: 806, faces: 'right' }),
+    mother({ x: 320, y: 790, faces: 'right' }),
+    charlotte({ x: 545, y: 800, faces: 'right' }),
+    innkeeper({ x: 430, y: 800, faces: 'right' }),
     {
       id: 'knight',
       name: 'St George',
-      x: 1080,
-      y: 815,
+      x: 1090,
+      y: 740,
       faces: 'right',
       mood: round === 1 ? 'afraid' : undefined,
     },
     princess(
       round === 2 && trouble
-        ? { walks: true, x: 850, y: 900, foot: 900, scale: 1, move: 'rest' }
+        ? { walks: true, x: 740, y: 780, foot: 780, scale: 1, move: 'rest' }
         : { walks: true },
     ),
     // In the first round one sees no more of him than has come out of the cave.
     round < 2
-      ? dragon({ x: 1990, y: 700, scale: 0.8, foot: 700, move: 'lies', mood: 'afraid' })
-      : dragon({ x: 1790, y: 815, scale: 0.95, move: round === 4 ? 'sleeps' : 'rest' }),
+      ? dragon({ x: 1990, y: 700, scale: 0.8, foot: 700, mood: 'afraid' })
+      : dragon({ x: 1800, y: 750, scale: 0.9, move: round === 4 ? 'sleeps' : 'stands' }),
   ];
 }
 

@@ -6,7 +6,16 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["src/**", "tests/**", "tools/**/*.ts", "*.ts", "*.json", "index.html", "!!src/engine"]
+    "includes": [
+      "src/**",
+      "tests/**",
+      "tools/**/*.ts",
+      "art/*.ts",
+      "*.ts",
+      "*.json",
+      "index.html",
+      "!!src/engine"
+    ]
   },
   "formatter": {
     "indentStyle": "space",

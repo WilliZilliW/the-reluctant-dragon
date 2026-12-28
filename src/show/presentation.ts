@@ -4,7 +4,7 @@ import { arranged, crossed, type Facts, type State } from '../game/state';
 import { bodies, cast, colours } from './cast';
 import { cues } from './cues';
 
-/** The ground is a strip along the lower edge, the same in all three places. */
+/** The ground is a strip along the lower edge. */
 const ground: Floor = {
   area: [
     [60, 960],
@@ -14,6 +14,21 @@ const ground: Floor = {
   ],
   far: { y: 815, scale: 0.95 },
   near: { y: 960, scale: 1.06 },
+};
+
+/**
+ * On the hill everybody stands higher up in the picture, so that no face is behind the answers, which reach up to y 548 in
+ * the smallest window. The other two places get the same when they are drawn.
+ */
+const slope: Floor = {
+  area: [
+    [40, 810],
+    [40, 690],
+    [1880, 690],
+    [1880, 810],
+  ],
+  far: { y: 690, scale: 0.95 },
+  near: { y: 810, scale: 1.05 },
 };
 
 /** What the people shout, in their own words. What it means is for the player to find out. */
@@ -64,7 +79,7 @@ export const presentation: Presentation<Facts> = {
   colours,
   hero: 'boy',
   cast,
-  floor: () => ground,
+  floor: ({ view }) => (view === 'downs' ? slope : ground),
   speakers: {
     '': { colour: '#f6ead0' },
     Dragon: { colour: '#9fd0f5' },

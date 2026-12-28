@@ -1,0 +1,122 @@
+import { poseOf, type Shot } from '../src/engine/core/film';
+import type { ArtPlan } from '../src/engine/view/art-plan';
+import type { DrawnPuppet } from '../src/engine/view/figures';
+import type { Paint } from '../src/engine/view/picture';
+import { stamp } from '../src/engine/view/plain';
+import { downsInTheEvening, pot } from '../src/show/drawn/downs';
+import { figures } from '../src/show/figures';
+
+/**
+ * One scene, the hill in the evening, for the choice between three looks. The drawing is the same for all of them. A look
+ * has its own words and its own way with the colours of the drawing: a painter keeps to what is there, so a drawing that is
+ * coloured up to its edges never becomes a picture with much bare paper.
+ */
+export interface LookOf {
+  id: string;
+  style: string;
+  /** In the evening on the hill. */
+  light: string;
+  paper: string;
+  /** Every shape in one colour, without gradients. */
+  even?: boolean;
+  /** What happens to the colours of the drawing before it is painted over. */
+  tone?: (ctx: CanvasRenderingContext2D) => void;
+  seeds?: Partial<Record<'downs' | 'boy' | 'dragon', number>>;
+}
+
+/** Who is where on a sheet, how large, and from which side. */
+export interface OnSheet {
+  who: 'boy' | 'dragon' | 'pot';
+  x: number;
+  y: number;
+  by: number;
+  side?: Shot['side'];
+}
+export const SHEETS: Record<'boy' | 'dragon', OnSheet[]> = {
+  boy: [
+    { who: 'boy', x: 230, y: 1020, by: 3.35 },
+    { who: 'boy', x: 760, y: 1020, by: 3.35, side: 'front' },
+    { who: 'boy', x: 1250, y: 1020, by: 3.35, side: 'back' },
+    // Its own middle is at 1003, 770.
+    { who: 'pot', x: 1690, y: 840, by: 1.9 },
+  ],
+  dragon: [{ who: 'dragon', x: 1025, y: 985, by: 1.5 }],
+};
+
+export const drawn = ({ who, x, y, by, side }: OnSheet): Paint => {
+  const puppet = who === 'pot' ? undefined : (figures()[who] as DrawnPuppet);
+  return (ctx) => {
+    if (!puppet) {
+      ctx.translate(x, y);
+      ctx.scale(by, by);
+      ctx.translate(-1003, -770);
+      pot(ctx);
+      return;
+    }
+    const { seen, pose } = poseOf(puppet, { name: 'rest', move: 'rest', at: 0, ...(side && { side }) });
+    stamp(ctx, seen as DrawnPuppet, pose, x, y, by);
+  };
+};
+
+const onPaper =
+  (paper: string): Paint =>
+  (ctx) => {
+    ctx.fillStyle = paper;
+    ctx.fillRect(0, 0, 1920, 1080);
+  };
+
+const BARE =
+  'Everything else in the picture is plain empty paper of one even colour: no ground, no shadow at the feet, no frame, no letters.';
+
+export const planFor = ({ id, style, light, paper, even, tone, seeds = {} }: LookOf): ArtPlan => {
+  const last: Paint[] = tone ? [tone] : [];
+  return {
+    folder: `art/${id}`,
+    out: `public/art/${id}`,
+    cut: `src/show/${id}.json`,
+    style,
+    light,
+    paper,
+    places: {
+      downs: {
+        words:
+          'The chalk Downs in the south of England at sunset, about the year 1500. On the left, far below, a small village with a church tower in a wide vale, thin smoke rising straight up from every chimney, white roads, orchards. A thatched cottage with a light in its window. Eight sheep sit in a half circle in the grass and look up the hill. A big flat grey stone. Paths of white chalk and a wooden signpost with nothing written on it. On the right a dark cave in a bank of white chalk with grass hanging over it, and pointed dark junipers. A large pale full moon comes up behind the junipers. In front a patch of white clover in short grass. Nobody is there, no person and no other animal.',
+        draw: [...downsInTheEvening(even), ...last],
+        seed: seeds.downs ?? 4,
+      },
+      boy: {
+        light: 'soft even light',
+        words: `One and the same boy is seen three times: from the side with his face turned a little towards us, then from the front, then from behind. He is ten years old, a shepherd’s son of long ago: slim, with thick tousled straw-coloured hair that stands up at the crown, brown eyes, freckles, rosy cheeks, a friendly thoughtful face. He wears a loose knee-long smock of ochre-brown linen with rows of fine stitches across the chest, a broad cream collar and cream cuffs, one large patch pocket with a button and with a small dark green book looking out of it, dark brown breeches, thick grey stockings and heavy brown laced boots. Real anatomy, natural hands with five fingers, soft folds of cloth. On the far right a round black iron cooking pot with a handle, its lid leaning against it, and a blue and white checked cloth. ${BARE}`,
+        draw: [...downsInTheEvening(even).slice(0, 1), onPaper(paper), ...SHEETS.boy.map(drawn), ...last],
+        seed: seeds.boy ?? 4,
+      },
+      dragon: {
+        light: 'soft light from the right',
+        words: `A very large, old, gentle dragon lies in the grass like a lion at rest, seen from the side, and looks to the right. He has no wings and no horns. A long heavy body with a round belly, a strong curved neck, a long head like that of a horse with a soft muzzle, a kind, sleepy, amused look under heavy eyelids, and two long soft pointed ears laid back. Deep blue scales on his back, sides, legs and head, which turn into tender green on the throat and the belly. A row of ochre-yellow pointed plates goes from the back of his head to the end of his tail, and the tail is rolled up and ends in a yellow spike. Big soft paws with pale claws, muscles and folds of skin under the scales. ${BARE}`,
+        draw: [onPaper(paper), ...SHEETS.dragon.map(drawn), ...last],
+        seed: seeds.dragon ?? 4,
+      },
+    },
+  };
+};
+
+/** Every pixel of what has been drawn so far, changed. */
+export const everyPixel =
+  (change: (r: number, g: number, b: number, x: number, y: number) => [number, number, number]) =>
+  (ctx: CanvasRenderingContext2D): void => {
+    const { width, height } = ctx.canvas;
+    const data = ctx.getImageData(0, 0, width, height);
+    for (let i = 0; i < data.data.length; i += 4) {
+      const at = i / 4;
+      const [x, y] = [(at % width) / width, Math.floor(at / width) / height];
+      const made = change(
+        data.data[i] as number,
+        data.data[i + 1] as number,
+        data.data[i + 2] as number,
+        x,
+        y,
+      );
+      for (const n of [0, 1, 2] as const) data.data[i + n] = made[n];
+    }
+    ctx.putImageData(data, 0, 0);
+  };

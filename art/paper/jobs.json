@@ -1,0 +1,32 @@
+[
+ {
+  "out": "paintings/place-downs.webp",
+  "images": [
+   "sources/place-downs.png"
+  ],
+  "prompt": "Repaint this picture as an English picture-book illustration of the 1890s, in lively brown pen and ink lines with a few thin transparent watercolour washes, loose and light, with much of the cream paper left bare inside and around the things, in the last low golden sunlight from the left, a pale evening sky that is mostly bare paper. The chalk Downs in the south of England at sunset, about the year 1500. On the left, far below, a small village with a church tower in a wide vale, thin smoke rising straight up from every chimney, white roads, orchards. A thatched cottage with a light in its window. Eight sheep sit in a half circle in the grass and look up the hill. A big flat grey stone. Paths of white chalk and a wooden signpost with nothing written on it. On the right a dark cave in a bank of white chalk with grass hanging over it, and pointed dark junipers. A large pale full moon comes up behind the junipers. In front a patch of white clover in short grass. Nobody is there, no person and no other animal. Keep the composition and every single thing exactly where it is, with the same size, shape and colour.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
+ },
+ {
+  "out": "paintings/place-boy.webp",
+  "images": [
+   "sources/place-boy.png"
+  ],
+  "prompt": "Repaint this picture as an English picture-book illustration of the 1890s, in lively brown pen and ink lines with a few thin transparent watercolour washes, loose and light, with much of the cream paper left bare inside and around the things, in soft even light. One and the same boy is seen three times: from the side with his face turned a little towards us, then from the front, then from behind. He is ten years old, a shepherd’s son of long ago: slim, with thick tousled straw-coloured hair that stands up at the crown, brown eyes, freckles, rosy cheeks, a friendly thoughtful face. He wears a loose knee-long smock of ochre-brown linen with rows of fine stitches across the chest, a broad cream collar and cream cuffs, one large patch pocket with a button and with a small dark green book looking out of it, dark brown breeches, thick grey stockings and heavy brown laced boots. Real anatomy, natural hands with five fingers, soft folds of cloth. On the far right a round black iron cooking pot with a handle, its lid leaning against it, and a blue and white checked cloth. Everything else in the picture is plain empty paper of one even colour: no ground, no shadow at the feet, no frame, no letters. Keep the composition and every single thing exactly where it is, with the same size, shape and colour.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
+ },
+ {
+  "out": "paintings/place-dragon.webp",
+  "images": [
+   "sources/place-dragon.png"
+  ],
+  "prompt": "Repaint this picture as an English picture-book illustration of the 1890s, in lively brown pen and ink lines with a few thin transparent watercolour washes, loose and light, with much of the cream paper left bare inside and around the things, in soft light from the right. A very large, old, gentle dragon lies in the grass like a lion at rest, seen from the side, and looks to the right. He has no wings and no horns. A long heavy body with a round belly, a strong curved neck, a long head like that of a horse with a soft muzzle, a kind, sleepy, amused look under heavy eyelids, and two long soft pointed ears laid back. Deep blue scales on his back, sides, legs and head, which turn into tender green on the throat and the belly. A row of ochre-yellow pointed plates goes from the back of his head to the end of his tail, and the tail is rolled up and ends in a yellow spike. Big soft paws with pale claws, muscles and folds of skin under the scales. Everything else in the picture is plain empty paper of one even colour: no ground, no shadow at the feet, no frame, no letters. Keep the composition and every single thing exactly where it is, with the same size, shape and colour.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
+ }
+]

@@ -39,13 +39,51 @@ const says =
   (turn) =>
     turn.vary(`downs ${all[0]}`, all);
 
+/** The outline of him as he lies there, measured from the middle of him at his full size. */
+const HIM: [number, number][] = [
+  [-516, -462],
+  [-505, -375],
+  [-342, -375],
+  [-310, -207],
+  [-315, -87],
+  [-391, -5],
+  [-65, 16],
+  [185, 38],
+  [380, 43],
+  [560, 22],
+  [571, -250],
+  [446, -272],
+  [380, -228],
+  [272, -272],
+  [-65, -272],
+  [-207, -457],
+  [-179, -609],
+  [-283, -641],
+  [-391, -560],
+];
+
 /** The hill in the first three parts: the dragon, the view, and later St George. */
 export const downs: Hotspot[] = [
   {
     id: 'sky',
     view: 'downs',
     when: early,
-    area: box(560, 70, 300, 220),
+    // Over his head, which it must not cover.
+    area: {
+      points: [
+        [250, 40],
+        [1880, 40],
+        [1880, 240],
+        [1560, 240],
+        [1310, 300],
+        [1250, 290],
+        [1235, 160],
+        [1130, 150],
+        [1020, 225],
+        [900, 290],
+        [250, 290],
+      ],
+    },
     label: ({ flags }) => (flags.part === 1 ? 'evening sky' : 'sky'),
     kind: 'look',
     click: (turn) =>
@@ -63,7 +101,7 @@ export const downs: Hotspot[] = [
     id: 'vale',
     view: 'downs',
     when: early,
-    area: box(60, 300, 400, 170),
+    area: box(190, 325, 460, 190),
     label: 'the vale',
     kind: 'look',
     click: finds(
@@ -79,8 +117,23 @@ export const downs: Hotspot[] = [
     id: 'cave',
     view: 'downs',
     when: early,
-    area: box(1560, 250, 300, 260),
-    stand: { x: 1700, y: 860, face: 'back' },
+    // What is seen of it above his back.
+    area: {
+      points: [
+        [1500, 475],
+        [1530, 390],
+        [1610, 325],
+        [1720, 300],
+        [1840, 325],
+        [1905, 420],
+        [1905, 500],
+        [1790, 500],
+        [1745, 535],
+        [1690, 515],
+        [1590, 485],
+      ],
+    },
+    stand: { x: 1440, y: 806, face: 'right' },
     label: 'cave',
     kind: 'look',
     click: says(
@@ -92,8 +145,8 @@ export const downs: Hotspot[] = [
     id: 'sheep',
     view: 'downs',
     when: early,
-    area: box(330, 500, 250, 130),
-    stand: { x: 420, y: 825, face: 'back' },
+    area: box(215, 555, 320, 155),
+    stand: { x: 380, y: 750, face: 'back' },
     label: 'my father’s sheep',
     kind: 'look',
     click: finds(
@@ -109,8 +162,8 @@ export const downs: Hotspot[] = [
     id: 'stone',
     view: 'downs',
     when: early,
-    area: box(700, 600, 260, 170),
-    stand: { x: 840, y: 860, face: 'back' },
+    area: box(560, 570, 275, 145),
+    stand: { x: 700, y: 750, face: 'back' },
     label: ({ flags }) => (flags.princess ? 'the Princess' : 'big flat stone'),
     kind: 'look',
     click: (turn) => {
@@ -156,8 +209,8 @@ export const downs: Hotspot[] = [
     id: 'clover',
     view: 'downs',
     when: early,
-    area: box(1040, 850, 330, 100),
-    stand: { x: 980, y: 910, face: 'right' },
+    area: box(1000, 790, 400, 95),
+    stand: { x: 940, y: 806, face: 'right' },
     label: 'clover',
     kind: 'look',
     click: finds(
@@ -174,8 +227,8 @@ export const downs: Hotspot[] = [
     view: 'downs',
     // It is not there before he has shown what he can do.
     when: ({ flags, talk }) => flags.part === 3 && talk?.id !== 'persuade',
-    area: box(1640, 810, 220, 120),
-    stand: { x: 1580, y: 910, face: 'right' },
+    area: box(1600, 815, 270, 120),
+    stand: { x: 1540, y: 806, face: 'right' },
     label: ({ flags }) =>
       flags.heap === 'bare'
         ? 'small black spot'
@@ -222,7 +275,7 @@ export const downs: Hotspot[] = [
     when: during(3),
     on: 'horse',
     area: box(-230, -360, 430, 370),
-    stand: { x: 620, y: 840, face: 'back' },
+    stand: { x: 640, y: 750, face: 'back' },
     label: 'St George’s horse',
     kind: 'look',
     click: (turn) =>
@@ -236,8 +289,8 @@ export const downs: Hotspot[] = [
     view: 'downs',
     when: early,
     on: 'dragon',
-    area: box(-520, -330, 900, 340),
-    stand: { x: 890, y: 880, face: 'right' },
+    area: { points: HIM },
+    stand: { x: 890, y: 750, face: 'right' },
     label: 'the dragon',
     kind: 'act',
     person: true,
@@ -309,7 +362,7 @@ export const downs: Hotspot[] = [
     label: 'St George',
     kind: 'act',
     person: true,
-    stand: { x: 720, y: 920, face: 'left' },
+    stand: { x: 650, y: 760, face: 'left' },
     click: (turn) => turn.talk('plans'),
     verbs: {
       look: (turn) =>
@@ -323,8 +376,8 @@ export const downs: Hotspot[] = [
     id: 'home',
     view: 'downs',
     when: early,
-    area: box(20, 520, 200, 200),
-    stand: { x: 130, y: 830, face: 'left' },
+    area: box(10, 480, 200, 175),
+    stand: { x: 130, y: 700, face: 'left' },
     label: 'Home',
     kind: 'go',
     way: 'left',
@@ -334,8 +387,8 @@ export const downs: Hotspot[] = [
     id: 'to the village',
     view: 'downs',
     when: during(2, 3),
-    area: box(20, 760, 250, 150),
-    stand: { x: 180, y: 890, face: 'left' },
+    area: box(0, 705, 260, 215),
+    stand: { x: 150, y: 806, face: 'left' },
     label: 'Down to the village',
     kind: 'go',
     way: 'down',
@@ -387,34 +440,34 @@ function zones(): Hotspot[] {
     click,
   });
   return [
-    zone('nose', 'his nose', box(-520, -330, 130, 130), [830, 860], (turn) => {
+    zone('nose', 'his nose', box(-527, -478, 141, 120), [890, 750], (turn) => {
       turn.cue('sneeze');
       turn.say(
         happens('He sneezes. Something small and hot goes past my ear.'),
         dragon('I beg your pardon! That is how it is done, you know. It comes of being tickled.'),
       );
     }),
-    zone('foreleg', 'behind his foreleg', box(-340, -110, 130, 120), [1080, 880], (turn) => {
+    zone('foreleg', 'behind his foreleg', box(-87, -120, 130, 125), [1240, 806], (turn) => {
       turn.cue('giggles');
       turn.say(
         dragon('…so that a rook, properly *speahahahaha!*'),
         happens('He giggles, and the hill giggles with him. Down in the vale somebody takes in the washing.'),
       );
     }),
-    zone('belly', 'his belly', box(-60, -140, 170, 130), [1280, 880], (turn) => {
+    zone('belly', 'his belly', box(54, -120, 130, 125), [1420, 806], (turn) => {
       turn.cue('giggles');
       turn.say(
         happens('He stops in the middle of a word, rolls over on his back, and we have to wait for him.'),
         dragon('Not there. *Please* not there. Where was I? Rooks.'),
       );
     }),
-    zone('tail', 'his tail', box(200, -200, 250, 130), [1500, 880], (turn) =>
+    zone('tail', 'his tail', box(402, -250, 174, 283), [1660, 806], (turn) =>
       turn.say(
         happens('The tail gets up and goes and lies down somewhere else.'),
         dragon('Did you startle it? It lives such a long way off. It hears so little.'),
       ),
     ),
-    zone('neck', 'the folds of his neck', box(-330, -290, 140, 140), [900, 860], (turn) => {
+    zone('neck', 'the folds of his neck', box(-293, -272, 196, 152), [1080, 806], (turn) => {
       turn.set({ place: true });
       turn.say(
         dragon(

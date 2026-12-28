@@ -17,7 +17,7 @@ async function veil(stage: Show, colour: string, ms: number): Promise<void> {
   window.setTimeout(() => cloth.remove(), ms * 0.3);
 }
 
-const KNIGHT = { x: 1040, y: 815 };
+const KNIGHT = { x: 1090, y: 740 };
 
 /** What moves while the story goes on. The words tell the same, so nothing is lost if a cue is skipped. */
 export const cues: Record<string, Cue<Facts>> = {
@@ -52,12 +52,12 @@ export const cues: Record<string, Cue<Facts>> = {
   },
   charge: async (stage) => {
     void stage.move('dragon', 'rears');
-    await stage.glide('knight', { x: 1390, y: 850 }, { ms: 500, move: 'run', faces: 'right' });
-    await stage.glide('knight', { x: 900, y: 850 }, { ms: 900, move: 'run', faces: 'left' });
+    await stage.glide('knight', { x: 1390, y: 790 }, { ms: 500, move: 'run', faces: 'right' });
+    await stage.glide('knight', { x: 900, y: 790 }, { ms: 900, move: 'run', faces: 'left' });
     await stage.glide('knight', KNIGHT, { ms: 600, move: 'walk', faces: 'right' });
   },
   strike: async (stage) => {
-    await stage.glide('knight', { x: 1300, y: 840 }, { ms: 500, move: 'run', faces: 'right' });
+    await stage.glide('knight', { x: 1300, y: 780 }, { ms: 500, move: 'run', faces: 'right' });
     stage.camera.shake(14, 500);
     await stage.move('knight', 'points');
   },
