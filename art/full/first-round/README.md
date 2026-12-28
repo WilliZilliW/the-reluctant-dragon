@@ -16,7 +16,7 @@ Thirteen pictures for the watercolour look, to be painted on a computer with a r
 ## What a good picture has
 
 1. The figures are painted as wholes. Nothing is cut out, put together, bent or moved afterwards.
-2. The boy is one and the same person from the side, from the front and from behind: nose, hair, clothes, colours. The book is in one pocket, seen from the side and from the front. The back of his smock is plain.
+2. The boy is one and the same person from the side, from the front and from behind: nose, hair, clothes, colours. The book is in one pocket, seen from the side and from the front. The back of his smock is plain below the two short rows of stitches between the shoulders.
 3. Position, size, place and direction are those of the drawing. There are as many figures and things as there, and no more: no new animal, door, path or second moon. The player clicks on what is seen.
 4. Everything in a place stays where it is drawn, to within a few pixels. What can be clicked lies over it.
 5. The three pictures of the downs are one and the same place in other light, and so are those of the cottage and those of the village.

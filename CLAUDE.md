@@ -17,7 +17,8 @@ What the maker has said, 28 December 2026, in their own words:
 By the maker:
 
 - 28 December 2026: what stands above.
-- 28 December 2026: commits are made in this local repository as `Maker`. Nothing is pushed or published, and nothing about this work is sent to an outside service. The engine in `src/engine` is a copy and is not changed here.
+- 28 December 2026: the game has a private repository of its own, `WilliZilliW/the-reluctant-dragon`. Finished work goes to `main`. It is not published anywhere, and nothing about it is sent to other services.
+- 28 December 2026: the pictures are painted on the maker's own computer, which has a graphics card, with a free model. The first round is in `art/full/first-round/`.
 
 - 28 December 2026, gate G1: **the plan is approved.** The badger as the Princess is right, and so are our own lines instead of Grahame's. The maker lives in Finland, so the rights of the EU are the ones that count. And in their own words:
 
