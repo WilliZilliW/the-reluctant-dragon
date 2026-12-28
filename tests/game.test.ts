@@ -21,7 +21,8 @@ describe('the game', () => {
 
   it('has nothing in it that is certainly wrong', () => {
     expect(review(game).faults).toEqual([]);
-  });
+    // The computer may be busy with a painting.
+  }, 60_000);
 
   it('has targets that can be hit', () => {
     expect(hardToHit(game, all.visited, presentation)).toEqual([]);

@@ -6,7 +6,7 @@ import type { Cast } from '../engine/view/figures';
 import type { Colours } from '../engine/view/plain';
 import type { Facts, State } from '../game/state';
 import { boyBody } from './drawn/boy';
-import { dragonBody } from './drawn/dragon';
+import { dragonBody, dragonInRed } from './drawn/dragon';
 
 /** Who is where, and how they are built. */
 
@@ -20,6 +20,7 @@ export const bodies: Record<string, Body> = {
   innkeeper: person({ tall: 318, heads: 4.4, wide: 0.44 }),
   charlotte: person({ tall: 252, heads: 4.5, gown: true }),
   dragon: dragonBody,
+  'dragon in red': dragonInRed,
   horse: beast(HORSE),
   knight: riding(person({ tall: 330, heads: 5.9 }), beast(HORSE)),
   // The badger, in the lace curtain.
@@ -36,6 +37,7 @@ export const colours: Record<string, Partial<Colours>> = {
   innkeeper: { skin: '#e8a98a', coat: '#a8623a', legs: '#4f4438', hair: '#6a4a34' },
   charlotte: { skin: '#edc3a0', coat: '#c98a94', hair: '#a5522c' },
   dragon: { coat: '#3f86a8' },
+  'dragon in red': { coat: '#3f86a8' },
   horse: { coat: '#e6e1d6' },
   knight: {
     coat: '#e6e1d6',
@@ -51,7 +53,14 @@ const mother = (at: Where): Cast => ({ id: 'mother', name: 'Mother', ...at });
 const george = (at: Where): Cast => ({ id: 'george', name: 'St George', ...at });
 const charlotte = (at: Where): Cast => ({ id: 'charlotte', name: 'Charlotte', ...at });
 const innkeeper = (at: Where): Cast => ({ id: 'keeper', puppet: 'innkeeper', name: 'Innkeeper', ...at });
-const dragon = (at: Where): Cast => ({ id: 'dragon', name: 'Dragon', faces: 'left', ...at });
+/** As soon as the flannel is round his neck he is another figure. */
+const dragon = ({ red }: Facts, at: Where): Cast => ({
+  id: 'dragon',
+  name: 'Dragon',
+  faces: 'left',
+  ...(red && { puppet: 'dragon in red' }),
+  ...at,
+});
 
 /** On the stone, unless she is told to be somewhere else. */
 const princess = (at: Partial<Cast> = {}): Cast => ({
@@ -68,29 +77,29 @@ const princess = (at: Partial<Cast> = {}): Cast => ({
 function inCottage({ flags }: State, from?: string): Cast[] {
   if (flags.part === 6)
     return [
-      boy({ x: 800, y: 900, faces: 'right' }),
-      { id: 'father', name: 'Father', x: 420, y: 850, faces: 'right' },
-      mother({ x: 1100, y: 850, faces: 'left', mood: 'glad' }),
-      george({ x: 1420, y: 870, faces: 'left', mood: 'glad' }),
+      boy({ x: 800, y: 785, faces: 'right' }),
+      { id: 'father', name: 'Father', x: 420, y: 745, faces: 'right' },
+      mother({ x: 1100, y: 745, faces: 'left', mood: 'glad' }),
+      george({ x: 1420, y: 760, faces: 'left', mood: 'glad' }),
     ];
   return [
     boy({
       x: from === 'downs' ? 1690 : from === 'village' ? 230 : 800,
-      y: 900,
+      y: 785,
       faces: from === 'downs' ? 'left' : 'right',
     }),
-    mother({ x: 1100, y: 850, faces: 'left' }),
+    mother({ x: 1100, y: 745, faces: 'left' }),
   ];
 }
 
 function onHill({ flags, variant }: State): Cast[] {
   if (variant === 'fight') return atFight(flags);
-  const lies = dragon({ x: 1372, y: 750, scale: 0.92, mood: flags.fed ? 'glad' : 'hungry' });
+  const lies = dragon(flags, { x: 1372, y: 750, scale: 0.92, mood: flags.fed ? 'glad' : 'hungry' });
   if (flags.part < 3) return [boy({ x: 300, y: 760, faces: 'right' }), lies];
   // The evening before the fight all three of them sit in the clover.
   const together = variant === 'evening';
   return [
-    boy(together ? { x: 880, y: 800, faces: 'left', move: 'sits' } : { x: 300, y: 900, faces: 'right' }),
+    boy(together ? { x: 880, y: 800, faces: 'left', move: 'sits' } : { x: 300, y: 760, faces: 'right' }),
     lies,
     george(together ? { x: 640, y: 790, faces: 'right', move: 'sits' } : { x: 505, y: 750, faces: 'right' }),
     { id: 'horse', x: 790, y: 572, scale: 0.5, foot: 572, faces: 'left', move: 'grazes' },
@@ -98,7 +107,8 @@ function onHill({ flags, variant }: State): Cast[] {
   ];
 }
 
-function atFight({ round, trouble }: Facts): Cast[] {
+function atFight(flags: Facts): Cast[] {
+  const { round, trouble } = flags;
   return [
     boy({ x: 930, y: 806, faces: 'right' }),
     mother({ x: 320, y: 790, faces: 'right' }),
@@ -119,18 +129,18 @@ function atFight({ round, trouble }: Facts): Cast[] {
     ),
     // In the first round one sees no more of him than has come out of the cave.
     round < 2
-      ? dragon({ x: 1990, y: 700, scale: 0.8, foot: 700, mood: 'afraid' })
-      : dragon({ x: 1800, y: 750, scale: 0.9, move: round === 4 ? 'sleeps' : 'stands' }),
+      ? dragon(flags, { x: 1990, y: 700, scale: 0.8, foot: 700, mood: 'afraid' })
+      : dragon(flags, { x: 1800, y: 750, scale: 0.9, move: round === 4 ? 'sleeps' : 'stands' }),
   ];
 }
 
 const HENS: [x: number, y: number][] = [
-  [730, 880],
-  [800, 930],
-  [860, 890],
-  [920, 940],
-  [970, 895],
-  [1010, 935],
+  [730, 765],
+  [800, 806],
+  [860, 772],
+  [920, 812],
+  [970, 778],
+  [1010, 808],
 ];
 
 /** Six in the street. The seventh sits in the helmet. */
@@ -138,7 +148,7 @@ const hens = ({ hens: how }: Facts): Cast[] =>
   HENS.map(([x, y], n): Cast => {
     const hen = { id: `hen${n}`, puppet: 'hen' };
     const [here, there] = n % 2 ? (['left', 'right'] as const) : (['right', 'left'] as const);
-    if (how === 'six') return { ...hen, x: 710 + n * 62, y: 930, faces: 'left', move: 'pecks', walks: true };
+    if (how === 'six') return { ...hen, x: 710 + n * 62, y: 806, faces: 'left', move: 'pecks', walks: true };
     return {
       ...hen,
       x,
@@ -147,7 +157,7 @@ const hens = ({ hens: how }: Facts): Cast[] =>
       byChance: true,
       does: [
         { move: 'pecks' },
-        { walk: { x: x + 70 - 28 * n, y: 885 + ((n * 23) % 50) } },
+        { walk: { x: x + 70 - 28 * n, y: 762 + ((n * 23) % 50) } },
         { wait: [400, 2400] },
         { walk: { x, y } },
         { look: there },
@@ -158,25 +168,25 @@ const hens = ({ hens: how }: Facts): Cast[] =>
 function inStreet({ flags }: State, from?: string): Cast[] {
   if (flags.part >= 5)
     return [
-      boy({ x: 800, y: 930, faces: 'right' }),
-      george({ x: 480, y: 870, faces: 'right' }),
-      dragon({ x: 1400, y: 870, move: 'sleeps' }),
+      boy({ x: 740, y: 795, faces: 'right' }),
+      george({ x: 480, y: 750, faces: 'right' }),
+      dragon(flags, { x: 1400, y: 785, move: 'sleeps' }),
     ];
   const early = flags.part === 2;
   return [
-    boy({ x: from === 'downs' ? 1700 : 230, y: 920, faces: from === 'downs' ? 'left' : 'right' }),
-    innkeeper({ x: 975, y: 830, faces: early ? 'left' : 'front' }),
+    boy({ x: from === 'downs' ? 1700 : 230, y: 790, faces: from === 'downs' ? 'left' : 'right' }),
+    innkeeper({ x: 945, y: 715, faces: early ? 'left' : 'front' }),
     // Behind the half-door for as long as she has been eaten.
     !flags.niece
-      ? charlotte({ x: 1580, y: 690, scale: 0.75, foot: 690, faces: 'left' })
+      ? charlotte({ x: 1580, y: 512, scale: 0.75, foot: 600, faces: 'left' })
       : early
-        ? charlotte({ x: 310, y: 900, faces: 'right', walks: true })
-        : charlotte({ x: 1230, y: 890, faces: 'left', walks: true }),
+        ? charlotte({ x: 310, y: 775, faces: 'right', walks: true })
+        : charlotte({ x: 1230, y: 765, faces: 'left', walks: true }),
     ...hens(flags),
     ...(early
       ? [
-          george({ x: 470, y: 860, faces: 'right' }),
-          { id: 'horse', x: 1275, y: 815, scale: 0.9, faces: 'left' as const },
+          george({ x: 470, y: 745, faces: 'right' }),
+          { id: 'horse', x: 1275, y: 705, scale: 0.9, faces: 'left' as const },
         ]
       : []),
   ];

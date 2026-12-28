@@ -3,25 +3,13 @@ import type { Goal, Presentation } from '../engine/play';
 import { arranged, crossed, type Facts, type State } from '../game/state';
 import { bodies, cast, colours } from './cast';
 import { cues } from './cues';
-import { arts } from './looks';
-
-/** The ground is a strip along the lower edge. */
-const ground: Floor = {
-  area: [
-    [60, 960],
-    [60, 815],
-    [1860, 815],
-    [1860, 960],
-  ],
-  far: { y: 815, scale: 0.95 },
-  near: { y: 960, scale: 1.06 },
-};
+import { arts, icons } from './looks';
 
 /**
- * On the hill everybody stands higher up in the picture, so that no face is behind the answers, which reach up to y 548 in
- * the smallest window. The other two places get the same when they are drawn.
+ * Everybody stands high up in the picture, so that no face is behind the answers, which reach up to y 548 in the smallest
+ * window.
  */
-const slope: Floor = {
+const ground: Floor = {
   area: [
     [40, 810],
     [40, 690],
@@ -30,6 +18,19 @@ const slope: Floor = {
   ],
   far: { y: 690, scale: 0.95 },
   near: { y: 810, scale: 1.05 },
+};
+
+/** In the street the trough stands on it. */
+const street: Floor = {
+  ...ground,
+  blocks: [
+    [
+      [1434, 680],
+      [1670, 680],
+      [1660, 738],
+      [1444, 738],
+    ],
+  ],
 };
 
 /** What the people shout, in their own words. What it means is for the player to find out. */
@@ -75,13 +76,14 @@ const goals = ({ flags }: State): Goal[] => {
  */
 export const presentation: Presentation<Facts> = {
   arts,
+  icons,
   title: 'The Reluctant Dragon',
   tagline: 'After the story by Kenneth Grahame',
   bodies,
   colours,
   hero: 'boy',
   cast,
-  floor: ({ view }) => (view === 'downs' ? slope : ground),
+  floor: ({ view }) => (view === 'village' ? street : ground),
   speakers: {
     '': { colour: '#f6ead0' },
     Dragon: { colour: '#9fd0f5' },

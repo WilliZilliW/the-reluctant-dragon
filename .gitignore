@@ -8,3 +8,4 @@ screenshots/
 # Made again at any time by `npm run art`
 art/*/sources/
 art/*/look/
+art/trials/*/sources/

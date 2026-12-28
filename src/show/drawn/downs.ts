@@ -1,73 +1,13 @@
 import type { Paint } from '../../engine/view/picture';
-import { type Ctx, INK, inside, line, shape } from './pen';
+import { BROWN, bush, type Ctx, dice, flat, INK, inside, line, lit, shape, softly } from './pen';
 
 /**
  * The hill in the evening, drawn to be painted over. The faces of whoever talks are above y 548, because the answers lie
  * below that in the smallest window. Everything that can be clicked stands apart from the rest: the moon, the vale, the
  * cottage, the sheep, the stone, the cave, the clover, and the two paths.
  */
-const BROWN = '#4a3a30';
-
-/** The same numbers every time, so that the drawing is always the same. */
-function dice(seed: number): () => number {
-  let a = seed;
-  return () => {
-    a = (a * 16807) % 2147483647;
-    return a / 2147483647;
-  };
-}
-
-/** Without any gradient, for a look with few flat colours. */
-let even = false;
-
-const between = (one: string, two: string): string =>
-  `#${[1, 3, 5]
-    .map((i) => (Number.parseInt(one.slice(i, i + 2), 16) + Number.parseInt(two.slice(i, i + 2), 16)) >> 1)
-    .map((n) => n.toString(16).padStart(2, '0'))
-    .join('')}`;
-
-function flat(ctx: Ctx, d: string, from: [number, number, string], to: [number, number, string]): void {
-  const colours = ctx.createLinearGradient(from[0], from[1], to[0], to[1]);
-  colours.addColorStop(0, from[2]);
-  colours.addColorStop(1, to[2]);
-  ctx.fillStyle = even ? between(from[2], to[2]) : colours;
-  ctx.fill(new Path2D(d));
-}
-
-/** The sky in bands, each of one colour. */
-const bands: Paint = (ctx) => {
-  ctx.fillStyle = '#7f9ba3';
-  ctx.fillRect(0, 0, 1920, 620);
-  for (const [y, colour] of [
-    [70, '#a9bdb4'],
-    [150, '#c9cf9a'],
-    [196, '#f0e4c4'],
-    [246, '#f6d98a'],
-    [306, '#e3c98f'],
-  ] as const) {
-    ctx.fillStyle = colour;
-    ctx.fill(
-      new Path2D(
-        `M0 ${y - 34} C300 ${y - 50} 560 ${y + 26} 900 ${y} C1250 ${y - 26} 1500 ${y + 40} 1920 ${y + 46} L1920 620 L0 620 Z`,
-      ),
-    );
-  }
-  shape(ctx, 'M170 246 a60 60 0 1 0 0.1 0 Z', '#f0e4c4', 0);
-};
-
-/** Without a hard edge, or the painter makes a piece of paper of it. */
-function softly(ctx: Ctx, by: number, draw: () => void): void {
-  ctx.save();
-  if (!even) ctx.filter = `blur(${by}px)`;
-  draw();
-  ctx.restore();
-}
 
 const sky: Paint = (ctx) => {
-  if (even) {
-    bands(ctx);
-    return;
-  }
   const up = ctx.createLinearGradient(0, 0, 0, 380);
   up.addColorStop(0, '#8ba7bf');
   up.addColorStop(0.45, '#b9c3c2');
@@ -118,10 +58,6 @@ const sky: Paint = (ctx) => {
 };
 
 const moon: Paint = (ctx) => {
-  if (even) {
-    shape(ctx, 'M1440 98 a70 70 0 1 0 0.1 0 Z', '#f0e4c4', 2.4, '#8a5f3c');
-    return;
-  }
   const halo = ctx.createRadialGradient(1440, 168, 60, 1440, 168, 170);
   halo.addColorStop(0, 'rgb(250 244 220 / 55%)');
   halo.addColorStop(1, 'rgb(250 244 220 / 0%)');
@@ -144,21 +80,6 @@ const moon: Paint = (ctx) => {
     }
   });
 };
-
-/** A round tree or bush. */
-function bush(ctx: Ctx, x: number, y: number, r: number, light: string, dark: string, ink = 0): void {
-  const d = `M${x - r} ${y} C${x - r * 1.3} ${y - r * 0.7} ${x - r * 0.8} ${y - r * 1.4} ${x - r * 0.2} ${y - r * 1.3} C${x + r * 0.3} ${y - r * 1.8} ${x + r * 1.1} ${y - r * 1.2} ${x + r} ${y - r * 0.6} C${x + r * 1.3} ${y - r * 0.2} ${x + r} ${y + r * 0.1} ${x + r * 0.8} ${y} Z`;
-  shape(ctx, d, light, 0);
-  inside(ctx, d, () => {
-    shape(
-      ctx,
-      `M${x + r * 0.1} ${y - r * 2} C${x + r * 0.5} ${y - r} ${x} ${y - r * 0.4} ${x - r} ${y - r * 0.1} L${x + r * 2} ${y + r} L${x + r * 2} ${y - r * 2} Z`,
-      dark,
-      0,
-    );
-  });
-  if (ink > 0) line(ctx, d, ink, BROWN);
-}
 
 function house(ctx: Ctx, x: number, y: number, w: number, roof: string): void {
   const h = w * 0.42;
@@ -579,23 +500,80 @@ const front: Paint = (ctx) => {
   }
 };
 
-export const downsInTheEvening = (flatColours = false): Paint[] => [
-  () => {
-    even = flatColours;
-  },
-  sky,
-  moon,
+/** The sky of a day: blue above, pale over the far hills, and soft white clouds. */
+const daySky =
+  (above: string, below: string, clouds: [x: number, y: number, w: number, h: number][]): Paint =>
+  (ctx) => {
+    const up = ctx.createLinearGradient(0, 0, 0, 360);
+    up.addColorStop(0, above);
+    up.addColorStop(1, below);
+    ctx.fillStyle = up;
+    ctx.fillRect(0, 0, 1920, 620);
+    softly(ctx, 7, () => {
+      const roll = dice(41);
+      for (const [x, y, w, h] of clouds) {
+        for (let i = 0; i < 16; i++) {
+          const t = i / 15;
+          const r = h * (0.35 + 0.65 * Math.sin(Math.PI * t)) * (0.7 + 0.5 * roll());
+          ctx.fillStyle = i % 4 === 3 ? '#e3e6e6' : '#fdfaf0';
+          ctx.beginPath();
+          ctx.ellipse(x + w * t, y - r * 0.45 * roll(), r * 1.5, r * 0.8, 0, 0, 7);
+          ctx.fill();
+        }
+        ctx.fillStyle = 'rgb(196 206 214 / 55%)';
+        ctx.beginPath();
+        ctx.ellipse(x + w * 0.52, y + h * 0.55, w * 0.44, h * 0.22, 0, 0, 7);
+        ctx.fill();
+      }
+    });
+  };
+
+/** Rooks, far away. They go over in the evening, and by day they only go about. */
+const rooks: Paint = (ctx) => {
+  for (const [x, y, w] of [
+    [1010, 128, 15],
+    [1046, 108, 12],
+    [1078, 134, 14],
+    [980, 96, 11],
+    [1116, 112, 10],
+  ] as const)
+    line(ctx, `M${x - w} ${y - 5} q${w * 0.55} -7 ${w} 4 q${w * 0.45} -11 ${w} -5`, 2.6, '#3b3a44');
+};
+
+/** Everything but the sky. The sheep sit somewhere else when the people come. */
+const ground = (sheep: boolean): Paint[] => [
   vale,
   hill,
   junipers,
   cave,
   paths,
   cottage,
-  flock,
+  ...(sheep ? [flock] : []),
   stone,
   grass,
   clover,
   front,
+];
+
+/** The first evening, and the last one before the fight. */
+export const downsInTheEvening = (): Paint[] => [sky, moon, ...ground(true)];
+
+/** The afternoons in between: warm, and blue above. */
+export const downsByDay = (): Paint[] => [
+  daySky('#6f9fc4', '#e9ead2', [
+    [150, 190, 420, 44],
+    [640, 96, 300, 32],
+    [1180, 120, 380, 40],
+    [1660, 210, 260, 34],
+  ]),
+  rooks,
+  lit('hue-rotate(10deg) saturate(1.12) brightness(1.05)', ground(true)),
+];
+
+/** The morning of the fight: so clear that one sees everything, which is what the people complain about. */
+export const downsInTheMorning = (): Paint[] => [
+  daySky('#8fb9d2', '#f6f1df', [[1240, 74, 330, 18]]),
+  lit('hue-rotate(22deg) saturate(0.98) brightness(1.12)', ground(false)),
 ];
 
 /** The pot of the supper, empty and washed, with its lid and its cloth beside it. */

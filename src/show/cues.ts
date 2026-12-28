@@ -35,7 +35,7 @@ export const cues: Record<string, Cue<Facts>> = {
     stage.camera.shake(12, 900);
     await stage.move('dragon', 'shakes');
   },
-  'horse comes': (stage) => stage.walk('horse', { x: 700, y: 830 }, 'left'),
+  'horse comes': (stage) => stage.walk('horse', { x: 650, y: 736 }, 'left'),
   bell: async (stage) => {
     stage.describe('DONG');
     for (let i = 0; i < 3 && !stage.skipped; i++) {

@@ -1,6 +1,6 @@
 import { BEASTS, beast } from '../../engine/core/animals';
 import type { Body, Bone } from '../../engine/core/body';
-import { type Move, type Pose, together } from '../../engine/core/puppet';
+import { type Move, type Pose, poseAt, together } from '../../engine/core/puppet';
 import type { DrawBone } from '../../engine/view/plain';
 import { type Ctx, INK, inside, line, shape } from './pen';
 
@@ -11,6 +11,9 @@ import { type Ctx, INK, inside, line, shape } from './pen';
 const SIZE = { tall: 390, neck: 0.92, head: 0.68, tail: 0.86 };
 /** One of the three pieces of the tail. */
 const TAIL = SIZE.tall * SIZE.tail * 0.5;
+
+/** The red flannel round his neck. */
+const FLANNEL = 'flannel';
 
 /** Every drawing needs more room than the plain ones of the engine. */
 const ROOM = 90;
@@ -24,6 +27,7 @@ const roomy = (bone: Bone, dx: number): Bone => ({
     joint: [bone.box.joint[0] + roomFor(bone.id), bone.box.joint[1] + roomFor(bone.id)],
   },
   ...(bone.id === 'neck' && { front: 8.2 }),
+  ...(bone.id === 'flannel' && { front: 8.4 }),
 });
 
 const built = beast({
@@ -49,6 +53,9 @@ const roundTail = { w: 480, h: 360, joint: [480, 170] as [number, number] };
 const end = built.bones.find(({ id }) => id === 'tail-end') as Bone;
 const bones: Bone[] = built.bones.flatMap((bone) => {
   if (bone.id === 'tail-end') return [];
+  // Two pairs of the same red flannel petticoat, sewn together, go round his neck where he feels nothing.
+  if (bone.id === 'neck')
+    return [bone, { ...bone, id: FLANNEL, parent: 'neck', at: [0, 0], turn: 0, shows: ['', 'on'] }];
   if (bone.id !== 'tail') return [bone];
   return [
     { ...end, id: 'tail-tip', parent: 'tail-end', at: [0, TAIL], turn: 24 },
@@ -80,7 +87,7 @@ const from = (ms: number, frames: [number, Pose][], more: Partial<Move> = {}): M
   frames: frames.map(([at, pose]) => [at, together(lies, pose)]),
 });
 
-export const dragonBody: Body = {
+const plain: Body = {
   ...built,
   // More than he is high: the engine looks for the whole head, and for the tail, within this.
   tall: 760,
@@ -137,6 +144,43 @@ export const dragonBody: Body = {
     glad: { ears: { turn: 8 }, head: { turn: -4 }, 'tail-curled': { turn: 5 }, eyes: { shows: 'open' } },
   },
   idles: { moves: ['nods'], every: [9000, 20000] },
+};
+
+/** One moment of a move, for as long as it is asked for. */
+const held = (name: string, at: number, more: Pose = {}): Move => ({
+  ms: 900,
+  stays: true,
+  frames: [[0, together(poseAt(plain.moves[name] as Move, (plain.moves[name] as Move).ms * at), more)]],
+});
+
+/** The positions in which he is painted. What he does is put together out of them in `films.ts`. */
+const POSITIONS: Record<string, Move> = {
+  down: held('nods', 0.25),
+  back: held('starts', 0.2),
+  laughs: held('shakes', 0.15),
+};
+const red: Pose = { [FLANNEL]: { shows: 'on' } };
+/** The same with the flannel round his neck. */
+const IN_RED: Record<string, Move> = {
+  'red-rest': held('rest', 0, red),
+  'red-down': held('nods', 0.25, red),
+  'red-back': held('starts', 0.2, red),
+  'red-stands': held('stands', 0, red),
+  'red-rears': held('rears', 0.36, red),
+  'red-sleeps': held('sleeps', 0, red),
+};
+
+export const dragonBody: Body = { ...plain, moves: { ...plain.moves, ...POSITIONS, ...IN_RED } };
+
+/** With the flannel in everything he does, as long as he is not painted. */
+export const dragonInRed: Body = {
+  ...plain,
+  moves: Object.fromEntries(
+    Object.entries(plain.moves).map(([name, move]) => [
+      name,
+      { ...move, frames: move.frames.map(([at, pose]): [number, Pose] => [at, together(pose, red)]) },
+    ]),
+  ),
 };
 
 const BLUE = '#2f6690';
@@ -431,6 +475,46 @@ export const dragonSkin: DrawBone = (ctx, { id, box }, shows) => {
       );
       line(ctx, `M-112 -78 ${left}`, 3);
       line(ctx, `M0 -386 ${right}`, 3);
+      return;
+    }
+    case FLANNEL: {
+      if (shows !== 'on') return;
+      // The ends first: they hang down behind him from the knot.
+      shape(
+        ctx,
+        'M-84 -214 C-112 -200 -140 -176 -150 -128 C-136 -120 -118 -122 -106 -132 C-104 -160 -92 -184 -72 -200 Z',
+        '#a32f29',
+        2.8,
+      );
+      shape(
+        ctx,
+        'M-80 -210 C-124 -214 -166 -196 -190 -156 C-180 -142 -164 -136 -150 -140 C-136 -164 -112 -182 -76 -190 Z',
+        '#b83a31',
+        2.8,
+      );
+      const under =
+        'M-94 -164 C-60 -128 40 -126 104 -168 C116 -150 124 -132 126 -112 C60 -68 -54 -66 -116 -108 C-114 -130 -106 -148 -94 -164 Z';
+      const over =
+        'M-76 -232 C-40 -196 24 -192 66 -226 C84 -206 98 -186 106 -164 C44 -120 -52 -118 -98 -158 C-94 -184 -86 -210 -76 -232 Z';
+      for (const [d, colour] of [
+        [under, '#b83a31'],
+        [over, '#c9443a'],
+      ] as const) {
+        shape(ctx, d, colour, 0);
+        inside(ctx, d, () => {
+          line(ctx, 'M-96 -146 C-40 -106 50 -106 116 -150 M-112 -124 C-50 -84 60 -84 124 -128', 4, '#8c241f');
+          line(ctx, 'M-82 -206 C-40 -168 36 -164 84 -204 M-92 -182 C-44 -142 44 -140 98 -182', 4, '#8c241f');
+        });
+        line(ctx, d, 3);
+      }
+      // The knot at the back.
+      shape(
+        ctx,
+        'M-104 -206 C-112 -230 -84 -244 -66 -230 C-54 -216 -58 -192 -76 -186 C-92 -182 -102 -190 -104 -206 Z',
+        '#b83a31',
+        2.8,
+      );
+      line(ctx, 'M-96 -212 q12 4 26 -8 M-92 -200 q12 4 26 -4', 2.2, '#8c241f');
       return;
     }
     case 'jaw': {
