@@ -80,11 +80,11 @@ Read on 28 December 2026, some pages through a tool that shortens them. Check th
 
 ## In every game
 
-| What | Where from |
-|---|---|
-| The time and the place of the story: clothes, houses, tools, words, manners | Museums, archives, pictures of the time |
-| Words in the mouths of real groups of people, and pictures of them | People of those groups, and today's use, not that of an old book |
-| Every joke, name and title: is it already somebody else's? | A search, and the registers of trade marks for the title |
-| The style: what makes it what it is, and which works are free to learn from | Museums, books about it, the licence of every picture |
-| Age ratings and warnings | The questionnaire of IARC and the rules of the shop |
-| The rules of the place of publishing | The place itself |
+| What | Where from | Stage of [the guide](from-a-book.md) |
+|---|---|---|
+| The time and the place of the story: clothes, houses, tools, words, manners | Museums, archives, pictures of the time | 3 |
+| Words in the mouths of real groups of people, and pictures of them | People of those groups, and today's use, not that of an old book | 3 and 8 |
+| Every joke, name and title: is it already somebody else's? | A search, and the registers of trade marks for the title | 2 for the title, 8 for the rest |
+| The style: what makes it what it is, and which works are free to learn from | Museums, books about it, the licence of every picture | 9 |
+| Age ratings and warnings | The questionnaire of IARC and the rules of the shop | 13 |
+| The rules of the place of publishing | The place itself | 13 |

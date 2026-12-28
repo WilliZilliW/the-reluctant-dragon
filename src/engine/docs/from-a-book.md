@@ -219,8 +219,9 @@ Read the chapters Responses, Talk, Hints and Teaching in [game-design.md](game-d
 2. Replies for wrong tries, from the nearest to the farthest: what almost works, then what is sensible, then what is only funny, then the general ones. `useAny` of the item, `useAny` of the place, and `useAnything` of the game catch the rest, each with several.
 3. Every text again after the world has changed (R3).
 4. Three to five hints for each problem, written together with it (H3, H6).
-5. Read it all aloud, in your head at least, from `texts.ts`. Cut a third.
-6. `npm run review` again. It lists what is never used, said twice, too long, or heard all too often. Aim for few tries that end in a general reply where the player is likely to try something. In our own opening scene it is 3 of a hundred. The story in the starter has 68: it shows how a game is laid out, and not how much there is to say in a good one.
+5. The last page, `ending`: what became of everybody, in two or three sentences, and `credits`.
+6. Read it all aloud, in your head at least, from `texts.ts`. Cut a third.
+7. `npm run review` again. It lists what is never used, said twice, too long, or heard all too often. Aim for few tries that end in a general reply where the player is likely to try something. In our own opening scene it is 3 of a hundred. The story in the starter has 68: it shows how a game is laid out, and not how much there is to say in a good one.
 
 Things to watch in your own writing, because they come by themselves:
 
@@ -265,7 +266,7 @@ For each figure: first one picture of it from all sides, then its parts or its p
 
 ## 11. Sound
 
-A place has a sound of its own, everything that is done makes one, and music comes where the story turns. What there is and how loud it is to be is in [sources-to-check.md](sources-to-check.md). Every sound that means something has words (A3). Try the game once with the sound off, and once with your eyes shut.
+A place has a sound of its own, everything that is done makes one, and music comes where the story turns. Where they come from, how `npm run sounds` calculates them, how a tune is written and how loud everything is to be is in [sound.md](sound.md). Nobody but a person can tell whether a sound is good, so the maker listens to all of them on the page `art/sounds.html`. Every sound that means something has words (A3). Try the game once with the sound off, and once with your eyes shut.
 
 ## 12. People play it
 

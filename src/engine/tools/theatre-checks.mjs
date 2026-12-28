@@ -52,6 +52,8 @@ export const theatrePages = {
   'every text goes through the table of the language': '?pretend',
   'a game that can not be saved says so': '?full',
   'music changes at a bar, and goes on on other instruments': '?bars',
+  'the story ends with a last page': '?ending',
+  'one can stay for a while after the end': '?ending=stays',
 };
 
 export const theatreWindows = {
@@ -422,6 +424,56 @@ export const theatreChecks = (folder) => ({
     await begins(game);
     await game.sleep(300);
     assert.equal(await game.run('!!document.querySelector(".recap-panel")'), false);
+  },
+  async 'the story ends with a last page'(game) {
+    await game.tap(spot('curtain'));
+    await says(game, 'The curtain');
+    // The last line is read first, and goes with a click like the others.
+    for (let i = 0; i < 12 && !(await game.run(`${text}.startsWith('Is that all')`)); i++) {
+      await game.press('Enter');
+      await game.sleep(500);
+    }
+    await game.sleep(1200);
+    assert.equal(await game.run('!!document.querySelector(".ending-panel")'), false);
+    await game.press('Enter');
+    await opens(game, '.ending-panel');
+    const page = () => game.run('document.querySelector(".ending-panel").textContent');
+    assert.match(await page(), /The End.*The king slept at last\..*You have paid for it\..*Story.*Somebody/);
+    assert.equal(
+      await game.run('document.querySelector(".ending-panel .credits a").href'),
+      'https://example.org/thunder',
+    );
+    // There is one way on, it has the focus, and Escape does not lead past it.
+    assert.equal(await game.run('document.querySelector(".ending-panel .close")'), null);
+    assert.equal(await game.run('document.activeElement.classList.contains("main")'), true);
+    await game.press('Escape');
+    await game.shot(`${folder}/theatre-ending.png`);
+    await opens(game, '.ending-panel');
+    // Whoever goes on with a game that has ended sees the last page again.
+    await game.reload();
+    await begins(game);
+    await opens(game, '.ending-panel');
+    await game.press('Enter');
+    await opens(game, '.title-screen');
+    // Who has made it can be read before playing.
+    assert.equal(await game.run('document.querySelector(".who-made-it").open'), false);
+    await game.tap('.who-made-it summary');
+    await game.until('document.querySelector(".who-made-it").open');
+  },
+  async 'one can stay for a while after the end'(game) {
+    await game.tap(spot('curtain'));
+    await says(game, 'The curtain');
+    await game.until('getComputedStyle(document.querySelector(".skip")).opacity > 0.9');
+    await game.tap('.skip');
+    // Also when the whole scene has been skipped.
+    await opens(game, '.ending-panel');
+    await game.tap('.ending-panel .stay');
+    await game.until('!document.querySelector(".ending-panel")');
+    // And then the end does not come again with every click.
+    await game.tap(spot('box'));
+    await game.until('!running.busy');
+    await game.sleep(500);
+    assert.equal(await game.run('!!document.querySelector(".ending-panel")'), false);
   },
   async 'keys can be changed'(game) {
     await settings(game);

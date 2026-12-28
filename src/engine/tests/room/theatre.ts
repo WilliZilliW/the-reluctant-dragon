@@ -32,6 +32,7 @@ export const theatre: GameDef<TheatreFlags> = {
   verbs: {
     look: { label: 'Look at', other: (t, { label }) => t.say(phrase('A {thing}.', { thing: label })) },
   },
+  over: ({ flags }) => flags.shown,
   hotspots: [
     {
       id: 'teller',

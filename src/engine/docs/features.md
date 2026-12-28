@@ -194,6 +194,7 @@ Everything in the first two groups is built. What is still missing has a ✗ or 
 | Papers and books with pages | C | ✓ `papers` | |
 | Hints in steps, which know what has been done | R, T | ✓ | |
 | What happened before, when one comes back after a while | R | ✓ `recap`, after half a day | |
+| A last page, and who has made the game | By script, or a place like any other. Many games have the credits on the opening screen too, and players do not like it when they [can not be skipped](https://giantbomb.com/wiki/Concepts/Unskippable_Credits) | ✓ `ending` and `credits` | |
 | Rewards for finding things | V, T | ✓ `rewards` | |
 | Clocks | All. They stand still while the game does | ✓ `clocks` | |
 | What one has found out, apart from what one carries | By script | ✓ `notes`, `conclusions`, and a notebook | |
@@ -208,6 +209,7 @@ Everything in the first two groups is built. What is still missing has a ✗ or 
 | Music that goes on, changes softly, and has a volume of its own | All | ✓ `music`. It can wait for the end of a bar, and go on on other instruments | |
 | Volumes for speech | All | ✓ | |
 | Steps, with a sound for each ground | A, C | ✓ `steps` | |
+| Sounds and tunes that come along ready, or can be made without another program | Not looked up | ✓ `tools/sound.mjs`, `core/sounds.ts`, `core/tune.ts` | |
 | Other languages: every word of the game and of the buttons | All: a table to translate, changed while playing | ✓ `languages`, changed while playing. Nobody who reads from right to left has looked at such a language yet | |
 | Size and speed of the text | A, P | ✓ | |
 | Sounds in words, calm pictures, plain letters | None of them as a chapter of its own | ✓ | |

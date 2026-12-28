@@ -140,7 +140,7 @@ export function jobsOf(plan: ArtPlan, { sheets = {}, films = {}, things = {}, it
       jobs.push({
         out: `paintings/things-${name}-${i + 1}.webp`,
         images: [`sources/things-${name}-${i + 1}.png`],
-        prompt: `In this painting some things are only simple flat shapes: ${words}. Paint them as well, in the same manner, light and colours as the rest. Everything else stays exactly as it is, and nothing is moved.`,
+        prompt: `Finish this ${plan.style}. Something in it is still only a flat simple shape without any paint on it: ${words}. Repaint it with visible brushwork and all the detail of its material, brightly lit on the side where the light comes from, dark on the other side, and with a shadow on what it stands on. It keeps its place, size and outline. Everything else is finished already and stays exactly as it is.`,
         w,
         h,
         seed,

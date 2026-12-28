@@ -149,6 +149,10 @@ export const WORDS = {
   cannotSave: 'This browser does not let the game save itself. Save it as a file before you close the page.',
   cannotSaveHere: 'There is no room for it in this browser. Erase another one, or save it as a file.',
   toTitle: 'To the beginning',
+  /** The last page, if the game has one. */
+  theEnd: 'The End',
+  stay: 'Stay here for a while',
+  credits: 'Who made this',
 
   // A version that others try out
   /** On the opening screen. */

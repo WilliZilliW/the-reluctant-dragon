@@ -245,6 +245,35 @@ export interface Presentation<F extends Flags> {
   record?: boolean;
   /** What has happened until now. Shown to somebody who comes back after half a day or more. */
   recap?: (state: Readonly<GameState<F>>) => string | string[];
+  /**
+   * The last page. It comes when the story is `over` and the player has clicked the last line away, and again when they go
+   * on with a game that has ended. Without it the game stays where its last line has left it.
+   */
+  ending?: (state: Readonly<GameState<F>>) => Ending;
+  /**
+   * Who has made it, and what in it is from others and under which licence. Under the ending, and behind a button on the
+   * opening screen.
+   */
+  credits?: Credit[];
+}
+
+export interface Ending {
+  /** "The End" if nothing is said. */
+  title?: string;
+  /** What became of everybody. A paragraph each. */
+  text?: string | string[];
+  /** The address of a picture, and what it shows, for those who do not see it. */
+  picture?: string;
+  shows?: string;
+  /** The player may shut the page and stay in the last place for a while. */
+  stays?: boolean;
+}
+
+export interface Credit {
+  /** "Pictures", "Music". */
+  heading?: string;
+  /** A line each. An address in it can be clicked. */
+  lines: string[];
 }
 
 /** Things in sight in the bar, unless the game says otherwise. */
@@ -912,6 +941,7 @@ class Player<F extends Flags> implements Running<F> {
   }
 
   private async perform(state: GameState<F>, effects: Effect<F>[]): Promise<void> {
+    const ends = this.hasEnded(state) && !this.hasEnded(this.state);
     this.state = state;
     // Saved before the show, so that closing the page in the middle loses nothing.
     this.keep(state);
@@ -926,7 +956,7 @@ class Player<F extends Flags> implements Running<F> {
         const last = effects.slice(i + 1).every((later) => later.type === 'show');
         this.skipButton.hidden = this.skipsAll || last || long < SCENE;
         if (effect.type === 'show') await this.showState(effect.state);
-        else if (effect.type === 'say') await this.sayLine(effect.line, last && !state.talk);
+        else if (effect.type === 'say') await this.sayLine(effect.line, last && !state.talk && !ends);
         else if (effect.type === 'read') await this.readPaper(effect.paper);
         else await this.playCue(effect.name);
       }
@@ -946,6 +976,61 @@ class Player<F extends Flags> implements Running<F> {
       this.refresh();
       this.reward(state);
     }
+    if (ends) this.tellEnd(state);
+  }
+
+  /** The story is over, and the game has a last page for it. */
+  private hasEnded(state: GameState<F>): boolean {
+    return this.show.ending !== undefined && this.def.over?.(state) === true;
+  }
+
+  private tellEnd(state: GameState<F>): void {
+    const { show } = this;
+    const { say, word, write } = this.tongue;
+    this.openPanel(
+      word('theEnd'),
+      'ending-panel',
+      () => {
+        const { title, text = [], picture, shows = '', stays } = show.ending?.(state) ?? {};
+        const main = el(
+          'button',
+          { type: 'button', class: 'main', click: () => this.backToTitle() },
+          word('toTitle'),
+        );
+        requestAnimationFrame(() => main.focus({ preventScroll: true }));
+        return el(
+          'div',
+          { class: 'sheet' },
+          el('h2', {}, title === undefined ? word('theEnd') : say(title)),
+          picture !== undefined && el('img', { src: picture, alt: say(shows) }),
+          ...[text].flat().map((one) => el('p', {}, ...write(say(one)))),
+          el(
+            'div',
+            { class: 'start' },
+            main,
+            stays &&
+              el('button', { type: 'button', class: 'stay', click: () => this.panels.close() }, word('stay')),
+          ),
+          this.creditList(),
+        );
+      },
+      show.ending?.(state).stays === true,
+    );
+  }
+
+  /** Who has made it. */
+  private creditList(): HTMLElement | false {
+    const { credits = [] } = this.show;
+    if (credits.length === 0) return false;
+    const { say } = this.tongue;
+    return el(
+      'section',
+      { class: 'credits' },
+      ...credits.flatMap(({ heading, lines }) => [
+        heading !== undefined && el('h3', {}, say(heading)),
+        ...lines.map((line) => el('p', {}, ...linked(say(line)))),
+      ]),
+    );
   }
 
   /** Saves the game by itself, and tells once if that is not possible. */
@@ -2272,7 +2357,7 @@ class Player<F extends Flags> implements Running<F> {
       this.redraw = undefined;
       title.close();
       this.start(state);
-      if (state && after > AWAY) this.tellBefore(state);
+      if (state && after > AWAY && !this.hasEnded(state)) this.tellBefore(state);
     };
     const draw = () => {
       const start = el(
@@ -2306,6 +2391,8 @@ class Player<F extends Flags> implements Running<F> {
         this.settingsList(true),
         this.savedGames(undefined, (state) => begin(state), ready),
         el('div', { class: 'start' }, saved && resume, start, status),
+        show.credits?.length &&
+          el('details', { class: 'who-made-it' }, el('summary', {}, word('credits')), this.creditList()),
       );
     };
     let sheet = draw();
@@ -2486,6 +2573,7 @@ class Player<F extends Flags> implements Running<F> {
       this.arrange(saved, 0, true);
       this.setBusy(false);
       this.refresh();
+      if (this.hasEnded(saved)) this.tellEnd(saved);
       return;
     }
     const first = newGame(this.def, this.level);
@@ -2725,7 +2813,12 @@ class Player<F extends Flags> implements Running<F> {
   }
 
   /** Opens a page. `draw` makes what is on it, again when something in it has changed. */
-  private openPanel(label: string, className: string, draw: (redraw: () => void) => HTMLElement): void {
+  private openPanel(
+    label: string,
+    className: string,
+    draw: (redraw: () => void) => HTMLElement,
+    closable = true,
+  ): void {
     this.stopWalking();
     this.quiet();
     this.inventory.hold(undefined);
@@ -2741,6 +2834,7 @@ class Player<F extends Flags> implements Running<F> {
     this.panels.show({
       label,
       className,
+      closable,
       body,
       onClose: () => {
         this.redraw = undefined;
@@ -2748,6 +2842,17 @@ class Player<F extends Flags> implements Running<F> {
       },
     });
   }
+}
+
+/** A text in which every address can be clicked. */
+function linked(text: string): (string | HTMLElement)[] {
+  return text
+    .split(/(https?:\/\/[^\s)]+[^\s).,;])/)
+    .map((part, i) =>
+      i % 2 === 1
+        ? el('a', { href: part, target: '_blank', rel: 'noopener' }, part.replace(/^https?:\/\//, ''))
+        : part,
+    );
 }
 
 /** Whether somebody is writing here. */

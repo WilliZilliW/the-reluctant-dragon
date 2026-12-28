@@ -122,6 +122,19 @@ const running = await play(
         : [{ id: 'ada', x: 1200, y: 960, scale: 1 }],
     saves: { slots: 3, title: ({ view }) => (view === 'stage' ? 'On the stage' : 'In the loft') },
     recap: ({ flags }) => ['You came to see a play.', ...(flags.shown ? ['You have seen it.'] : [])],
+    ...(query.has('ending') && {
+      ending: ({ flags }) => ({
+        text: [
+          'The king *slept* at last.',
+          flags.coins > 0 ? 'You still have your money.' : 'You have paid for it.',
+        ],
+        stays: query.get('ending') === 'stays',
+      }),
+      credits: [
+        { heading: 'Story', lines: ['Somebody who could not sleep'] },
+        { heading: 'Sounds', lines: ['Thunder: nobody, CC0, https://example.org/thunder.'] },
+      ],
+    }),
     goals: ({ flags }) => [{ text: 'See the play', done: flags.shown }],
     languages: [
       { id: 'en', name: 'English' },

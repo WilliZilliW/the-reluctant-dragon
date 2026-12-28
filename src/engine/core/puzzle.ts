@@ -352,6 +352,7 @@ function gapFaults<F extends Flags>(puzzle: Gaps<F>, state: State<F>): string[] 
   );
   const pictured = Object.keys(gaps).filter((gap) => gaps[gap]?.picture !== undefined);
   return [
+    ...(puzzle.others ? ['a story with gaps can not have `others`'] : []),
     ...Object.keys(answer).flatMap((gap) => (gaps[gap] ? [] : [`there is no gap ${gap}`])),
     ...Object.keys(gaps).flatMap((gap) => [
       ...(answer[gap] === undefined ? [`nothing belongs into ${gap}`] : []),

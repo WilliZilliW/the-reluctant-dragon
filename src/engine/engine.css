@@ -1766,6 +1766,50 @@ html {
   line-height: 1;
 }
 
+/* The last page, and who has made it. */
+
+.ending-panel .sheet {
+  text-align: center;
+}
+
+.ending-panel h2 {
+  font-size: 2.2em;
+}
+
+.ending-panel img {
+  max-width: 100%;
+  max-height: calc(420 * var(--u));
+}
+
+.ending-panel .start {
+  justify-content: center;
+  margin: 1.4em 0;
+}
+
+.credits {
+  color: var(--dim);
+}
+
+.credits h3 {
+  margin: 1em 0 0.2em;
+  color: var(--ink);
+  font-size: 1em;
+}
+
+.credits p {
+  margin: 0;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+.credits a {
+  color: inherit;
+}
+
+.who-made-it {
+  margin-top: 1em;
+}
+
 .tagline,
 .help {
   color: var(--dim);

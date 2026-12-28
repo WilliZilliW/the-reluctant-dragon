@@ -431,7 +431,8 @@ interface PuzzleBase<F extends Flags> {
   solved?: Handler<F>;
   /**
    * What else leads somewhere without solving it: another number on the telephone, another tune. A word as it is written,
-   * the numbers of the faces of the dials, or the names of the keys: `lamp|lantern`, `0 4 2`, `low high low`.
+   * the numbers of the faces of the dials, or the names of the keys: `lamp|lantern`, `0 4 2`, `low high low`. A story with
+   * gaps can not have them: if a wrong word is what is wanted, let the player choose it in a talk.
    */
   others?: Record<string, Handler<F>>;
   /** The reply when it was not right. Needed where the player says that it is ready. `tried` tells how often. */
@@ -601,7 +602,10 @@ export interface GameDef<F extends Flags = Flags> {
   levels?: Record<string, { title: Text<F>; text?: Text<F> }>;
   /** What happens when a new game begins. */
   opening?: Handler<F>;
-  /** Whether the story has come to its end. For the tools that try the game, read it and draw its chart. */
+  /**
+   * Whether the story has come to its end. Then the last page comes, if the game has an `ending`. The tools that try the
+   * game, read it and draw its chart need it too.
+   */
   over?: (state: Readonly<GameState<F>>) => boolean;
   /**
    * Places in the story by name, for whoever makes the game: the beginning of a chapter, or what is hard to get to. Told
