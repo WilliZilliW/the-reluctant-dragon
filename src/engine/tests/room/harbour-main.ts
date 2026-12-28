@@ -4,6 +4,15 @@ import '../../engine.css';
 import { harbour } from './harbour';
 import { thud, tone, tune } from './tones';
 
+/** A word that is a part of the picture. The checks read on the page which one was drawn. */
+const sign =
+  (word: string): Paint =>
+  (ctx) => {
+    ctx.fillStyle = '#e6dcc8';
+    ctx.font = '60px serif';
+    ctx.fillText(word, 860, 110);
+    document.body.dataset.sign = word;
+  };
 const rect =
   (colour: string, x: number, y: number, w: number, h: number): Paint =>
   (ctx) => {
@@ -55,6 +64,7 @@ const running = await play(
       chime: { urls: [tune([392, 523], 0.25)] },
     },
     cues: { splash: ({ wait }) => wait(200) },
+    inPictures: ['Harbour'],
     languages: asked.has('tongues')
       ? [
           { id: 'en', name: 'English' },
@@ -62,11 +72,15 @@ const running = await play(
             id: 'fi',
             name: 'suomi',
             texts: {
+              // The words have the forms that the gaps ask for.
+              'the pilot': { name: 'luotsi', from: 'luotsilta' },
+              'the lamp': { name: 'lamppu', first: 'Lamppu' },
               'the pilot|pilot|a pilot': 'luotsi',
               '*Pilot. Signed for one lamp.*': '*Luotsi. Kuitannut yhden lampun.*',
-              '{who} took {what}.': '{what} on poissa, ja sen vei {who}.',
+              '{who} took {what}.': '{what:first} hävisi {who:from}.',
               'It says: <sea> <door>. And below it: <sun>.': 'Siinä lukee: <sea> <door>. Ja alla: <sun>.',
               sea: 'meri',
+              Harbour: 'Satama',
             },
           },
         ]
@@ -75,14 +89,15 @@ const running = await play(
       {
         look: plainLook(),
         load: async () => {},
-        paint: ({ flags }) => ({
-          key: `${flags.falls} ${flags.gate}`,
+        paint: ({ flags }, _, { language, say }) => ({
+          key: `${flags.falls} ${flags.gate} ${language}`,
           passes: {
             picture: [
               rect('#22303a', 0, 0, 1920, 760),
               rect('#1a2a3a', 0, 760, 1920, 320),
               ...places.map(({ x, y, w, h }) => rect('#4a5a64', x, y, w, h)),
               ...(flags.falls ? [rect('#1a2a3a', 960, 480, 260, 200)] : []),
+              ...(asked.has('tongues') ? [sign(say('Harbour'))] : []),
             ],
           },
         }),

@@ -1,11 +1,13 @@
 import type { Move, Pose } from '../engine/core/puppet';
 import type { Art } from '../engine/play';
 import type { DrawnPuppet } from '../engine/view/figures';
+import type { Picture } from '../engine/view/look';
 import { type Cut, iconsOf, painted } from '../engine/view/painted';
 import { game } from '../game/game';
 import type { Facts, State } from '../game/state';
 import { figures } from './figures';
 import full from './full.json';
+import { letters } from './sign';
 
 const cut = full as unknown as Cut;
 const folder = `${import.meta.env.BASE_URL}art/full/`;
@@ -102,15 +104,35 @@ function isSeen(state: State, thing: string): boolean {
   switch (thing) {
     case 'pot':
       return flags.fed;
+    case 'banner':
+      return state.variant === 'night';
     default:
       return false;
   }
 }
 
+/** The sign of the last night, with its words in the language of the player. */
+const signed = new Map<string, Picture>();
+
 let people: Record<string, DrawnPuppet> | undefined;
 export const arts: Art<Facts>[] = [
   {
     ...watercolour,
+    paint: (state, changes, spoken) => {
+      const picture = watercolour.paint(state, changes, spoken);
+      if (!picture || !isSeen(state, 'banner')) return picture;
+      const key = `${picture.key} ${spoken.language}`;
+      const known = signed.get(key);
+      if (known) return known;
+      const [first = []] = Object.values(picture.passes);
+      const made = {
+        ...picture,
+        key,
+        passes: { ...picture.passes, picture: [...first, letters(spoken.say)] },
+      };
+      signed.set(key, made);
+      return made;
+    },
     puppets: () => {
       if (people) return people;
       const all = watercolour.puppets?.() ?? {};

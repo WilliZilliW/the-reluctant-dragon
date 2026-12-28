@@ -1,9 +1,11 @@
 import type { Floor } from '../engine/core/walk';
 import type { Goal, Presentation } from '../engine/play';
+import { FI } from '../engine/view/words-fi';
 import { arranged, crossed, type Facts, type State } from '../game/state';
 import { bodies, cast, colours } from './cast';
 import { cues } from './cues';
 import { arts, icons } from './looks';
+import { SIGN } from './sign';
 
 /**
  * Everybody stands high up in the picture, so that no face is behind the answers, which reach up to y 548 in the smallest
@@ -79,6 +81,12 @@ export const presentation: Presentation<Facts> = {
   icons,
   title: 'The Reluctant Dragon',
   tagline: 'After the story by Kenneth Grahame',
+  languages: [
+    { id: 'en', name: 'English' },
+    { id: 'fi', name: 'Suomi', words: FI, texts: async () => (await import('../texts/fi')).texts },
+  ],
+  inPictures: SIGN,
+  answersBeside: true,
   bodies,
   colours,
   hero: 'boy',

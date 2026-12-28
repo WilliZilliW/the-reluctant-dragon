@@ -73,7 +73,7 @@ export const nightStreet: Hotspot[] = [
     verbs: {
       look: (turn) =>
         turn.say(
-          'He’s asleep right across the road, from the pump to the church wall. He’s smiling. There’s gravy on him.',
+          'He’s asleep right across the road, from the trough to the church wall. He’s smiling. There’s gravy on him.',
         ),
     },
   },

@@ -301,8 +301,8 @@ export const village: Hotspot[] = [
     id: 'hens',
     view: 'village',
     when: daytime,
-    area: box(700, 735, 340, 100),
-    stand: { x: 660, y: 795, face: 'right' },
+    area: box(680, 666, 380, 98),
+    stand: { x: 630, y: 768, face: 'right' },
     label: 'hens',
     kind: 'look',
     click: (turn) => {

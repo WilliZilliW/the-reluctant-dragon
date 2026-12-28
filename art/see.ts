@@ -7,6 +7,7 @@ import { game } from '../src/game/game';
 import { type State, start } from '../src/game/state';
 import { bodies, cast, colours } from '../src/show/cast';
 import { figures } from '../src/show/figures';
+import { letters } from '../src/show/sign';
 import { plan } from './plan';
 
 /** Pages to look at while one draws. `art/see.mjs` opens them and writes a picture. */
@@ -33,6 +34,10 @@ async function see(name: string, ...how: string[]): Promise<string> {
     ctx.save();
     paint(ctx);
     ctx.restore();
+  }
+  if (things.includes('banner')) {
+    const { texts } = await import('../src/texts/fi');
+    letters((text) => (how.includes('finnish') ? String(texts[text]) : text))(ctx);
   }
   const view = name.split('-')[0] as string;
   const part = Number(value('part') ?? 1);

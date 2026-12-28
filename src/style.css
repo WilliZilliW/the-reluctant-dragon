@@ -12,27 +12,3 @@
   inset: 0;
   pointer-events: none;
 }
-
-/* The second button of the last page is lower than 44 pixels in the engine. */
-.ending-panel .stay {
-  min-height: max(44px, calc(83 * var(--u)));
-}
-
-/*
- * Nothing lies over a face. The faces on the hill are above y 548, and answers that stand below each other would reach
- * higher than that in the smallest window. From three on they stand in two columns, and the line above them is wider.
- */
-.captions .options:has(> :nth-child(3)) {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: calc(1500 * var(--u));
-  max-width: 100%;
-}
-
-.captions .options:has(> :nth-child(3)) button {
-  max-width: none;
-}
-
-.captions .line:not(.apart) {
-  max-width: calc(1300 * var(--u));
-}

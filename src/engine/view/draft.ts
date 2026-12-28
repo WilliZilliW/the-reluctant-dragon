@@ -3,7 +3,7 @@ import { person } from '../core/person';
 import { hotspotsFor } from '../core/rules';
 import type { Area, Flags, GameDef, GameState, HotspotDef, Text } from '../core/types';
 import type { Floor } from '../core/walk';
-import type { Art, Presentation } from '../play';
+import type { Art, Presentation, Spoken } from '../play';
 import { chance, colour, draftIcon } from './draft-icon';
 import type { Cast, DrawnPuppet } from './figures';
 import type { Icon } from './inventory-bar';
@@ -25,7 +25,7 @@ type Known<F extends Flags> = Readonly<GameState<F>>;
 
 /** A look that has a picture for every place. */
 export type WholeArt<F extends Flags> = Omit<Art<F>, 'paint'> & {
-  paint: (state: Known<F>, changes?: Record<string, string | number>) => Picture;
+  paint: (state: Known<F>, changes: Record<string, string | number> | undefined, spoken: Spoken) => Picture;
 };
 
 export type WholePresentation<F extends Flags> = Omit<Presentation<F>, 'arts'> & { arts: WholeArt<F>[] };
@@ -171,10 +171,11 @@ export function draftPlace<F extends Flags>(
   state: Known<F>,
   floor: Floor | undefined,
   pass: string,
+  say: (text: string) => string = (same) => same,
 ): Picture {
   const things = hotspotsFor(def, state)
     .filter(({ on, kind }) => on === undefined && kind !== 'back')
-    .map((thing) => ({ thing, label: said(thing.label, state), box: round(thing.area) }))
+    .map((thing) => ({ thing, label: say(said(thing.label, state)), box: round(thing.area) }))
     // What is large is behind what is small.
     .sort((a, b) => b.box.w * b.box.h - a.box.w * a.box.h);
   const w = Math.max(
@@ -223,9 +224,9 @@ export function filledIn<F extends Flags>(
   drafts: Drafts,
 ): WholePresentation<F> {
   const floorOf = (state: Known<F>) => show.floor?.(state);
-  const place = (state: Known<F>, pass: string): Picture => {
+  const place = (state: Known<F>, pass: string, say?: (text: string) => string): Picture => {
     drafts.add(`place ${state.view}`);
-    return draftPlace(def, state, floorOf(state), pass);
+    return draftPlace(def, state, floorOf(state), pass, say);
   };
   const made = new Map<string, DrawnPuppet>();
   const own: Art<F>[] = show.arts ?? [
@@ -243,10 +244,10 @@ export function filledIn<F extends Flags>(
         await art.load(state, progress);
         met = state;
       },
-      paint: (state, changes) => {
+      paint: (state, changes, spoken) => {
         // Somebody may join the others without anything being loaded.
         met = state;
-        return art.paint(state, changes) ?? place(state, pass);
+        return art.paint(state, changes, spoken) ?? place(state, pass, spoken.say);
       },
       puppets: () => {
         const drawn = art.puppets?.();

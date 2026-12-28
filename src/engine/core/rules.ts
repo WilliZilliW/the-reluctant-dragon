@@ -55,6 +55,8 @@ import type {
 export interface Result<F extends Flags> {
   state: GameState<F>;
   effects: Effect<F>[];
+  /** What `vary` would say another time. For whoever collects or reads all texts. */
+  others?: Line[];
 }
 
 /** `level` is one of the `levels` of the game. The first one without this. */
@@ -401,6 +403,37 @@ function inVain<F extends Flags>(
       if (gapsNow(puzzle, at).wrong > 0) return [at];
     }
   return [];
+}
+
+/**
+ * Every single wrong word in every gap of the puzzle that is open, and then two gaps that are wrong, three, and so on.
+ * Each may have a reply of its own.
+ * They are no `possibleActions`, because each leaves the puzzle standing in another way, and nothing depends on that.
+ */
+export function wrongFillings<F extends Flags>(def: GameDef<F>, state: Readonly<GameState<F>>): Action[] {
+  const puzzle = state.puzzle === null ? undefined : def.puzzles?.[state.puzzle];
+  if (!puzzle || !('gaps' in puzzle) || !puzzle.wrong || state.puzzles[state.puzzle as string]?.done)
+    return [];
+  const words = wordsFor(puzzle, def.notes, state);
+  const gaps = Object.keys(puzzle.answer);
+  const right = (solutionOf(puzzle, state) ?? {}) as Filled;
+  const type = isTried(puzzle) ? 'try' : 'arrange';
+  const isWrong = (gap: string, word: string) => ![puzzle.answer[gap] ?? []].flat().includes(word);
+  const single = gaps.flatMap((gap) =>
+    words.map(
+      (word): Filled => ({
+        ...Object.fromEntries(gaps.map((one) => [one, right[one] ?? word])),
+        [gap]: word,
+      }),
+    ),
+  );
+  const several = gaps.map((_, n): Filled => {
+    const filled = gaps.map((gap, i) => [gap, i > n ? right[gap] : words.find((one) => isWrong(gap, one))]);
+    return Object.fromEntries(filled.filter(([, word]) => word !== undefined));
+  });
+  return [...single, ...several]
+    .filter((at) => gapsNow(puzzle, at).wrong > 0)
+    .map((at): Action => ({ type, at }));
 }
 
 /** A tune that leads nowhere, to hear the reply. */
@@ -929,6 +962,7 @@ export function drawn(id: string, count: number, of: number): number {
 class TurnRunner<F extends Flags> implements Turn<F> {
   private current: GameState<F>;
   private effects: Effect<F>[] = [];
+  private readonly others: Line[] = [];
   /** True when the screen does not show the current state yet. */
   private stale = false;
   /** The place that has been come to in this turn, and where from. What happens there is still to come. */
@@ -1256,6 +1290,9 @@ class TurnRunner<F extends Flags> implements Turn<F> {
     const at = { stay: Math.min(count, replies.length - 1), again: count % replies.length }[after as 'stay'];
     const reply = replies[at ?? drawn(id, count, replies.length)];
     this.current.counts[id] = count + 1;
+    for (const other of replies)
+      if (other !== reply)
+        for (const line of [other].flat()) this.others.push(typeof line === 'string' ? { text: line } : line);
     if (reply !== undefined) this.say(...(Array.isArray(reply) ? reply : [reply]));
   }
 
@@ -1381,7 +1418,7 @@ class TurnRunner<F extends Flags> implements Turn<F> {
       for (const { text } of talkOptions(this.def, this.current))
         this.sees(...signsIn(this.def, textOf(text, this.current)));
     this.show();
-    return { state: clone(this.current), effects: this.effects };
+    return { state: clone(this.current), effects: this.effects, others: this.others };
   }
 
   private show(): void {

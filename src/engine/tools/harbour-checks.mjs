@@ -403,6 +403,29 @@ export const harbourChecks = (folder) => ({
       await game.run('[...document.querySelectorAll(".story p:first-child .gap")].map((e) => e.dataset.gap)'),
       ['what', 'who'],
     );
+    // A word that is found takes the form that its gap asks for, and is called by its name among the others.
+    await game.run('running.jump({ ...running.state, notes: ["pilot", "lamp"] })');
+    await game.until('document.querySelectorAll(".bank .word").length === 2 && !running.busy');
+    for (const [one, gap] of [
+      ['pilot', 'who'],
+      ['lamp', 'what'],
+    ]) {
+      await game.tap(`.bank [data-word="${one}"]`);
+      await game.tap(`.story [data-gap="${gap}"]`);
+    }
+    await game.until('document.querySelectorAll(".story .gap.filled").length === 2');
+    assert.equal(
+      await game.run('document.querySelector(".story p:first-child").textContent'),
+      'Lamppu hävisi luotsilta.',
+    );
+    assert.deepEqual(await texts(game, '.bank .word'), ['luotsi', 'lamppu']);
+    assert.match(
+      await game.run('document.querySelector(\'.story [data-gap="who"]\').getAttribute("aria-label")'),
+      /luotsilta/,
+    );
+    await game.shot(`${folder}/harbour-forms.png`);
+    // A sign that is drawn into the picture is drawn anew.
+    assert.equal(await game.run('document.body.dataset.sign'), 'Satama');
   },
   async 'a witness is caught with what is known'(game) {
     await begin(game, { notes: ['mara', 'wet', 'tide'] });

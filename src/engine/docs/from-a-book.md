@@ -246,17 +246,20 @@ Then let **somebody who has not written it** read it: another session with only 
 
 Only when the maker wants one, and after the texts are finished: every line that changes afterwards is translated twice.
 
-1. `npm run texts -- fi` writes `src/texts/fi.ts` with every text of the game: what is said about one thing stands together, with the name of whoever says it, then names, pages and hints, then what is on the title and in the journal. Run it again whenever the game has changed. What is translated stays, and above a changed text stands how it was.
-2. Give it to the game: `languages` in `Presentation`, the language of the game first. `texts: async () => (await import('../texts/fi')).texts` loads the table only for those who read it. `words: FI` out of `view/words-fi.ts` is the engine in Finnish. In a language that has no such file yet all of `view/words.ts` is translated, and put into the engine for the next game.
-3. Write it anew, and do not translate word for word. How each person speaks (step 1 above) holds in every language: a joke that lives on a word gets another joke in the same place, a rhyme gets a rhyme. A hint must still say what the picture and the puzzle say: look at the puzzle first when it is about words.
-4. A name that stands inside other sentences gets the forms that they need: `{ name: 'lamppu', all: 'lampulle' }` with `{item:all}`. `phrase` in the texts of the game makes that possible. A sentence that is glued together from pieces can not be translated ([W3C](https://www.w3.org/International/articles/composite-messages/)).
-5. No word that matters is painted into a picture. A sign that has to be read is a text on top of it, or `shows` of a page tells what it says.
-6. `npm run texts -- fi --check` has to be silent, and a test of the game keeps it so. Then play the game through in that language and look at every place: a word of ten letters may need three times the room ([W3C](https://www.w3.org/International/articles/article-text-size)).
-7. Somebody who speaks the language as their own reads it before it is called done.
+1. **Has the book been translated into that language?** Then make use of it. Vili asked for this on 28 December 2026. How far one may go is a question of its rights, and not of taste. Look in the library catalogues of the country and in its Wikipedia, and write down translator, year and rights in `docs/book.md`, with the source. A translation has rights of its own, which last as long after the death of the translator as those of a book after its author.
+   - *The rights have run out:* take what is good in it: the title, the names, sayings, the tone, whole passages that the game quotes. It is a source like any other and goes into `CREDITS.md`. Old spelling and old words are made new only where a player would stumble.
+   - *They have not:* what the readers know the book by is still used, the title and the names of the people and places in it. No sentences, and nothing that only this translator has thought of.
+   - *Nobody has the text at hand, or there is none:* the established title, and the rest is your own.
+2. `npm run texts -- fi` writes `src/texts/fi.ts` with every text of the game: what is said about one thing stands together, with the name of whoever says it, then names, pages and hints, then what is on the title and in the journal. Run it again whenever the game has changed. What is translated stays, and above a changed text stands how it was.
+3. Give it to the game: `languages` in `Presentation`, the language of the game first. `texts: async () => (await import('../texts/fi')).texts` loads the table only for those who read it. `words: FI` out of `view/words-fi.ts` is the engine in Finnish. What the game itself says in another way, its own `words`, is in the table and wins over those. In a language that has no such file yet all of `view/words.ts` is translated, and put into the engine for the next game.
+4. Write it anew, and do not translate word for word. How each person speaks (step 1 above) holds in every language: a joke that lives on a word gets another joke in the same place, a rhyme gets a rhyme. A hint must still say what the picture and the puzzle say: look at the puzzle first when it is about words.
+5. A name that stands inside other sentences gets the forms that they need: `{ name: 'lamppu', all: 'lampulle' }` with `{item:all}`. `phrase` in the texts of the game makes that possible. A sentence that is glued together from pieces can not be translated ([W3C](https://www.w3.org/International/articles/composite-messages/)).
+   A story with gaps works the same way: in the translated line `{lies:ine}` asks for that form of whatever is put there.
+6. No word that matters is painted into a picture by a painter. A sign that has to be read is drawn on top of it: `paint` of a look gets `language` and `say` for that, and `inPictures` tells the tool which words they are. Or `shows` of a page tells what it says.
+7. `npm run texts -- fi --check` has to be silent, and a test of the game keeps it so. Then play the game through in that language, `LANGUAGE=fi npm run playtest`, and look at the picture of every place: a word of ten letters may need three times the room ([W3C](https://www.w3.org/International/articles/article-text-size)).
+8. Somebody who speaks the language as their own reads it before it is called done.
 
 A dialect, plain words for whoever finds long sentences hard, or the language of another country is a language with `like`: only what is different is written, and the rest comes from the one that it names.
-
-**Rights:** an old translation of the book belongs to whoever translated it, for as long as the book to its author. Write your own.
 
 ## G2. The maker plays it
 

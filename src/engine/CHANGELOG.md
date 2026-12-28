@@ -61,6 +61,7 @@ What a player of an older game can notice: a click on nothing is answered with a
 - New: a question of a conversation needs no lines. `turn.talk` then gives the player a choice in the middle of anything.
 - New: `saysAnswers` lets the hero say aloud what was chosen, and `givesOnlyAnswer` gives the only answer that is left by itself.
 - New: a whole scene can be skipped. Everything in it still happens, and it can be read afterwards.
+- New: `answersBeside` in `Presentation` puts three answers and more into two columns, so that they cover no faces.
 - New: `textAt` in `Presentation` puts the lines into a box, over the head of whoever speaks, at the bottom, or shows only pictures. `speakers` gives colours and portraits, also for every mood.
 
 ### Things to read and to earn
@@ -86,7 +87,10 @@ What a player of an older game can notice: a click on nothing is answered with a
 - New: `languages`. A text of the game is its own key in the table of a language. A name can have forms, and `phrase` puts names and numbers into a sentence so that every language bends them in its own way. The language changes in the middle of the game, and what is written from right to left stands that way.
 - New: `like` of a language, for a dialect, plain words, or the same language in two countries. Such a variant needs only what is different in it, in its words and in its table.
 - New: `view/words-fi.ts` has every word of the engine in Finnish, for `words` of a language.
-- New: `tools/texts.mjs` collects every text of a game into the table of a language, in the order in which it belongs together and with who says it and where. What is translated stays when it is run again, a text that has changed shows how it was, and `--check` tells what is missing. What is empty in a table is shown in the language of the game.
+- New: `tools/texts.mjs` collects every text of a game into the table of a language, in the order in which it belongs together and with who says it and where. What is translated stays when it is run again, a text that has changed shows how it was, and `--check` tells what is missing. `LANGUAGE=fi` in front of the play-through or `try` plays the game in that language. What is empty in a table is shown in the language of the game.
+- New: a gap in a story can ask for a form of the word that is put there, `{lies:in}` in the line of the table.
+- New: `paint` of a look gets the language of the player, for words that are drawn into a picture, and is asked again when the language changes. A test that calls `paint` itself has to give it all three: the state, the changes and `{ language, say }`. `inPictures` in `Presentation` has those words, for the tool. The places that the engine draws itself have their names in the language of the player.
+- New: `explore` and `review` also hear what `turn.vary` says another time, and the reply to each single wrong word in a story with gaps. `each` gets the former as `others`. So `review` can find texts that are too long or said twice where it was silent before.
 - New: whoever writes what to do can use any form of a name that the table has.
 - New: `textsOf` and `untranslated` tell what is missing from a table. A `*`, a new line or a sign that is lost in a translation is told as well.
 - New: `running.pretend` shows every text in strange letters and longer than it is, to find what does not fit.

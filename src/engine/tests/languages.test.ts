@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { formsOf, gapsIn, type Texts, wordsOf } from '../core/phrase';
+import { review } from '../core/review';
 import { newGame } from '../core/rules';
 import { scriptOf, tableOf, untranslated } from '../core/texts';
 import { understand } from '../core/typed';
+import type { GameDef } from '../core/types';
 import { type Language, Tongue } from '../view/tongue';
 import { WORDS, type Words } from '../view/words';
 import { FI } from '../view/words-fi';
@@ -47,6 +49,23 @@ describe('a variant of a language', () => {
       'Poies',
       'Asetukset',
       'Off we go',
+    ]);
+  });
+
+  it('keeps the way in which the game says something, when that is translated', async () => {
+    const own = { firstHint: 'Ask the parrot', answer: 'Shake the parrot' };
+    const fi: Language = {
+      id: 'fi',
+      name: 'Suomi',
+      words: FI,
+      texts: { 'Ask the parrot': 'Kysy papukaijalta', 'Shake the parrot': '' },
+    };
+    const tongue = new Tongue(own, [{ id: 'en', name: 'English' }, fi]);
+    await tongue.use(fi);
+    expect([tongue.word('firstHint'), tongue.word('answer'), tongue.word('nextHint')]).toEqual([
+      'Kysy papukaijalta',
+      FI.answer,
+      FI.nextHint,
     ]);
   });
 
@@ -114,6 +133,89 @@ describe('a table that is not finished', () => {
     expect(gapsIn({ 'one\ntwo': 'yksi\nkaksi' }, ['one\ntwo'])).toEqual([]);
     expect(gapsIn({ 'one\ntwo': 'yksi kaksi' }, ['one\ntwo'])).toHaveLength(1);
     expect(gapsIn({ 'Look: <sun>': 'Katso' }, ['Look: <sun>'])).toHaveLength(1);
+  });
+});
+
+describe('what is heard only sometimes', () => {
+  type Few = { asked: boolean };
+  const small: GameDef<Few> = {
+    id: 'small',
+    version: 1,
+    start: () => ({ view: 'room', variant: '', flags: { asked: false }, items: [] }),
+    opening: (turn) => turn.say('It begins.'),
+    items: {},
+    notes: {
+      hay: { label: 'hay', kind: 'words' },
+      rain: { label: 'rain', kind: 'words' },
+    },
+    puzzles: {
+      verse: {
+        title: 'A verse',
+        story: ['I lie in {bed}.'],
+        gaps: { bed: { label: 'what one lies in', kinds: ['words'] } },
+        answer: { bed: 'hay' },
+        tries: 'Read it',
+        wrong: (turn, _, at) =>
+          turn.say((at as { bed?: string }).bed === 'rain' ? 'In the rain? No.' : 'There is a gap in it.'),
+        solved: (turn) => turn.set({ asked: true }),
+      },
+    },
+    hotspots: [
+      {
+        id: 'dog',
+        view: 'room',
+        label: 'dog',
+        kind: 'look',
+        area: { x: 0, y: 0, w: 100, h: 100 },
+        click: (turn) =>
+          turn.vary('dog', ['Woof.', { speaker: 'Dog', text: 'Woof, I said.' }, ['A yawn.', 'A long one.']]),
+      },
+      {
+        id: 'book',
+        view: 'room',
+        label: 'book',
+        kind: 'act',
+        area: { x: 200, y: 0, w: 100, h: 100 },
+        when: ({ flags }) => !flags.asked,
+        click: (turn) => {
+          turn.note('hay', 'rain');
+          turn.puzzle('verse');
+        },
+      },
+    ],
+    hints: [],
+    useAnything: (turn) => turn.say('No.'),
+    over: ({ flags }) => flags.asked,
+  };
+  const { entries, needed } = scriptOf(small);
+  const texts = entries.map(({ text }) => text);
+
+  it('is in the script as well', () => {
+    for (const text of ['It begins.', 'Woof.', 'Woof, I said.', 'A yawn.', 'A long one.', 'Dog'])
+      expect(texts).toContain(text);
+    for (const text of ['In the rain? No.', 'There is a gap in it.', 'I lie in {bed}.'])
+      expect(texts).toContain(text);
+    expect(entries.find(({ text }) => text === 'Woof, I said.')).toMatchObject({
+      at: 'room, dog',
+      who: 'Dog',
+    });
+  });
+
+  it('is heard by the review', () => {
+    expect(review(small, undefined, { longest: 12 }).long.join()).toContain('Woof, I said.');
+  });
+
+  it('has the forms of the words that a gap asks for checked', () => {
+    const table: Texts = Object.fromEntries(texts.map((text) => [text, text.toUpperCase()]));
+    const but = (more: Texts) =>
+      untranslated({ ...table, 'I lie in {bed}.': 'Makaan {bed:ine}.', ...more }, needed);
+    const [hay, rain] = [
+      { name: 'heinät', ine: 'heinissä' },
+      { name: 'sade', ine: 'sateessa' },
+    ];
+    expect(but({ hay, rain })).toEqual([]);
+    expect(but({ hay, rain: 'sade' })).toEqual(['no form "ine": rain']);
+    expect(but({ hay, rain, 'I lie in {bed}.': 'Makaan.' })).toEqual(['{bed} is lost: I lie in {bed}.']);
   });
 });
 

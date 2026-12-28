@@ -1,6 +1,6 @@
 import { wordsOf } from './phrase';
-import { newGame, perform, possibleActions, rewardsIn } from './rules';
-import type { Action, Effect, Flags, GameDef, GameState } from './types';
+import { newGame, perform, possibleActions, rewardsIn, wrongFillings } from './rules';
+import type { Action, Effect, Flags, GameDef, GameState, Line } from './types';
 
 /** One thing that can be done in a state, and where it leads: a place in the list of visited states. */
 export interface Way {
@@ -52,8 +52,14 @@ export interface ExploreOptions<F extends Flags> {
   aside?: string[];
   /** What is not tried, such as `({ type }) => type === 'pass'` for a way on which every puzzle is solved. */
   leave?: (action: Action) => boolean;
-  /** Is told of everything that is tried, and what came of it. */
-  each?: (before: GameState<F>, action: Action, effects: Effect<F>[], after: GameState<F>) => void;
+  /** Is told of everything that is tried, and what came of it. `others` is what varied replies say another time. */
+  each?: (
+    before: GameState<F>,
+    action: Action,
+    effects: Effect<F>[],
+    after: GameState<F>,
+    others: Line[],
+  ) => void;
 }
 
 interface Visit<F extends Flags> {
@@ -90,13 +96,15 @@ export function explore<F extends Flags>(
   const silent: Exploration<F>['silent'] = [];
   let actions = 0;
 
-  const note = (effects: Effect<F>[]) => {
+  const say = ({ apart, text, speaker }: Line) => {
+    (apart ? events : spoken).add(wordsOf(text));
+    texts.add(text);
+    if (speaker !== undefined) texts.add(speaker);
+  };
+  const note = ({ effects, others = [] }: { effects: Effect<F>[]; others?: Line[] }) => {
+    for (const line of others) say(line);
     for (const e of effects) {
-      if (e.type === 'say') {
-        (e.line.apart ? events : spoken).add(wordsOf(e.line.text));
-        texts.add(e.line.text);
-        if (e.line.speaker !== undefined) texts.add(e.line.speaker);
-      }
+      if (e.type === 'say') say(e.line);
       if (e.type === 'read') papers.add(e.paper);
       if (e.type === 'cue') cues.add(e.name);
     }
@@ -118,10 +126,12 @@ export function explore<F extends Flags>(
     return key;
   };
 
-  for (const { state, effects } of starts) {
-    note(effects);
-    add(state);
+  for (const start of starts) {
+    note(start);
+    add(start.state);
   }
+  /** Wrong words in gaps that have been tried. They are only heard, and lead nowhere. */
+  const misfits = new Set<string>();
   for (let i = 0; i < queue.length; i++) {
     const key = queue[i] as string;
     const visit = visits.get(key) as Visit<F>;
@@ -134,8 +144,8 @@ export function explore<F extends Flags>(
         const before = state;
         const result = perform(def, before, action);
         if (isSilent(before, result)) silent.push({ state: before, action });
-        note(result.effects);
-        each?.(before, action, result.effects, result.state);
+        note(result);
+        each?.(before, action, result.effects, result.state, result.others ?? []);
         const to = add(result.state, { key, action, times });
         if (!visit.next.has(to)) visit.next.set(to, action);
         state = result.state;
@@ -143,6 +153,14 @@ export function explore<F extends Flags>(
         if (!before.puzzle || triesOf(state, before.puzzle) <= triesOf(before, before.puzzle)) break;
         if (state.puzzle !== before.puzzle) break;
       }
+    }
+    for (const action of wrongFillings(def, visit.state)) {
+      const filling = `${visit.state.puzzle} ${JSON.stringify(action)}`;
+      if (misfits.has(filling)) continue;
+      misfits.add(filling);
+      const result = perform(def, visit.state, action);
+      note(result);
+      each?.(visit.state, action, result.effects, result.state, result.others ?? []);
     }
   }
 

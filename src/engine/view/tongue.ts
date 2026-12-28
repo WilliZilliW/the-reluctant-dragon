@@ -98,6 +98,11 @@ export class Tongue {
     this.id = id;
     this.texts = Object.assign({}, ...tables.map(said));
     this.words = Object.assign({}, WORDS, this.own, ...all.map(({ words }) => words));
+    // What the game says in its own way is said so in every language in which it has been translated.
+    for (const key of Object.keys(this.own) as (keyof Words)[]) {
+      const own = this.own[key];
+      if (own && this.texts[own]) this.words[key] = own;
+    }
   }
 
   /** The language, the one that it is a variant of, and so on. */
@@ -128,6 +133,13 @@ export class Tongue {
   /** A text of the game, as it is shown. */
   readonly say = (text: string): string => {
     const shown = wordsOf(text, this.texts, this.id);
+    return this.pretended ? pretend(shown) : shown;
+  };
+
+  /** A name in the form that a place in a sentence needs. Without it, as it is. */
+  readonly form = (name: string, form?: string): string => {
+    const found = this.texts[name];
+    const shown = (form && typeof found === 'object' && found[form]) || wordsOf(name, this.texts, this.id);
     return this.pretended ? pretend(shown) : shown;
   };
 

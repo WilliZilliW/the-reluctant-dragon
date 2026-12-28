@@ -15,7 +15,7 @@ import { handsOf } from './hands.mjs';
  * The address is a whole one, such as that of the published game, or the path of a page of this folder.
  * The module exports the game as `game`, or as whatever stands after a `#`. The end of the story is `over` of the game.
  * `BEGIN` is the name of a situation to begin from, `LIMIT` how many states are looked at to find the way, `SIZE` the size
- * of the window, `1024x576` for the smallest. `CHROME` and `SLOW` are as in `browser.mjs`.
+ * of the window, `1024x576` for the smallest, and `LANGUAGE` in which of its languages the game is played. `CHROME` and `SLOW` are as in `browser.mjs`.
  */
 const [name, folder = 'screenshots', address] = process.argv.slice(2);
 if (!name) throw new Error('Which game? node tools/playthrough.mjs src/game/game.ts');
@@ -37,7 +37,9 @@ if (!def) throw new Error(`${file} exports no ${exported}`);
 if (!def.over) throw new Error('Nobody knows where the story ends: the game needs `over`');
 
 const url = new URL(address ?? '', server.resolvedUrls.local[0]).href;
-const game = await openGame(url, { width, height });
+const language = process.env.LANGUAGE;
+const stored = language ? { [`${def.id}.settings`]: { language } } : {};
+const game = await openGame(url, { width, height, stored });
 /** What was not as it should be. */
 const faults = new Set();
 /** What this machine could not do with the mouse, and did by asking the game. */
@@ -114,6 +116,7 @@ let done = 0;
 let last = 'the beginning';
 try {
   await game.until('!!document.querySelector(".title-screen .main:not(:disabled)")');
+  if (language) await game.until(`document.querySelector('.stage').lang === ${q(language)}`);
   await game.shot(`${folder}/000-title.png`);
   await game.begin();
   if (process.env.BEGIN) await game.run(`running.jump(${q(situation(def, process.env.BEGIN))})`);

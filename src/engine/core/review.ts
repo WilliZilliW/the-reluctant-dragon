@@ -5,7 +5,7 @@ import { type Heard, type Length, lengthOf } from './length';
 import { conclusionOf, inNotebook, topicOf } from './notes';
 import { wordsOf } from './phrase';
 import { clocksFor, hotspotsFor, newGame, regionsFor } from './rules';
-import type { Action, Conclusion, Effect, Flags, GameDef, GameState } from './types';
+import type { Action, Conclusion, Flags, GameDef, GameState } from './types';
 
 /**
  * Reads a whole game and tells what a person would have to play for days to notice. What is certainly wrong is among the
@@ -144,7 +144,7 @@ export function review<F extends Flags>(
   const ran = { clocks: new Set<string>(), actions: new Set<string>() };
   const got = { items: new Set<string>(), notes: new Set<string>(), signs: new Set<string>() };
   const puzzles = { open: new Set<string>(), done: new Set<string>() };
-  const each = (before: GameState<F>, action: Action, effects: Effect<F>[], after: GameState<F>) => {
+  const each: ExploreOptions<F>['each'] = (before, action, effects, after, others) => {
     // A reply that everything gets is no use of the thing. In a talk the picture changes also without any.
     const isChanged = () => keyOf(before) !== keyOf(after);
     if (action.type === 'present') {
@@ -160,9 +160,8 @@ export function review<F extends Flags>(
     const key = `${kind}: ${what}`;
     const { said } = replies.get(key) ?? { said: new Set<string>() };
     replies.set(key, { kind, said });
-    for (const e of effects) {
-      if (e.type !== 'say') continue;
-      const text = wordsOf(e.line.text);
+    for (const line of [...effects.flatMap((e) => (e.type === 'say' ? [e.line] : [])), ...others]) {
+      const text = wordsOf(line.text);
       said.add(text);
       heard.set(text, (heard.get(text) ?? new Set()).add(key));
     }

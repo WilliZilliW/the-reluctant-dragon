@@ -1,6 +1,7 @@
 import { explore } from './explore';
-import { gapsIn, keysOf, type Texts } from './phrase';
-import { hotspotsFor, pagesOf, talkOptions } from './rules';
+import { gapsIn, keysOf, phrase, type Texts } from './phrase';
+import { GAP } from './puzzle';
+import { hotspotsFor, newGame, pagesOf, talkOptions } from './rules';
 import type { Action, Flags, GameDef, GameState, Text } from './types';
 
 /**
@@ -96,6 +97,7 @@ export interface Shown<F extends Flags> {
   recap?: (state: Readonly<GameState<F>>) => string | string[];
   ending?: (state: Readonly<GameState<F>>) => { title?: string; text?: string | string[]; shows?: string };
   credits?: { heading?: string; lines: string[] }[];
+  inPictures?: string[];
 }
 
 /** One text of the game, and what whoever translates it has to know. */
@@ -136,14 +138,19 @@ export function scriptOf<F extends Flags>(def: GameDef<F>, show?: Shown<F>, limi
 
   // What is said, by the place and the thing with which it began.
   const said = new Map<string, [text: string, who?: string][]>();
+  for (const level of def.levels ? Object.keys(def.levels) : [undefined]) {
+    const { effects, others = [] } = newGame(def, level);
+    for (const line of [...effects.flatMap((e) => (e.type === 'say' ? [e.line] : [])), ...others])
+      add('the beginning', line.text, line.speaker);
+  }
   const { visited } = explore(def, undefined, {
     ...(limit !== undefined && { limit }),
-    each: (before, action, effects) => {
+    each: (before, action, effects, _after, others) => {
       const at = placeOf(before, action);
       const lines = said.get(at) ?? [];
       said.set(at, lines);
-      for (const effect of effects)
-        if (effect.type === 'say') lines.push([effect.line.text, effect.line.speaker]);
+      for (const line of [...effects.flatMap((e) => (e.type === 'say' ? [e.line] : [])), ...others])
+        lines.push([line.text, line.speaker]);
     },
   });
   const answers = new Set<string>();
@@ -164,6 +171,7 @@ export function scriptOf<F extends Flags>(def: GameDef<F>, show?: Shown<F>, limi
   const speakers = new Set([...said.values()].flat().map(([, who]) => who));
   for (const who of speakers) add('who speaks', who);
   for (const text of textsOf(def, visited)) add('names, pages and hints', text);
+  for (const text of filledStories(def, visited)) needed.add(text);
 
   if (show) {
     for (const state of visited) {
@@ -186,10 +194,39 @@ export function scriptOf<F extends Flags>(def: GameDef<F>, show?: Shown<F>, limi
     if (arts.length > 1) for (const { look } of arts) add('looks', look.name);
     for (const sound of Object.values(sounds)) add('sounds', sound.words);
     for (const text of Object.values(words)) add('words of the engine', text);
+    for (const text of show.inPictures ?? []) add('in pictures', text);
     for (const { heading, lines } of credits)
       for (const text of [heading, ...lines]) add('who made it', text);
   }
   return { entries: [...all.values()], needed };
+}
+
+/**
+ * The stories with gaps, with each of the words in each of the gaps. In another language the gaps can ask for forms, and
+ * then every word that fits needs them, also those that are wrong there.
+ */
+function filledStories<F extends Flags>(def: GameDef<F>, states: Readonly<GameState<F>>[]): Set<string> {
+  const all = new Set<string>();
+  const say = (text: Text<F>, state: Readonly<GameState<F>>) =>
+    typeof text === 'function' ? text(state) : text;
+  for (const state of states) {
+    const puzzle = state.puzzle === null ? undefined : def.puzzles?.[state.puzzle];
+    if (!puzzle || !('gaps' in puzzle) || puzzle.signs) continue;
+    for (const one of puzzle.story ?? []) {
+      const line = say(one, state);
+      const gaps = [...line.matchAll(GAP)].map(([, gap]) => gap as string);
+      const words = gaps.map((gap) =>
+        Object.values(def.notes ?? {})
+          .filter(({ kind = '' }) => puzzle.gaps[gap]?.kinds?.includes(kind) ?? true)
+          .map(({ label }) => say(label, state)),
+      );
+      for (let n = 0; n < Math.max(0, ...words.map(({ length }) => length)); n++)
+        all.add(
+          phrase(line, Object.fromEntries(gaps.map((gap, i) => [gap, words[i]?.[n] ?? words[i]?.[0] ?? '']))),
+        );
+    }
+  }
+  return all;
 }
 
 const viewOf = (at: string): string => at.split(', ')[0] as string;

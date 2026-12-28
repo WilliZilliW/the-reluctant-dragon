@@ -116,6 +116,15 @@ export interface Stage<F extends Flags> {
 
 export type Cue<F extends Flags> = (stage: Stage<F>) => Promise<void> | void;
 
+/**
+ * For words that are drawn into a picture, such as a sign over a door. The `language` belongs into the `key` of such a
+ * picture, so that it is drawn anew when the player takes another one, and the words into `inPictures`.
+ */
+export interface Spoken {
+  language: string;
+  say: (text: string) => string;
+}
+
 export interface Art<F extends Flags> {
   look: Look;
   /** Loads the pictures that this state needs. Asking again costs nothing when they are here. */
@@ -123,7 +132,11 @@ export interface Art<F extends Flags> {
   /** Loads what will be needed later, once the player has begun. */
   ahead?: () => Promise<void>;
   /** A place that has no picture yet gives nothing, and the engine draws it from what can be clicked in it. */
-  paint: (state: Readonly<GameState<F>>, changes?: Record<string, string | number>) => Picture | undefined;
+  paint: (
+    state: Readonly<GameState<F>>,
+    changes: Record<string, string | number> | undefined,
+    spoken: Spoken,
+  ) => Picture | undefined;
   /**
    * How the figures of the cast look here. Asked for every time that pictures have been loaded, so it has to give the
    * same object again if nothing has changed.
@@ -229,6 +242,11 @@ export interface Presentation<F extends Flags> {
   hero?: Text<F>;
   /** Where lines are written. In a box without this. */
   textAt?: TextPlace | ((line: Line, state: Readonly<GameState<F>>) => TextPlace);
+  /**
+   * From three answers on they stand in two columns, so that a long list does not reach up to the faces of those who talk.
+   * Without this each stands below the one before.
+   */
+  answersBeside?: boolean;
   /** Colours and portraits of those who speak, by the names in the lines. That of the hero is ''. */
   speakers?: Record<string, Speaker>;
   /** With `false` no name stands beside the cursor, as in a game without words. Whoever can not see hears them still. */
@@ -262,6 +280,8 @@ export interface Presentation<F extends Flags> {
   words?: Partial<Words>;
   /** The languages of the game. The first one is that in which it is written. */
   languages?: Language[];
+  /** Words that only pictures show. `tools/texts.mjs` puts them into the table of a language with everything else. */
+  inPictures?: string[];
   saves?: Saves<F>;
   /**
    * For a version that others try out. What the player does is written down on their own computer, and they can send it as
@@ -1473,7 +1493,7 @@ class Player<F extends Flags> implements Running<F> {
         settings: this.settings,
         state: this.shown,
         root: this.stage,
-        repaint: (changes, ms) => this.picture.show(this.art.paint(this.shown, changes), ms),
+        repaint: (changes, ms) => this.picture.show(this.paint(this.shown, changes), ms),
         describe: (text) => this.captions.describe(this.tongue.say(text)),
         say: this.tongue.say,
         wait: (ms) => this.wait(ms),
@@ -2107,6 +2127,7 @@ class Player<F extends Flags> implements Running<F> {
     // Text stands above the carried things as soon as they reach it, and above the verbs.
     this.captions.root.classList.toggle('lifted', carried.length > 3);
     this.captions.root.classList.toggle('over-verbs', this.verbBar !== undefined);
+    this.captions.root.classList.toggle('beside', this.show.answersBeside === true);
     this.backButton.hidden = !possibleActions(this.def, state).some(
       (a) => a.type === 'do' && a.name === BACK,
     );
@@ -2283,8 +2304,9 @@ class Player<F extends Flags> implements Running<F> {
 
   // Settings and art
 
-  private paint(state: GameState<F>): Picture {
-    const picture = this.art.paint(state);
+  private paint(state: GameState<F>, changes?: Record<string, string | number>): Picture {
+    const { id: language, say } = this.tongue;
+    const picture = this.art.paint(state, changes, { language, say });
     // Words without a box can not be read on the boxes of a place that has no picture yet.
     this.stage.classList.toggle('drafted', picture.key.startsWith(DRAFT));
     return picture;
@@ -2335,7 +2357,10 @@ class Player<F extends Flags> implements Running<F> {
     document.title = tongue.say(this.show.title);
     this.skipButton.textContent = tongue.word('skipScene');
     for (const write of this.relabel) write();
-    if (this.started && !this.working) this.refresh();
+    if (this.started && !this.working) {
+      this.refresh();
+      this.picture.show(this.paint(this.shown), 0);
+    }
     this.board?.render(this.shown, false, true);
     // The page is made anew, and the player stays on the choice they made.
     const on = document.activeElement?.getAttribute('name');
@@ -2401,7 +2426,7 @@ class Player<F extends Flags> implements Running<F> {
     this.stage.dataset.look = art.look.id;
     for (const write of this.relabel) write();
     this.lookButton.textContent = this.tongue.say(art.look.name);
-    if (this.started) await this.picture.show(art.paint(this.shown), 0);
+    if (this.started) await this.picture.show(this.paint(this.shown), 0);
   }
 
   private async nextArt(): Promise<void> {

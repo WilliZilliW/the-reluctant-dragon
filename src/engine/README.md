@@ -169,11 +169,13 @@ The test theatre, `tests/room/theatre.ts` and `theatre-main.ts`, has a small exa
 | Answers that are there once, or lead back                     | `once`, `stay` and `into` of an answer                                                             |
 | An answer has to come in time                                 | `silence` of a question                                                                            |
 | Words over the head, a portrait, colours, or no words at all  | `textAt` and `speakers` in `Presentation`                                                          |
+| Many answers in two columns, below the faces                  | `answersBeside` in `Presentation`                                                                  |
 | Something to read, with pages                                 | `papers` of the game, and `turn.read`                                                              |
 | Rewards                                                       | `rewards` of the game                                                                              |
 | Music, voices and steps                                       | `music`, `voices` and `steps` in `Presentation`                                                    |
 | Other languages                                               | `languages` in `Presentation`. `phrase` in `core/phrase.ts` puts names and numbers into a sentence |
 | A dialect, plain words, or the same language in two countries | `like` of a language: it needs only what is different                                              |
+| A word that is drawn into a picture                           | `paint` of a look gets `language` and `say`. `inPictures` in `Presentation` has the words          |
 | Places to save in                                             | `saves` in `Presentation`                                                                          |
 | What has happened, for somebody who comes back                | `recap` in `Presentation`                                                                          |
 | A picture or a place of the game behind the opening screen    | `cover` in `Presentation`                                                                          |

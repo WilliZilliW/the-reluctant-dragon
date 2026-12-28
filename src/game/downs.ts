@@ -191,7 +191,7 @@ export const downs: Hotspot[] = [
       lace: (turn) =>
         turn.say(
           'A stone in lace.',
-          happens('St George takes off his hat to it. Then he comes closer, and puts it on again.'),
+          happens('St George bows to it. Then he comes closer, and straightens up again.'),
         ),
       princess: (turn) => {
         turn.drop('princess');

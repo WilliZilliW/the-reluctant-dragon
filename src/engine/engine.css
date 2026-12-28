@@ -1313,6 +1313,21 @@ html:not(.still) .captions .more {
   border: 1px solid rgb(230 220 200 / 25%);
 }
 
+/*
+ * Answers side by side. They stand between what is carried and the buttons, or above both, where there is more room. In a
+ * column at the edge there is none.
+ */
+.captions.beside:not(.in-column) .options:has(> :nth-child(3)) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: calc(1090 * var(--u));
+  max-width: 100%;
+}
+
+.captions.beside:is(.lifted, .over-verbs):not(.in-column) .options:has(> :nth-child(3)) {
+  width: calc(1500 * var(--u));
+}
+
 /* An answer that has been given before. The mark is there for those who do not see the difference in colour. */
 .captions .options button.tried {
   color: var(--dim);

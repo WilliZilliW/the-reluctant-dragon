@@ -24,7 +24,7 @@ import { handsOf } from './hands.mjs';
  * | `shot:open` | a picture, in `screenshots/try-open.png` |
  * | `state`, `wait:500` | what the rules know now, and a pause of so many milliseconds |
  *
- * `SIZE`, `CHROME` and `SLOW` are as in `playthrough.mjs`, and `PAGE` is the path of the page if it is not that of the folder.
+ * `SIZE`, `LANGUAGE`, `CHROME` and `SLOW` are as in `playthrough.mjs`, and `PAGE` is the path of the page if it is not that of the folder.
  */
 const [name, ...steps] = process.argv.slice(2);
 if (!name || steps.length === 0)
@@ -40,7 +40,9 @@ const def = (await server.ssrLoadModule(resolve(file)))[exported];
 if (!def) throw new Error(`${file} exports no ${exported}`);
 
 const url = new URL(process.env.PAGE ?? '', server.resolvedUrls.local[0]).href;
-const game = await openGame(url, { width, height });
+const language = process.env.LANGUAGE;
+const stored = language ? { [`${def.id}.settings`]: { language } } : {};
+const game = await openGame(url, { width, height, stored });
 const { act } = handsOf(game, { width, def, wrong: (fault) => console.log(`  WRONG  ${fault}`) });
 const kinds = {
   click: ([hotspot]) => ({ type: 'click', hotspot }),

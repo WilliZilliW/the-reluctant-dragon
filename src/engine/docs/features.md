@@ -167,6 +167,7 @@ Everything in the first two groups is built. What is still missing has a ✗ or 
 | Somebody mutters in the background | All | ✓ `mutter` in `does` | |
 | Text goes on by itself, or by a click, and a click just after that is not taken twice | A: 15 letters a second, and half a second without clicks | ✓ | |
 | Read again what was said | None of them | ✓ | |
+| Many answers side by side, so that they cover no faces | Not looked up | ✓ `answersBeside` | |
 | Earlier lines stay in sight while one talks | None of them | ✓ `textAt: 'column'` | |
 | Asking about what one knows, showing what one carries | By script. AGS and Visionaire have no list of topics of their own | ✓ `ask` and `show` of a question | |
 | Quarrels won with what was learned, witnesses who lie | By script | ✓ `duel`, `testimony`: they write an ordinary conversation | |
@@ -213,6 +214,7 @@ Everything in the first two groups is built. What is still missing has a ✗ or 
 | Recordings found in free libraries, cut, brought to the same loudness, and listened to by a model, with their licences written down | Not looked up | ✓ `tools/sound.mjs`, `tools/find-sound.mjs`, `tools/hear.py` | |
 | Other languages: every word of the game and of the buttons | All: a table to translate, changed while playing | ✓ `languages`, changed while playing. `tools/texts.mjs` collects the table. Nobody who reads from right to left has looked at such a language yet | |
 | Variants of a language: a dialect, plain words, the same language in two countries | Not looked up | ✓ `like` of a language | |
+| A sign in the picture in the language of the player | Not looked up | ✓ `paint` of a look gets the language, `inPictures` has the words | |
 | Size and speed of the text | A, P | ✓ | |
 | Sounds in words, calm pictures, plain letters | None of them as a chapter of its own | ✓ | |
 | Full screen | All | ✓ where the browser allows it | |

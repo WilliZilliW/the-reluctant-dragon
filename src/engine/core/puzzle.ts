@@ -453,6 +453,8 @@ function gapFaults<F extends Flags>(puzzle: Gaps<F>, state: State<F>): string[] 
 
 /** A gap in the text of a story. */
 export const GAP = /\{(\w+)\}/g;
+/** The same in a translation, which can ask for a form of the word: `{lies:in}`. */
+export const FORMED_GAP = /\{(\w+)(?::(\w+))?\}/g;
 
 /** Dials that turn others do not reach everything. Tries all ways of turning, up to a number that a game can have. */
 function canTurnTo<F extends Flags>(dials: DialDef<F>[], from: number[], to: number[]): boolean {

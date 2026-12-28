@@ -93,6 +93,7 @@ const running = await play(
       },
     },
     textAt: (query.get('text') as TextPlace) ?? 'box',
+    answersBeside: query.has('beside'),
     names: query.get('text') !== 'none',
     speakers: {
       '': { colour: '#f0b8a0' },

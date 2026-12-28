@@ -392,7 +392,7 @@ const WRONG: Record<string, Record<string, Reply>> = {
     heap: 'This is the part that burns. She wants to sit somewhere else.',
     'horse up here': 'He bows. He’s met a good many.',
     keeper: [
-      happens('He takes his hat off.'),
+      happens('He bows, as far down as he can get.'),
       keeper('A Princess! In my street! And I haven’t got a curtain up!'),
       'He really can’t see it. He sees the lace.',
     ],

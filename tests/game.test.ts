@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { explore } from '../src/engine/core/explore';
 import { review } from '../src/engine/core/review';
 import { hotspotsFor, perform, situation } from '../src/engine/core/rules';
+import { scriptOf, untranslated } from '../src/engine/core/texts';
 import type { Action } from '../src/engine/core/types';
 import { missingOnStage } from '../src/engine/view/staged';
 import { hardToHit } from '../src/engine/view/targets';
@@ -9,6 +10,7 @@ import { game } from '../src/game/game';
 import type { State } from '../src/game/state';
 import { written } from '../src/game/wrong';
 import { presentation } from '../src/show/presentation';
+import { texts } from '../src/texts/fi';
 
 describe('the game', () => {
   const all = explore(game);
@@ -84,4 +86,8 @@ describe('the game', () => {
         does('polite', { type: 'click', hotspot: 'spare place' }, { type: 'click', hotspot }).flags.part,
       ).toBe(5);
   });
+
+  it('says everything in Finnish too', () => {
+    expect(untranslated(texts, scriptOf(game, presentation).needed)).toEqual([]);
+  }, 60_000);
 });

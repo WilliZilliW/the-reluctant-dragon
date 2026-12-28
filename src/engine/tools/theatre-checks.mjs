@@ -48,6 +48,7 @@ const saved = (state, savedAt) => ({
 
 export const theatrePages = {
   'words stand over the head of whoever says them': '?text=head',
+  'many answers can stand side by side': '?beside',
   'a game without words shows only pictures': '?text=none',
   'every text goes through the table of the language': '?pretend',
   'a game that can not be saved says so': '?full',
@@ -141,6 +142,30 @@ export const theatreChecks = (folder) => ({
     await begins(game);
     assert.deepEqual((await game.state()).talk, { id: 'teller', node: 'hello' });
     assert.equal((await answers(game))[0], 'Mikä sinun nimesi on?');
+  },
+  async 'many answers can stand side by side'(game) {
+    await game.spot('teller');
+    const all = await game.run(
+      '[...document.querySelectorAll(".options button")].map((b) => b.getBoundingClientRect()).map(({ x, y, right, bottom, height }) => ({ x, y, right, bottom, height }))',
+    );
+    assert.equal(all.length, 4);
+    assert.ok(all[0].y === all[1].y && all[2].y === all[3].y && all[2].y > all[0].y, JSON.stringify(all));
+    assert.ok(all.every(({ height }) => height >= 44));
+    // They cover neither what is carried nor the buttons at the edge.
+    const others = await game.run(
+      '[...document.querySelectorAll(".inventory .item, .buttons button")].map((b) => b.getBoundingClientRect()).filter((b) => b.width > 0).map(({ x, y, right, bottom }) => ({ x, y, right, bottom }))',
+    );
+    assert.ok(others.length > 3, `${others.length}`);
+    for (const a of all)
+      for (const b of others)
+        assert.ok(
+          a.right <= b.x || a.x >= b.right || a.bottom <= b.y || a.y >= b.bottom,
+          JSON.stringify([a, b]),
+        );
+    await game.shot(`${folder}/theatre-beside.png`);
+    // Two of them stay below each other.
+    await game.say(1);
+    assert.equal(await game.run('getComputedStyle(document.querySelector(".options")).display'), 'flex');
   },
   async 'a variant of a language needs only what is different'(game) {
     await settings(game);

@@ -134,13 +134,14 @@ function atFight(flags: Facts): Cast[] {
   ];
 }
 
+/** So high up that what is said does not stand over their heads. */
 const HENS: [x: number, y: number][] = [
-  [730, 765],
-  [800, 806],
-  [860, 772],
-  [920, 812],
-  [970, 778],
-  [1010, 808],
+  [722, 716],
+  [792, 752],
+  [858, 722],
+  [916, 756],
+  [972, 726],
+  [1030, 750],
 ];
 
 /** Six in the street. The seventh sits in the helmet. */
@@ -148,7 +149,7 @@ const hens = ({ hens: how }: Facts): Cast[] =>
   HENS.map(([x, y], n): Cast => {
     const hen = { id: `hen${n}`, puppet: 'hen' };
     const [here, there] = n % 2 ? (['left', 'right'] as const) : (['right', 'left'] as const);
-    if (how === 'six') return { ...hen, x: 710 + n * 62, y: 806, faces: 'left', move: 'pecks', walks: true };
+    if (how === 'six') return { ...hen, x: 702 + n * 66, y: 752, faces: 'left', move: 'pecks', walks: true };
     return {
       ...hen,
       x,
@@ -157,7 +158,7 @@ const hens = ({ hens: how }: Facts): Cast[] =>
       byChance: true,
       does: [
         { move: 'pecks' },
-        { walk: { x: x + 70 - 28 * n, y: 762 + ((n * 23) % 50) } },
+        { walk: { x: x + 70 - 28 * n, y: 712 + ((n * 23) % 46) } },
         { wait: [400, 2400] },
         { walk: { x, y } },
         { look: there },

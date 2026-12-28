@@ -1,4 +1,4 @@
-import { type Filled, fillGap, GAP, gapsNow } from '../core/puzzle';
+import { type Filled, FORMED_GAP, fillGap, gapsNow } from '../core/puzzle';
 import type { Flags, GapDef, PuzzleDef } from '../core/types';
 import { el } from './dom';
 import { dragFrom } from './drag';
@@ -33,8 +33,10 @@ export function gapsBoard<F extends Flags>(
     const { kinds } = gaps[gap] as GapDef<F>;
     return !locked.includes(gap) && (puzzle.signs === true || !kinds || kinds.includes(known(one).kind));
   };
-  const face = (one: string): (Node | string)[] => {
-    const { label, picture } = known(one);
+  /** The forms of the words that the gaps in the story ask for. */
+  const forms = new Map<string, string>();
+  const face = (one: string, gap = ''): (Node | string)[] => {
+    const { label, picture } = known(one, forms.get(gap));
     return [
       ...(picture ? [el('img', { src: picture, alt: '', draggable: 'false' })] : []),
       ...(puzzle.signs ? write(label) : [el('span', {}, ...write(label))]),
@@ -51,7 +53,8 @@ export function gapsBoard<F extends Flags>(
     if (locked.includes(gap) || at[gap] === one) return;
     events.sound(sounds?.move);
     if (one !== undefined) events.point(undefined);
-    tell(word('gapIs', { gap: nameOf(gap), word: one === undefined ? word('emptyGap') : known(one).label }));
+    const filled = one === undefined ? word('emptyGap') : known(one, forms.get(gap)).label;
+    tell(word('gapIs', { gap: nameOf(gap), word: filled }));
     events.arrange(fillGap(at, gap, one, locked));
   };
   const clickWord = (one: string) => {
@@ -124,10 +127,14 @@ export function gapsBoard<F extends Flags>(
       'p',
       {},
       ...say(text)
-        .split(GAP)
-        .flatMap((piece, i) => {
-          if (i % 2 === 0) return write(piece);
+        .split(FORMED_GAP)
+        .flatMap((piece: string | undefined, i, all) => {
+          // A text, the name of a gap, the form that it asks for, and so on.
+          if (i % 3 === 0) return write(piece ?? '');
+          if (i % 3 === 2 || piece === undefined) return [];
           told.add(piece);
+          const form: string | undefined = all[i + 1];
+          if (form) forms.set(piece, form);
           return [slots.get(piece)];
         }),
     ),
@@ -202,7 +209,7 @@ export function gapsBoard<F extends Flags>(
       }
       for (const [gap, button] of slots) {
         const one = at[gap];
-        button.replaceChildren(...(one === undefined ? [] : face(one)));
+        button.replaceChildren(...(one === undefined ? [] : face(one, gap)));
         button.classList.toggle('filled', one !== undefined);
         button.classList.toggle('right', locked.includes(gap));
         button.setAttribute(
@@ -210,7 +217,7 @@ export function gapsBoard<F extends Flags>(
           [
             word('gapIs', {
               gap: nameOf(gap),
-              word: one === undefined ? word('emptyGap') : plain(known(one).label),
+              word: one === undefined ? word('emptyGap') : plain(known(one, forms.get(gap)).label),
             }),
             ...(locked.includes(gap) ? [word('fits')] : []),
           ].join(', '),

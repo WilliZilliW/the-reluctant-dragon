@@ -81,7 +81,7 @@ export function morning(turn: Doing): void {
       mood: 'afraid',
     }),
     'He’s just asked me the same about you.',
-    happens('St George rides out, as white as his plume. Everybody cheers. Then everybody waits.'),
+    happens('St George rides out, as white as his horse. Everybody cheers. Then everybody waits.'),
   );
 }
 

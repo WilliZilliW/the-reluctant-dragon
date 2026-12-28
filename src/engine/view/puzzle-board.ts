@@ -81,8 +81,11 @@ export interface Kit<F extends Flags> {
   /** How it stands now. */
   stand: () => PuzzleState;
   state: () => Readonly<GameState<F>>;
-  /** Something that is known, or a sign: what it is called, ready for the page, and its picture. */
-  known: (id: string) => { label: string; kind: string; picture?: string };
+  /**
+   * Something that is known, or a sign: what it is called, ready for the page, and its picture. `form` is one of those
+   * that the table of a language has for it.
+   */
+  known: (id: string, form?: string) => { label: string; kind: string; picture?: string };
   /** The words that can be put into gaps now. */
   offered: () => string[];
   /** Tells something to those who can not see it. */
@@ -232,10 +235,11 @@ export class PuzzleBoard<F extends Flags> {
       state,
       say: (text) => this.say(text),
       stand: () => standOf(state(), id, puzzle),
-      known: (one) => {
+      known: (one, form) => {
         if (signs) return { label: `<${one}>`, kind: '' };
         const { label = one, picture, kind = '' } = notes[one] ?? {};
-        return { label: this.say(label), kind, picture: picture && events.icon(picture) };
+        const name = typeof label === 'function' ? label(state()) : label;
+        return { label: tongue.form(name, form), kind, picture: picture && events.icon(picture) };
       },
       offered: () => wordsFor(puzzle, notes, state()),
       tell: (text) => {
