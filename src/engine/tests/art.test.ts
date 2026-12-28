@@ -209,9 +209,7 @@ describe('what is asked of whoever paints', () => {
       ['paintings/sheet-all-1.webp', 2],
       ['paintings/sheet-all-2.webp', 2],
       ['paintings/film-ann-look.webp', 1],
-      ['paintings/film-ann-1.webp', 2],
+      ['paintings/film-ann-1.webp', 1],
     ]);
-    // Whoever is painted in many positions looks like the first picture of them.
-    expect(jobs.at(-1)?.images[1]).toBe('paintings/film-ann-look.webp');
   });
 });

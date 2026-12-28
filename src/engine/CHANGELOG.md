@@ -125,7 +125,7 @@ What a player of an older game can notice: a click on nothing is answered with a
 
 ### For whoever makes the game
 
-- **To do in a game:** the engine has two new folders, `starter/` and `examples/`, that are not part of it. Add `"src/engine/starter"` and `"src/engine/examples"` to `exclude` in the `tsconfig.json` of the game.
+- The engine has two new folders, `starter/` and `examples/`, that a game does not use. They are left out of a build by themselves.
 - New: whatever has no picture is drawn by the engine, from the areas, the names and the bodies in the game: places, figures, carried things. `arts` can be left out altogether, `paint` of an art can return nothing for a place that is not painted yet, and `bodies` tells how those are built who have no drawings. `running.drafts`, the panel behind F2 and the play-through tell what is still drawn so.
 - New: `tools/new-game.mjs` begins a game from `starter/`: a small story in two places that can be played at once, with tests, a plan to fill in and a CLAUDE.md.
 - New: `tools/publish.mjs` puts any game on GitHub Pages, and refuses what has not been pushed, words that must not be there, and paths of a computer.
@@ -134,6 +134,7 @@ What a player of an older game can notice: a click on nothing is answered with a
 - New: F2 opens a panel while the game is being made. It goes anywhere, gives and takes things, changes facts, opens talks and puzzles, plays sounds and shows, draws everything that can be clicked and walked on, and pretends another language. A finished game has none of it: the build leaves it out.
 - New: `node src/engine/tools/art.mjs sources` and `cut` make the pictures of a game in any style, from `art/plan.ts`. The engine draws the places, the people in all their positions and the things in simple shapes, somebody paints over them, and the tool cuts them out and compares them with the plan. `tools/art/paint.py` paints them with a free model on an ordinary computer. `painted` in `view/painted.ts` makes a look out of what was cut, and `iconsOf` the pictures of carried things. [docs/art.md](docs/art.md) tells how.
 - New: figures drawn frame by frame with all moods and mouths. `shotsOf` and `filmed` in `core/film.ts` make them from the positions of a figure with joints. In a pose, `adds` chooses a more exact drawing: `walk-3` with `angry` is `walk-3~angry` if there is one. `talk` of a puppet can have `adds` instead of `shows`.
+- New: `riding(person(), beast(...))` in `core/ride.ts` is somebody on a horse or on any other animal: it goes as the animal goes, and points, waves, feels and speaks as the rider does. Animals can rear up: `rears`.
 - New: a skill for Claude, `.claude/skills/book-to-adventure`, that begins the way from a book to a game.
 - New: `record` in `Presentation`, for a version that others try out. What a player does is written down on their own computer and sent nowhere. The opening screen says so, and in the settings the player can write a remark and save it all as a file. `node src/engine/tools/record.mjs src/game/game.ts played.json ...` plays the files once more by the rules and tells where people got stuck, what they tried there, how long each problem took, and where they clicked on nothing.
 - New in the panel behind F2: `in grey` and `out of focus` show whether what matters stands out by light and shape, or only by its colour.

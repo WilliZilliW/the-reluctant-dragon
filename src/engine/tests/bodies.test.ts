@@ -1,8 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BEASTS, BIRDS, beast, bird } from '../core/animals';
 import { type Body, missingInBody, undrawn } from '../core/body';
 import { person } from '../core/person';
 import { layOut, type Pose, type Puppet, poseAt, together } from '../core/puppet';
+import { riding } from '../core/ride';
 
 const BODIES: Record<string, Body> = {
   person: person(),
@@ -11,8 +13,10 @@ const BODIES: Record<string, Body> = {
   giant: person({ tall: 480, heads: 8, legs: 0.5, wide: 0.4 }),
   ...Object.fromEntries(Object.entries(BEASTS).map(([name, shape]) => [name, beast(shape)])),
   ...Object.fromEntries(Object.entries(BIRDS).map(([name, shape]) => [name, bird(shape)])),
+  rider: riding(person(), beast({ tall: 290, ...BEASTS.horse })),
+  'rider in a gown': riding(person({ gown: true }), beast(BEASTS.pig)),
 };
-const FEET = /foot$/;
+const FEET = /^(?!rider).*foot$/;
 /** The corners of the soles: how far under the ground, and where they are along it. */
 function soles(body: Body, pose: Pose): { id: string; heel: number[]; ball: number[] }[] {
   const puppet = undrawn(body);
@@ -86,6 +90,43 @@ describe.each(Object.entries(BODIES))('%s', (_, body) => {
       );
     }
   });
+});
+
+it('the guide tells what the bodies can do, all of it and nothing else', () => {
+  const guide = readFileSync('docs/from-a-book.md', 'utf8');
+  const told = (name: string) =>
+    (guide.split('\n').find((line) => line.startsWith(`| \`${name}()\``)) ?? '').split('|').slice(2, 4);
+  for (const [name, body] of [
+    ['person', person()],
+    ['beast', beast()],
+    ['bird', bird()],
+  ] as const) {
+    const [moves = '', moods = ''] = told(name);
+    const list = (text: string) => text.split(',').map((word) => word.trim());
+    expect(list(moves).sort(), name).toEqual(Object.keys(body.moves).sort());
+    if (!moods.includes('the same'))
+      expect(list(moods).sort(), name).toEqual(Object.keys(body.moods ?? {}).sort());
+  }
+});
+
+it('whoever rides sits on the back of the animal in every move, and speaks with their own mouth', () => {
+  const both = riding(person(), beast({ tall: 290, ...BEASTS.horse }));
+  const puppet = undrawn(both);
+  for (const [name, move] of Object.entries(both.moves))
+    for (const t of [0, 0.3, 0.6, 0.9]) {
+      const laid = new Map(layOut(puppet, poseAt(move, move.ms * t)).map((one) => [one.id, one]));
+      const [seat, back, head] = ['rider-body', 'body', 'rider-head'].map((id) => laid.get(id));
+      if (!seat || !back || !head) throw new Error('Somebody is missing');
+      const apart = Math.hypot(seat.x - back.x, seat.y - back.y);
+      expect(apart, name).toBeGreaterThan(50);
+      expect(apart, name).toBeLessThan(90);
+      expect(head.y, name).toBeLessThan(seat.y);
+    }
+  expect(both.talk?.part).toBe('rider-mouth');
+  expect(Object.keys(both.moves)).toEqual(
+    expect.arrayContaining(['run', 'waves', 'nods', 'mount-nods', 'rears']),
+  );
+  expect(both.moods?.glad).toHaveProperty('rider-mouth');
 });
 
 it('people are seen from all sides, and turn the same moves to every one of them', () => {

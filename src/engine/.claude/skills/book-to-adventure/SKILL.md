@@ -6,7 +6,7 @@ description: Makes a point-and-click adventure game out of a book or a story wit
 
 # From a book to an adventure
 
-The whole way is in [docs/from-a-book.md](../../../docs/from-a-book.md). Read it from the beginning, also if you think you know it, and follow it stage by stage. It says which other document to read when. Do not read them all at once.
+The whole way is in [docs/from-a-book.md](../../../docs/from-a-book.md). Read it from the beginning, also if you think you know it, and follow it stage by stage. It says which other document to read when. Do not read them all at once. For the plan you need `docs/game-design.md`, `docs/puzzles.md`, the first chapter of `docs/features.md`, and `core/types.ts`, which tells what every part of the engine asks for. `README.md` is for later, when you build.
 
 **A new game**
 
@@ -14,7 +14,7 @@ The whole way is in [docs/from-a-book.md](../../../docs/from-a-book.md). Read it
 2. Ask what the maker has not said yet, one question at a time (stage 1).
 3. Look into the rights before anything else (stage 2). If the text is not free, stop and say so.
 4. `node tools/new-game.mjs ../<folder> "<Title>"` makes the repository of the game. Work there from now on, and leave this one as it is.
-5. Copy the list of stages into `docs/plan.md` of the game, and tick off what is done.
+5. The list of stages is at the top of `docs/plan.md` of the game. Tick off what is done.
 
 **A game that has been begun**
 

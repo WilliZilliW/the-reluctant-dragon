@@ -201,6 +201,8 @@ export interface CutOut {
   /** The lowest and the highest row with something in it, in the painting and in the drawing. */
   painted: [top: number, bottom: number];
   drawn: [top: number, bottom: number];
+  /** How much of the drawing has something painted on it. Little: it was painted over another drawing. */
+  covered: number;
 }
 
 /**
@@ -288,6 +290,7 @@ export function cutOut(painting: HTMLCanvasElement, mask: HTMLCanvasElement, { x
   });
   return {
     canvas,
+    covered: drawnAt.filter((i) => mine[i]).length / Math.max(drawnAt.length, 1),
     painted: rows((i) => (mine[i] ? 255 : 0)),
     drawn: rows((i) => drawing[i * 4 + 3] as number),
   };

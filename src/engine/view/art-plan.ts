@@ -61,8 +61,6 @@ export interface FilmPlan extends FilmOf {
   /** On how many sheets. As few as it takes to be sharp on the screen without this. */
   sheets?: number;
   seed?: number;
-  /** Without this, the picture of the figure that is painted first. */
-  like?: string[];
 }
 
 /**
@@ -111,6 +109,7 @@ export interface Job {
 export interface Drawn {
   /** The names of the sheets. */
   sheets?: Record<string, string[]>;
+  /** Their sheets, once there is a painting of the figure from all sides that goes into them. */
   films?: Record<string, string[]>;
   /** For every place, the things on each of its further pictures. Only when the place itself has been painted. */
   things?: Record<string, string[][]>;
@@ -169,34 +168,27 @@ export function jobsOf(plan: ArtPlan, { sheets = {}, films = {}, things = {}, it
         h,
         seed,
       });
-  for (const [name, { words, seed = 4, like }] of Object.entries(plan.films ?? {})) {
-    const look = `paintings/film-${name}-look.webp`;
-    const film = (one: string, positions: string, others: string[]): Job => ({
-      out: `paintings/film-${one}.webp`,
-      images: [`sources/film-${one}.png`, ...others],
-      prompt: `Repaint these simple dolls as ${plan.style}${even}. ${positions} ${words}${
-        others.length > 0
-          ? ' It is exactly the same one as in the other picture, with the same face, hair, clothes and colours.'
-          : ''
-      } Give the simple shapes real anatomy, hands, folds of cloth and hair, but keep every position, the direction in which each one looks, the size and the place exactly as they are. There are no more figures than in the drawing. The background stays plain empty paper of one colour: no ground, no shadow at their feet, no letters.`,
-      w,
-      h,
-      seed,
-    });
-    jobs.push(
-      film(
-        `${name}-look`,
-        'One and the same figure is seen from the side, from the front and from behind.',
-        [],
-      ),
-      ...(films[name] ?? []).map((one) =>
-        film(
-          one,
-          'One and the same figure is seen in several positions, like the pictures of a film.',
-          like ?? [look],
-        ),
-      ),
+  const real =
+    'Give the simple shapes real anatomy, hands, folds of cloth and hair, but keep every position, the direction in which each one looks, the size and the place exactly as they are. There are no more figures than in the drawing. The background stays plain empty paper of one colour: no ground, no shadow at their feet, no letters.';
+  for (const [name, { words, seed = 4 }] of Object.entries(plan.films ?? {})) {
+    const film = (one: string, prompt: string) =>
+      jobs.push({
+        out: `paintings/film-${one}.webp`,
+        images: [`sources/film-${one}.png`],
+        prompt: `${prompt} ${real}`,
+        w,
+        h,
+        seed,
+      });
+    film(
+      `${name}-look`,
+      `Repaint these simple dolls as ${plan.style}${even}. One and the same figure is seen from the side, from the front and from behind. ${words}`,
     );
+    for (const one of films[name] ?? [])
+      film(
+        one,
+        `One and the same figure is seen in several positions, like the pictures of a film. Some of them are finished, and the others are only simple flat dolls. Paint every doll as well, as ${plan.style}${even}, so that it is exactly the same one as the finished ones, with the same face, hair, clothes and colours. The finished ones stay as they are. ${words}`,
+      );
   }
   return jobs;
 }

@@ -2,6 +2,7 @@ import { BEASTS, BIRDS, beast, bird } from '../../core/animals';
 import type { Body } from '../../core/body';
 import { person } from '../../core/person';
 import { poseAt, together } from '../../core/puppet';
+import { riding } from '../../core/ride';
 import type { DrawnPuppet } from '../../view/figures';
 import { type Colours, dressed, plain, stamp } from '../../view/plain';
 
@@ -24,6 +25,8 @@ const COLOURS: Record<string, Colours> = {
   owl: { skin: '#000000', coat: '#8d7350' },
   goose: { skin: '#000000', coat: '#e9e6dc' },
   heron: { skin: '#000000', coat: '#8794a0' },
+  rider: { skin: '#000000', coat: '#8c5a35', rider: { skin: '#e3b591', coat: '#3f6b7a' } },
+  lady: { skin: '#000000', coat: '#b9b2a6', rider: { skin: '#c98f6b', coat: '#8a3f4d', hair: '#241a17' } },
 };
 const BODIES: Record<string, Body> = {
   man: person(),
@@ -40,6 +43,8 @@ const BODIES: Record<string, Body> = {
   owl: bird({ tall: 100, ...BIRDS.owl }),
   goose: bird({ tall: 150, ...BIRDS.goose }),
   heron: bird({ tall: 230, ...BIRDS.heron }),
+  rider: riding(person(), beast({ tall: 290, ...BEASTS.horse })),
+  lady: riding(person({ gown: true, tall: 310 }), beast({ tall: 270, ...BEASTS.horse })),
 };
 const asked = new URLSearchParams(location.search);
 const names = asked.get('of')?.split(',') ?? Object.keys(BODIES);
@@ -132,4 +137,6 @@ function film(now: number): void {
 
 if (asked.has('strip') || asked.has('moods')) strips();
 else requestAnimationFrame(film);
+// For the browser check.
+Object.assign(window, { puppets, poseAt, stamp });
 document.body.dataset.ready = 'yes';

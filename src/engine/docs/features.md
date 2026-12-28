@@ -59,7 +59,7 @@ Three groups, decided on 28 December 2026. Nobody has published such a division.
 | Rewards | A question of where it is published | 15 of 16 |
 | Touch and gamepad | A question of where it is published | 13 of 13, 6 of 7 |
 
-Everything in the first two groups is built. What is still missing is in the third, and in the roadmap.
+Everything in the first two groups is built. What is still missing has a ✗ or a ◐ in the tables below, and is in the roadmap.
 
 **How far to trust this.** The hints and the key that shows everything rest mostly on one article [FL]. The sixteen games: The Secret of Monkey Island SE, Day of the Tentacle Remastered, Broken Sword Reforged, Grim Fandango Remastered, Machinarium, Samorost 3, Deponia, Thimbleweed Park, Return to Monkey Island, The Excavation of Hob's Barrow, Unavowed, Kathy Rain, The Procession to Calvary, Lost in Play, Rusty Lake Hotel and Primordia, from their pages at Steam and Wikipedia and from reviews. About half of the cells of that table could not be filled.
 
@@ -132,7 +132,7 @@ Everything in the first two groups is built. What is still missing is in the thi
 | Several heroes | All: each with a place and pockets | ✓ `heroes` | |
 | Other clothes | V, P | ✓ another puppet | |
 | People step aside or stand in the way | C, P, A | ✓ `yields` and `solid` | |
-| Ready bodies with ready moves | V, C: borrowed from other tools | ✓ `person`, `beast`, `bird` | |
+| Ready bodies with ready moves | V, C: borrowed from other tools | ✓ `person`, `beast`, `bird`, and `riding` for somebody on a horse | |
 
 ## Places
 
@@ -239,7 +239,7 @@ Everything in the first two groups is built. What is still missing is in the thi
 | A machine plays the game through on the screen | T: by chance, all night | ✓ `tools/playthrough.mjs`, any game along the shortest way | |
 | The puzzle chart, drawn from the game itself | None of them: drawn by hand | ✓ `tools/review.mjs` | |
 | Things never used, texts said twice, too long or missing | V: some of it | ✓ `tools/review.mjs` | |
-| Templates for a new game | All | ✗ | 4 |
+| Templates for a new game | All | ✓ `tools/new-game.mjs`, `starter/` | |
 
 ## Where this is from
 

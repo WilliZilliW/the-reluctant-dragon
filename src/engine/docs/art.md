@@ -41,11 +41,13 @@ export const plan: ArtPlan = {
 };
 ```
 
-- **`style`** is the same for every picture: with what it is painted, how the edges are, from where the light comes, what the shadows are like, and what is not there. Name materials and qualities, never a living artist or a studio.
+- **`style`** is the same for every picture: with what it is painted, how the lines and the edges are, how much detail there is. The light goes into `light`. Name materials and qualities, never a living artist or a studio.
 - **`draw`** is the place in simple shapes, 1920 x 1080 or larger. It decides everything that matters for the game: where things are, how large they are, what is light and what is dark. Draw every thing that can be clicked, and nothing that looks as if it could be and can not. The painter adds leaves, stones and light by itself.
 - **`words`** tell what the shapes are, from the back to the front. What is not told is guessed.
 - **`layers`** stand in front of people. They are cut out of the same painting, with the outline that you draw.
 - **`things`** come and go: what can be taken, a door that opens. The place is painted without them. Name them like their hotspots, and they are seen as long as the hotspot can be clicked.
+- **`light`** of the plan falls on the places. People and loose things are painted in even light, because they go from one place to the next.
+- **`paper`** is what people and loose things lie on. Whatever has the same colour is cut away with it, so white clothes ask for a darker paper. `sources` warns about it.
 - **`films`** are people frame by frame. A walk has eight drawings, a gesture two or three, whatever is held one. Moods and mouths multiply each other: two moods and two mouths are nine faces.
 
 ### 2. Draw, paint, cut
@@ -53,10 +55,12 @@ export const plan: ArtPlan = {
 ```sh
 npm run art -- sources   # draws what is painted over, and writes down what is asked for in jobs.json
 python src/engine/tools/art/paint.py <the model> art/gouache
-npm run art -- sources   # again, if a place has things: they are drawn into its painting
+npm run art -- sources   # again, for things in places and for people frame by frame: see below
 python src/engine/tools/art/paint.py <the model> art/gouache
 npm run art -- cut       # cuts everything out and compares it with the plan
 ```
+
+There are two rounds because a painter paints best what is beside something finished. The things of a place are drawn into its painting. Somebody who is painted whole is painted first from all sides, and those finished ones stand on every further sheet among the dolls that are not. A second picture given beside the first one, "it should look like this", does not work: the model puts both into the same picture.
 
 `paint.py` tells at its top which model it needs and how to get it. Any other painter will do, also a person: a painting of the same shape as `sources/<name>.png` goes into `paintings/<name>.webp`.
 

@@ -1,10 +1,11 @@
+import { apartFrom, toLab } from '../../core/colour';
 import { type Shot, shotsOf } from '../../core/film';
 import type { ArtPlan, FilmPlan, SheetPlan } from '../../view/art-plan';
 import type { DrawnPuppet } from '../../view/figures';
-import { type DrawnFilm, drawFilm } from '../../view/films';
+import { type DrawnFilm, drawFilm, type Finished, keyOf, SPARE } from '../../view/films';
 import { loadImage } from '../../view/painted';
 import { drawSheets, FACE } from '../../view/sheets';
-import { type Box, type Ctx, canvasOf, inSize, pixelsOf, recoloured } from './paint-over';
+import { type Box, type Ctx, canvasOf, cutOut, inSize, pixelsOf, recoloured } from './paint-over';
 
 /** Everything in the plan, drawn for whoever paints. The address says which plan: `?plan=/art/plan.ts`. */
 export const plan = (await import(/* @vite-ignore */ new URLSearchParams(location.search).get('plan') ?? ''))
@@ -32,27 +33,63 @@ export function sheetsOf(name: string, { who, sheets = 1 }: SheetPlan) {
   return drawn.map((one, i) => ({ ...one, name: drawn.length > 1 ? `${name}-${i + 1}` : name }));
 }
 
-/** The sheets of a film: one with the figure from all sides, for the painter to go by, and those with its positions. */
-export function filmsOf(name: string, { sheets, ...of }: FilmPlan): { name: string; drawn: DrawnFilm }[] {
+/** Every position on a painted sheet, cut out of it. */
+export function shotsOn(raw: HTMLCanvasElement, { film, mask: small }: DrawnFilm) {
+  const by = raw.width / W;
+  const mask = inSize(small, raw.width, raw.height);
+  return film.shots.map((one) => {
+    const box = {
+      x: Math.round((one.at[0] - SPARE) * by),
+      y: Math.round((one.at[1] - SPARE) * by),
+      w: Math.round((one.size[0] + 2 * SPARE) * by),
+      h: Math.round((one.size[1] + 2 * SPARE) * by),
+    };
+    const { canvas, painted, drawn, covered } = cutOut(raw, mask, box);
+    // It stands where its own feet are.
+    const foot: [number, number] = [one.foot[0], one.foot[1] + (painted[1] - drawn[1]) / by];
+    const tall = (painted[1] - painted[0]) / (drawn[1] - drawn[0]);
+    return { one: { ...one, foot }, box, canvas, tall, covered };
+  });
+}
+
+/**
+ * What is painted of somebody who is drawn whole in every position: first one sheet with them from all sides. When there
+ * is a painting of that, also the sheets with their positions, in which those from all sides are finished already.
+ */
+export async function filmsOf(
+  name: string,
+  { sheets, ...of }: FilmPlan,
+): Promise<{ look: { name: string; drawn: DrawnFilm }; films: { name: string; drawn: DrawnFilm }[] }> {
   const puppet = plan.figures?.[name];
   if (!puppet) throw new Error(`No figure ${name}`);
   const size = { w: W, h: H };
   const { front, back } = puppet.sides ?? {};
-  const look: Shot[] = [
+  const all: Shot[] = [
     { name: 'rest', move: 'rest', at: 0 },
     ...(front ? [{ name: 'rest', move: 'rest', at: 0, side: 'front' } as const] : []),
     ...(back ? [{ name: 'rest', move: 'rest', at: 0, side: 'back' } as const] : []),
   ];
+  const look = { name: `${name}-look`, drawn: drawFilm(puppet, all, size, { paper })[0] as DrawnFilm };
+  const raw = await painting(`film-${look.name}`);
+  if (!raw) return { look, films: [] };
+  const by = raw.width / W;
+  const finished = new Map(
+    shotsOn(raw, look.drawn).map(({ one, canvas }): [string, Finished] => [
+      keyOf(one.shot),
+      {
+        source: canvas,
+        joint: [(one.foot[0] + SPARE) * by, (one.foot[1] + SPARE) * by],
+        density: look.drawn.film.scale * by,
+      },
+    ]),
+  );
   const shots = shotsOf(puppet, of);
-  let films = drawFilm(puppet, shots, size, { sheets: sheets ?? 1, paper });
+  let films = drawFilm(puppet, shots, size, { sheets: sheets ?? 1, paper, finished });
   // On the stage one unit is one pixel, or more in a large window.
   if (sheets === undefined)
     for (let n = 2; n < 9 && (films[0] as DrawnFilm).film.scale < 0.95; n++)
-      films = drawFilm(puppet, shots, size, { sheets: n, paper });
-  return [
-    { name: `${name}-look`, drawn: drawFilm(puppet, look, size, { paper })[0] as DrawnFilm },
-    ...films.map((drawn, i) => ({ name: `${name}-${i + 1}`, drawn })),
-  ];
+      films = drawFilm(puppet, shots, size, { sheets: n, paper, finished });
+  return { look, films: films.map((drawn, i) => ({ name: `${name}-${i + 1}`, drawn })) };
 }
 
 export const placeOf = (name: string) => {
@@ -74,6 +111,23 @@ export const placeOf = (name: string) => {
     draw([...place.draw, ...layers.flatMap(({ paint }) => paint)], size);
   return { ...place, w, h, layers, drawn: draw, whole };
 };
+
+export const PAPER = toLab(
+  ...([1, 3, 5].map((i) => Number.parseInt(paper.slice(i, i + 2), 16)) as [number, number, number]),
+);
+
+/** How much of what is drawn has the colour of the paper. It would be cut away with it. */
+export function likePaper(mask: HTMLCanvasElement): number {
+  const pixels = pixelsOf(mask);
+  let [same, all] = [0, 0];
+  for (let i = 0; i < pixels.length; i += 4) {
+    if ((pixels[i + 3] as number) < 200) continue;
+    all++;
+    if (apartFrom(toLab(pixels[i] as number, pixels[i + 1] as number, pixels[i + 2] as number), PAPER) < 9)
+      same++;
+  }
+  return same / Math.max(all, 1);
+}
 
 /** The smallest box round everything that is drawn. */
 export function boundsOf(canvas: HTMLCanvasElement): [number, number, number, number] | undefined {
@@ -129,6 +183,10 @@ export function thingsOf(
   }));
 }
 
+/** So many carried things go on one sheet, and still have some detail. */
+const MOST = 15;
+const cell = (across: number, count: number) => Math.min(W / across, H / Math.ceil(count / across));
+
 /** Carried things on sheets, in a grid. */
 export function itemsOf(): {
   ids: string[];
@@ -137,10 +195,13 @@ export function itemsOf(): {
   mask: HTMLCanvasElement;
 }[] {
   const all = Object.entries(plan.items ?? {});
-  const [across, down] = [5, 3];
-  const [cw, ch] = [W / across, H / down];
-  return Array.from({ length: Math.ceil(all.length / (across * down)) }, (_, n) => {
-    const some = all.slice(n * across * down, (n + 1) * across * down);
+  return Array.from({ length: Math.ceil(all.length / MOST) }, (_, n) => {
+    const some = all.slice(n * MOST, (n + 1) * MOST);
+    // As large as they go.
+    const across = Array.from({ length: some.length }, (_one, i) => i + 1).reduce((best, wide) =>
+      cell(wide, some.length) > cell(best, some.length) ? wide : best,
+    );
+    const [cw, ch] = [W / across, H / Math.ceil(some.length / across)];
     const boxes = some.map((_one, i) => ({
       x: Math.round((i % across) * cw),
       y: Math.round(Math.floor(i / across) * ch),

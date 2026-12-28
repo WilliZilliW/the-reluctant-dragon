@@ -1,6 +1,6 @@
-import { apartFrom, type Lab, toLab } from '../../core/colour';
+import { apartFrom, type Lab } from '../../core/colour';
 import type { DrawnPuppet } from '../../view/figures';
-import { fromFilm, SPARE } from '../../view/films';
+import { fromFilm } from '../../view/films';
 import type { Cut } from '../../view/painted';
 import { type Sheet, withSheets } from '../../view/sheets';
 import {
@@ -9,12 +9,13 @@ import {
   filmsOf,
   finishedPlace,
   itemsOf,
+  PAPER,
   painting,
-  paper,
   placeOf,
   plan,
   ROUND,
   sheetsOf,
+  shotsOn,
   thingsOf,
   W,
 } from './drawn';
@@ -41,9 +42,6 @@ export interface Out {
   notes: string[];
 }
 
-const PAPER = toLab(
-  ...([1, 3, 5].map((i) => Number.parseInt(paper.slice(i, i + 2), 16)) as [number, number, number]),
-);
 export const png = (canvas: HTMLCanvasElement) => canvas.toDataURL('image/png');
 const webp = (canvas: HTMLCanvasElement) => canvas.toDataURL('image/webp', 0.86);
 
@@ -124,33 +122,24 @@ export async function cutSheets({ made, cut, notes }: Out): Promise<void> {
 export async function cutFilms({ made, cut, notes }: Out): Promise<void> {
   for (const [key, planned] of Object.entries(plan.films ?? {})) {
     const [mine, sheets]: [NonNullable<Cut['films']>[string], HTMLCanvasElement[]] = [[], []];
-    for (const { name, drawn } of filmsOf(key, planned).slice(1)) {
+    const { look, films } = await filmsOf(key, planned);
+    if (films.length === 0) notes.push(`film-${look.name} is not painted yet`);
+    for (const { name, drawn } of films) {
       const raw = await painting(`film-${name}`);
       if (!raw) {
         notes.push(`film-${name} is not painted yet`);
         continue;
       }
-      const { width: w, height: h } = raw;
-      const by = w / W;
-      const mask = inSize(drawn.mask, w, h);
-      const finished = canvasOf(w, h);
-      const shots = drawn.film.shots.map((one) => {
-        const box = {
-          x: Math.round((one.at[0] - SPARE) * by),
-          y: Math.round((one.at[1] - SPARE) * by),
-          w: Math.round((one.size[0] + 2 * SPARE) * by),
-          h: Math.round((one.size[1] + 2 * SPARE) * by),
-        };
-        const { canvas, painted, drawn: was } = cutOut(raw, mask, box);
+      const finished = canvasOf(raw.width, raw.height);
+      const shots = shotsOn(raw, drawn).map(({ one, box, canvas, tall, covered }) => {
         (finished.getContext('2d') as Ctx).drawImage(canvas, box.x, box.y);
-        const [tall, should] = [painted[1] - painted[0], was[1] - was[0]];
-        if (Math.abs(tall / should - 1) > 0.06)
+        if (covered < 0.8)
           notes.push(
-            `${name} ${one.shot.name}: ${Math.round((tall / should) * 100)} % as high as the drawing`,
+            `${name} ${one.shot.name}: only ${Math.round(covered * 100)} % of the drawing is painted. Has the drawing been changed after it?`,
           );
-        // It stands where its own feet are.
-        const lower = (painted[1] - was[1]) / by;
-        return { ...one, foot: [one.foot[0], one.foot[1] + lower] as [number, number] };
+        else if (Math.abs(tall - 1) > 0.06)
+          notes.push(`${name} ${one.shot.name}: ${Math.round(tall * 100)} % as high as the drawing`);
+        return one;
       });
       mine.push({ name: `film-${name}`, film: { ...drawn.film, shots } });
       sheets.push(finished);

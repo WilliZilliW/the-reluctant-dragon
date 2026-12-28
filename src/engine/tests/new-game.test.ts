@@ -23,6 +23,7 @@ it('begins a new game with its own name in every file', () => {
   expect(read('src/game/game.ts')).toContain("id: 'the-small-tale'");
   expect(read('src/show/presentation.ts')).toContain("title: 'The Small Tale'");
   for (const file of [
+    '.git',
     '.gitignore',
     'biome.json',
     'CLAUDE.md',
@@ -30,6 +31,10 @@ it('begins a new game with its own name in every file', () => {
     'src/engine/docs/game-design.md',
   ])
     expect(existsSync(join(folder, file)), file).toBe(true);
+  // Where the engine stands in a game, and not where it stands from the starter.
+  expect(read('src/main.ts')).toContain("from './engine/play'");
+  expect(read('src/game/state.ts')).toContain("from '../engine/core/types'");
+  expect(read('tests/game.test.ts')).toContain("from '../src/engine/core/explore'");
   // Neither another starter nor the packages of the engine come along.
   expect(readdirSync(join(folder, 'src/engine'))).not.toContain('starter');
   expect(readdirSync(join(folder, 'src/engine'))).not.toContain('node_modules');

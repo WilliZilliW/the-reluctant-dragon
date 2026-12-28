@@ -8,7 +8,7 @@ The person who asked for the game is called **the maker** here. They decide what
 
 1. Go through the stages in order. Each one says what to read, what to do, and when it is done.
 2. At a **gate**, show the maker what you have and wait for the answer. There are four. If the maker has said that you shall go on without asking, write down what you assumed, and go on.
-3. Copy this list into `docs/plan.md` of the game and tick it off there. A later session continues from it.
+3. This list is at the top of `docs/plan.md` of a new game. Tick it off there. A later session continues from it.
 
 ```
 - [ ] 1  What is wanted                     (the maker's words, written down)
@@ -49,19 +49,23 @@ Find out, one question at a time, what the maker has not said yet. Offer a sugge
 - The style: what it should look like, with an example
 - The tone: funny, sad, frightening, and what it must never be
 - How long. The best known ones take 7 to 11 hours ([sizes](#sizes)). A first game of twenty minutes that is good is worth more than eight hours that are not
-- Languages, and where it is published
+- Languages, where it is published, and in which country the maker lives, because of the rights
 - Whether the book may be named in the game
 
-**Done when** the answers stand in `CLAUDE.md` of the game, in the maker's own words.
+Write the answers down as they come, in the maker's own words. They go into `CLAUDE.md` of the game.
 
-To begin the repository of the game:
+Look at the rights (stage 2) before you begin the repository of the game:
 
 ```bash
 node tools/new-game.mjs ../name-of-the-game "Name of the Game"
 cd ../name-of-the-game && npm install && npm run dev
 ```
 
+It is a git repository of its own, with the engine as a submodule on its newest version. `--copy` at the end puts a copy of the engine there instead, to try something that is not a version yet.
+
 It can be played at once, with a small story in it that you write over. Look at its files first: they show how a game is laid out.
+
+**Done when** the answers stand in `CLAUDE.md` of the game.
 
 ## 2. Rights
 
@@ -71,11 +75,11 @@ Do this before reading. If the answer is no, the rest is wasted.
 |---|---|---|
 | The original text | Free in the EU when 70 years have passed since the end of the year in which its last author died. In the United States, what was published more than 95 years ago is free: until the end of 2026 what came out before 1931, from 1 January 2027 also 1931 | [EU](https://www.legislation.gov.uk/eudr/2006/116/article/1), [US](https://guides.library.cornell.edu/copyright/publicdomain) |
 | A translation | A work of its own, with its own author and its own 70 years. An old book in a new translation is **not** free | [US office](https://www.copyright.gov/circs/circ14.pdf) |
-| Pictures in the book | Each has an author of its own | |
+| Pictures in the book | Each has an author of its own, and may be free in one country and not in another. Somebody who drew for a book of 1902 and died in 1966 is free in the United States and protected in the EU until the end of 2036. Take the pictures of an old book as a pattern only when they are free too | |
 | Newer versions of the story: films, plays, comics, games | What they added belongs to them. Take only what stands in the old text | |
-| Names and titles | Not protected by copyright, but they can be trade marks. Search the register for the title of the game | [US office](https://www.copyright.gov/circs/circ33.pdf) |
+| Names and titles | Not protected by copyright, but they can be trade marks. Search for the title of the game in the registers and in the shops where it is to be sold | [The law](https://www.copyright.gov/circs/circ33.pdf). The registers: [TMview](https://www.tmdn.org/tmview/) for the EU and many others, [WIPO](https://branddb.wipo.int/), [USA](https://tmsearch.uspto.gov/). They need a browser that runs scripts: ask the maker, if you can not open them |
 
-Both must be true, in the country of the maker and where the game is sold. A doubtful case goes to a lawyer, and the maker decides. You do not.
+The text has to be free in the country of the maker and where the game is sold or served. A few countries protect longer than 70 years: Mexico 100, Jamaica 95, Colombia 80 ([list](https://en.wikipedia.org/wiki/List_of_copyright_terms_of_countries)). Of somebody who died long enough ago one need not think. Otherwise name the country in the plan, and let the maker decide. A doubtful case goes to a lawyer, and the maker decides. You do not.
 
 Take the text from a place that tells which edition it is, such as Project Gutenberg or a national library. Keep it in `docs/source/`, which never goes into the finished game. Leave out the licence text of the library if you quote from the file.
 
@@ -89,7 +93,8 @@ Write `docs/book.md`:
 
 - **For every chapter**: what happens, where, who, and **what somebody does** in it. What the makers of 80 Days ask of every scene is which action it turns on ([inkle](https://www.inklestudios.com/2011/12/15/learning-to-adapt.html)). A chapter in which nobody does anything becomes a place, a rumour or nothing
 - **Things, places and faces** that one remembers, with the words of the book
-- **What makes it this book.** Three sentences. Read what others have written about it, and see whether they name the same
+- **What makes it this book.** Three sentences. Then read two or three things that others have written about it, and see whether they name the same
+- **What others have added.** If a film, a play or a newer version is better known than the book, list what is only in that one. It belongs to them, and one invents it a second time without knowing
 - **What has aged badly**: how it speaks of peoples, women, the poor, the sick. Say how the game deals with each. To leave it out is an answer. To repeat it without noticing is not
 - **What nobody can know** who has not read it. The game has to work for them too
 
@@ -112,7 +117,14 @@ Take the way of thinking of other games, never their figures, jokes, puzzles or 
 
 ### Sizes
 
-Return to Monkey Island takes 7 to 11 hours ([SVG](https://svg.com/1015157/how-long-does-it-take-to-beat-return-to-monkey-island)), and Thimbleweed Park and The Excavation of Hob's Barrow seven or eight. Reliable numbers of places and words were not found for any of them, so measure your own: `npm run review` counts words and the shortest way, and the players of stage 12 take the time. Then the plan for the rest is made from the first chapter.
+Return to Monkey Island takes 7 to 11 hours ([SVG](https://svg.com/1015157/how-long-does-it-take-to-beat-return-to-monkey-island)), and Thimbleweed Park and The Excavation of Hob's Barrow seven or eight. Reliable numbers of places and words were not found for any of them, so measure your own: `npm run review` counts words and the shortest way, and the players of stage 12 take the time. To begin with, this is what our own ones have:
+
+| | Places | Steps to the end | Words | How long it takes |
+|---|---|---|---|---|
+| The story in the starter | 2 | 10 | 570 | Nobody has measured it. Five minutes at a guess |
+| An opening scene with a chase, a talk and a trial | 3 | 22 | 6400 | Nobody has measured it. 20 to 30 minutes at a guess |
+
+ Then the plan for the rest is made from the first chapter.
 
 Every place costs a picture, its people and a hundred replies. Drawing the places was what set the size of Thimbleweed Park ([its makers](https://blog.thimbleweedpark.com/maps_and_puzzles.html)). Few places that one comes back to, changed each time, are better than many (S6).
 
@@ -132,7 +144,19 @@ Read the first chapter of [features.md](features.md). What is basic is there wit
 | Comedy | verbs and the right button, `vary`, a reply for every thing on every thing |
 | Fear | light, `clocks`, sound, few people, the softer settings |
 
-How each is used is in [README.md](../README.md), and a small working example of each stands in `tests/room/`.
+How each is used is told where it is defined, in `core/types.ts`, and for quarrels and witnesses in `core/bouts.ts`. A small working example of each stands in `tests/room/`.
+
+What the ready bodies can do, for planning scenes (`tests/room/bodies.html` shows them all):
+
+| Body | Moves | Feelings |
+|---|---|---|
+| `person()`, also in a gown | rest, walk, run, sneaks, says, explains, points, gives, takes, takesLow, takesHigh, uses, thinks, shrugs, waves, bows, nods, refuses, starts, laughs, sighs, scratches, pushes, climbs, sits, falls | glad, merry, cross, sad, afraid, amazed, sly, proud |
+| `beast()`: horse, bull, dog, cat, pig, or any other shape | rest, walk, trot, run, grazes, eats, sniffs, nods, shakes, calls, starts, rears, paws, butts, sits, lies | glad, cross, sad, afraid, amazed |
+| `bird()`: hen, crow, owl, goose, heron | rest, walk, flies, hops, pecks, nods, calls, flaps, looks, starts | the same |
+| `riding(person, beast)`: a knight, a messenger | whatever the animal does on its feet, and whatever the person does with head and hands | those of the person |
+
+Anything else that somebody does is a move of the game's own, or a drawing.
+
 
 Choose also: how one clicks (one click, two buttons, verbs, I11), where text stands (box, over the head, none), whether somebody walks or one sees through their eyes, and whether music and voices are planned.
 
@@ -144,7 +168,7 @@ Read [game-design.md](game-design.md), chapters Puzzles and Structure, and [puzz
 
 1. Begin with the last thing that happens in the chapter. What has to be true for it? Write each of those below it, and ask the same of them. Gilbert's chart shows what depends on what and not what comes first ([how](https://grumpygamer.com/puzzle_dependency_charts)).
 2. Solving one thing opens two or three. Then they come together again. At the end of a chapter there is one narrow place.
-3. Mix four or five kinds from [puzzles.md](puzzles.md). Not twice the same in a chapter.
+3. Mix four or five kinds from [puzzles.md](puzzles.md). Not twice the same in a chapter. In a game of one chapter its parts count as chapters, and the first time something is taught (L1) does not count.
 4. For every puzzle fill in this line. **A puzzle whose line has a gap is not ready.**
 
 | Puzzle | What is in the way, and when it is seen | Clue 1 | Clue 2 | What people try first, and what they get | What it tells about the story | Why it is there at all |
@@ -161,7 +185,7 @@ Show the maker, before anything is built, on one page if you can:
 - The story in five sentences, and the one idea
 - Who one is, and the people: what each wants, how each speaks
 - The places, and how one gets from one to another
-- The puzzle chart, as a picture
+- The puzzle chart, as a picture. Write it as Mermaid into the plan, like the one that `npm run review` draws from the finished game: then the two can be laid side by side
 - The fifteen lines
 - What of the book is kept, changed and left out
 - Which parts of the engine are used, and what has to be built
@@ -196,7 +220,7 @@ Read the chapters Responses, Talk, Hints and Teaching in [game-design.md](game-d
 3. Every text again after the world has changed (R3).
 4. Three to five hints for each problem, written together with it (H3, H6).
 5. Read it all aloud, in your head at least, from `texts.ts`. Cut a third.
-6. `npm run review` again. It lists what is never used, said twice, too long, or heard all too often. Aim for few tries that end in a general reply where the player is likely to try something.
+6. `npm run review` again. It lists what is never used, said twice, too long, or heard all too often. Aim for few tries that end in a general reply where the player is likely to try something. In our own opening scene it is 3 of a hundred. The story in the starter has 68: it shows how a game is laid out, and not how much there is to say in a good one.
 
 Things to watch in your own writing, because they come by themselves:
 
@@ -214,7 +238,7 @@ Without pictures, from beginning to end, and without your help. What they do not
 
 ## 9. Three looks for one scene
 
-Take the scene with the most in it: people, light, something small that matters. Make it in two or three styles, **finished**, with somebody who moves and changes face. A sketch tells nothing about a style.
+Take the scene with the most in it: people, light, something small that matters. Make it in two or three styles, **finished**, with somebody who moves and changes face. If the maker has already named the style, make two or three ways of that one: more or less detail, stronger or softer lines, darker or lighter. A sketch tells nothing about a style.
 
 How pictures are made and get into the game is in [art.md](art.md).
 
@@ -261,7 +285,7 @@ Show the maker the finished game and this list:
 
 - [ ] Rights and `CREDITS.md`: every text, picture, sound and font, with its licence
 - [ ] The name of the game is not somebody else's
-- [ ] Nothing of the book's text, `docs/`, names of people or paths of a computer in the finished files. Words that must not be there: `publish.never` in `package.json`
+- [ ] No file with the text of the book, nothing of `docs/`, names of people or paths of a computer in the finished files. Words that must not be there: `publish.never` in `package.json`
 - [ ] What was made with AI is told where the shop asks for it. [Steam](https://partner.steamgames.com/doc/gettingstarted/contentsurvey) asks for what the player sees and hears, and itch.io has a field for it
 - [ ] Played through in the smallest window, with the keyboard alone, with large text, with the sound off, with a finger if it is meant for one
 - [ ] No picture flashes more than three times a second (`tools/film.mjs`)

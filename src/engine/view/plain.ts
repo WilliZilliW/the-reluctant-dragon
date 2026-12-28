@@ -18,6 +18,8 @@ export interface Colours {
   feet?: string;
   hair?: string;
   beak?: string;
+  /** Whoever sits on it, if it is somebody from `riding`. */
+  rider?: Colours;
 }
 
 /** Gives a body its drawings, and makes it something that a game can show. */
@@ -180,8 +182,11 @@ export function plain({
   feet = '#2a2522',
   hair = '#4a3527',
   beak = '#d9962f',
+  rider = { skin: '#d9a987', coat: shade(coat, 1.35) },
 }: Colours): DrawBone {
-  return (ctx, { id, box }, shows, view) => {
+  return (ctx, bone, shows, view) => {
+    const { id, box } = bone;
+    if (id.startsWith('rider-')) return plain(rider)(ctx, { ...bone, id: id.slice(6) }, shows, view);
     const far = id.startsWith('far-') && view === 'side' ? 0.74 : 1;
     const name = id.replace(/^(near|far)-/, '').replace(/^(hind|fore)-/, '');
     const { w, h, joint } = box;
