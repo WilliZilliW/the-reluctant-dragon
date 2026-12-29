@@ -6,7 +6,11 @@ Thirteen pictures for the watercolour look, to be painted on a computer with a r
 - `jobs.json` has for each picture the drawing (`images`), the words (`prompt`), the size and a first seed. `out` is the name of the finished picture.
 - `earlier/` has what the small model FLUX.2 klein 4B made of three of them, on a computer without a graphics card. The dragon is good, and is the bar for all others. The boy has a pocket on his back that must not be there. The place looks more like a coloured drawing than like a watercolour, and the clover has an edge like a flower bed.
 
-**The Boy, the dragon, the people and the beasts are not painted from these drawings.** Decided on 29 December 2026: their eyes are drawn from the front, and their nose and chin from the side. Each is drawn again first, one figure at a time, and the drawing is approved before anything is painted from it. From the side the whole figure, and not only the face, is turned 30 to 45 degrees towards the player: chest, buttons and both shoulders are seen, the farther eye is narrower and close to the edge of the face, nose and mouth lie inside the face and turn the same way as the eyes, and only the nearer ear is seen. The angle is the same in every position. The words in `jobs.json` say so already.
+**The dragon, the people and the beasts are not painted from these drawings.** Decided on 29 December 2026: their eyes are drawn from the front, and their nose and chin from the side. Each is drawn again first, one figure at a time, and the drawing is approved before anything is painted from it. From the side the whole figure, and not only the face, is turned 30 to 45 degrees towards the player: chest, buttons and both shoulders are seen, the farther eye is narrower and close to the edge of the face, nose and mouth lie inside the face and turn the same way as the eyes, and only the nearer ear is seen. The angle is the same in every position. The words in `jobs.json` say so already.
+
+The Boy has been drawn again in this way, and `sources/film-boy-look.webp` and his row in `jobs.json` are what he was painted from. `npm run art -- sources` would put the older drawing back: do not run it over them.
+
+A drawing has no detail that is not needed: only what the story needs, what the figure is known by, and what shows how it is turned. The words neither ask the painter for more details nor forbid them. What the painter has added in the page that is chosen is written down in `paintings/notes.md`, and is the same in every position.
 
 ## The model
 
@@ -18,7 +22,7 @@ Thirteen pictures for the watercolour look, to be painted on a computer with a r
 ## What a good picture has
 
 1. The figures are painted as wholes. Nothing is cut out, put together, bent or moved afterwards.
-2. The boy is one and the same person from the side, from the front and from behind: nose, hair, clothes, colours. The book is in one pocket, seen from the side and from the front. The back of his smock is plain below the two short rows of stitches between the shoulders.
+2. The boy is one and the same person from the side, from the front and from behind: nose, hair, clothes, colours. The book is in one pocket, seen from the side and from the front. There is no pocket on his back. A detail that the painter has added, such as a seam or a button, is the same on every side where it can be seen.
 3. Position, size, place and direction are those of the drawing. There are as many figures and things as there, and no more: no new animal, door, path or second moon. The player clicks on what is seen.
 4. Everything in a place stays where it is drawn, to within a few pixels. What can be clicked lies over it.
 5. The three pictures of the downs are one and the same place in other light, and so are those of the cottage and those of the village.
