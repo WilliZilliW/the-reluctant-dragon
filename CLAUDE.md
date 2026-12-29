@@ -40,11 +40,13 @@ By the maker:
 
 - 28 December 2026, during stage 9: every position of a figure is painted as a whole picture of its own. The drawn doll shows every detail that has to stay the same, because whatever is not drawn is invented anew in each painting, and the words of the plan name the same details. No sheets of positions or faces before gate G3.
 
+- 29 December 2026, during stage 9: **in the view from the side the whole figure, and not only the face, is turned 30 to 45 degrees towards the player**, at the same angle in every position, also in walking. The chest, both shoulders and both eyes are seen, the farther eye is narrower, nose and mouth lie inside the face, and only the nearer ear is seen. Views from the front and from behind stay as they are. Nothing is painted from an older drawing. One figure at a time is drawn again, and the maker approves the drawing before it is painted. A figure does things with the same hand whichever way it looks: the right one, unless it is left-handed.
+
 What Claude has chosen stands in the plan under "Chosen by Claude", and the maker can turn any of it down.
 
 ## The engine
 
-The shared base is the repository `adventure-engine`, here as the git submodule `src/engine`. Now: `v0.6.0`. Read `src/engine/CLAUDE.md` before changing anything there. Nothing of this game goes into it.
+The shared base is the repository `adventure-engine`, here as the git submodule `src/engine`. Now: `v0.6.1`. Read `src/engine/CLAUDE.md` before changing anything there. Nothing of this game goes into it.
 
 1. The engine is always pushed before the game. `git config push.recurseSubmodules check` makes git refuse the wrong order. Set it in every new clone.
 2. The game stands on a version with a tag, never on whatever is newest.

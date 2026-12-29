@@ -6,6 +6,8 @@ Thirteen pictures for the watercolour look, to be painted on a computer with a r
 - `jobs.json` has for each picture the drawing (`images`), the words (`prompt`), the size and a first seed. `out` is the name of the finished picture.
 - `earlier/` has what the small model FLUX.2 klein 4B made of three of them, on a computer without a graphics card. The dragon is good, and is the bar for all others. The boy has a pocket on his back that must not be there. The place looks more like a coloured drawing than like a watercolour, and the clover has an edge like a flower bed.
 
+**The Boy, the dragon, the people and the beasts are not painted from these drawings.** Decided on 29 December 2026: their eyes are drawn from the front, and their nose and chin from the side. Each is drawn again first, one figure at a time, and the drawing is approved before anything is painted from it. From the side the whole figure, and not only the face, is turned 30 to 45 degrees towards the player: chest, buttons and both shoulders are seen, the farther eye is narrower and close to the edge of the face, nose and mouth lie inside the face and turn the same way as the eyes, and only the nearer ear is seen. The angle is the same in every position. The words in `jobs.json` say so already.
+
 ## The model
 
 - Free, runs on this computer, and its licence allows a game that is given out or sold. Read the licence on the model's own page before downloading, and write it down. No paid services and no new subscriptions.

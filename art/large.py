@@ -171,8 +171,9 @@ def draw():
 PAGES = {
     "cast-people": (
         ["george", "innkeeper", "charlotte", "mother", "father"],
-        "Five people of an English village about the year 1500 stand side by side, all seen from the side with the face "
-        "turned a little towards us, so that both eyes are seen. From left to right: first St George, a slim young knight "
+        "Five people of an English village about the year 1500 stand side by side, all seen from the side with the "
+        "whole body, from the head to the feet, turned partly towards us, so that the chest, both shoulders and both eyes "
+        "of each are seen. From left to right: first St George, a slim young knight "
         "with a kind tired face, blue eyes and smooth fair hair to the collar, in plain steel armour under a plain cream "
         "linen tabard, with a brown belt, a brass buckle and a small folded paper with writing behind the belt. Then an "
         "innkeeper of fifty, short and very round, bald, with one ring of brown curls at the back of his head, red cheeks, "
