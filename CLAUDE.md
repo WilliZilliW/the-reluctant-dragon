@@ -41,6 +41,7 @@ By the maker:
 - 28 December 2026, during stage 9: every position of a figure is painted as a whole picture of its own. The drawn doll shows every detail that has to stay the same, because whatever is not drawn is invented anew in each painting, and the words of the plan name the same details. No sheets of positions or faces before gate G3.
 
 - 29 December 2026, during stage 9: **in the view from the side the whole figure, and not only the face, is turned 30 to 45 degrees towards the player**, at the same angle in every position, also in walking. The chest, both shoulders and both eyes are seen, the farther eye is narrower, nose and mouth lie inside the face, and only the nearer ear is seen. Views from the front and from behind stay as they are. Nothing is painted from an older drawing. One figure at a time is drawn again, and the maker approves the drawing before it is painted. A figure does things with the same hand whichever way it looks: the right one, unless it is left-handed.
+- 29 December 2026, during stage 9: **a drawing gets no details that are not really needed**, such as stitches on the back of a smock. The words neither ask the painter for more details nor forbid them. Whatever the painter adds has to stay the same between the pictures of the different positions. From the front the head may be turned a little, and a hand may hang in front of a part of a pocket: both are natural.
 
 What Claude has chosen stands in the plan under "Chosen by Claude", and the maker can turn any of it down.
 

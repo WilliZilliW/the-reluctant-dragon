@@ -5,7 +5,7 @@ import { type Ctx, inside, line, shape } from './pen';
 
 /**
  * The Boy: about ten, a shepherd's son who reads. What never changes about him: the straw-coloured hair that stands up at
- * the crown, freckles, a smock with stitches over the chest and a broad collar, one pocket in front, on his right side, with a green
+ * the crown, freckles, a smock with a broad collar, one pocket in front, on his right side, with a green
  * book in it, brown breeches, grey stockings, boots that are too large. Nothing of his is red: that is kept for the flannel.
  */
 const TALL = 280;
@@ -44,15 +44,6 @@ const STOCKING = '#8d8f8c';
 const BOOT = '#4a352a';
 const BOOK = '#3f6b4a';
 
-/** Stitches over the chest: small rhombs, as a smock has them. */
-function stitches(ctx: Ctx, x: number, y: number, across: number, down: number): void {
-  for (let row = 0; row < down; row++)
-    for (let i = 0; i < across; i++) {
-      const [sx, sy] = [x + i * 7, y + row * 6];
-      line(ctx, `M${sx} ${sy} l3.5 3 l3.5 -3 M${sx} ${sy + 3} l3.5 -3 l3.5 3`, 0.9, SMOCK_DARK);
-    }
-}
-
 function book(ctx: Ctx, x: number, y: number, turn: number): void {
   ctx.save();
   ctx.translate(x, y);
@@ -73,7 +64,6 @@ function pocket(ctx: Ctx, x: number, y: number): void {
     1.9,
   );
   line(ctx, `M${x - 15} ${y + 3} L${x + 15} ${y + 3}`, 1.1, SMOCK_DARK);
-  shape(ctx, `M${x} ${y + 5} a2.4 2.4 0 1 0 0.1 0 Z`, '#efe3c4', 1.1);
 }
 
 function body(ctx: Ctx, view: View, high: number): void {
@@ -83,7 +73,6 @@ function body(ctx: Ctx, view: View, high: number): void {
     shape(ctx, all, SMOCK, 0);
     inside(ctx, all, () => {
       shape(ctx, `M-60 ${top - 4} L-22 ${top - 4} C-32 ${top + 40} -26 0 -32 64 L-60 64 Z`, SMOCK_DARK, 0);
-      stitches(ctx, 6, top + 20, 5, 5);
       line(
         ctx,
         'M20 -36 C22 -10 28 20 28 50 M8 -34 C8 -8 10 24 10 54 M-10 -30 C-12 0 -16 26 -18 54',
@@ -105,8 +94,6 @@ function body(ctx: Ctx, view: View, high: number): void {
   const all = `M-22 ${top} C-40 ${top + 8} -44 ${top + 30} -40 -16 C-40 4 -44 18 -47 34 Q0 46 47 34 C44 18 40 4 40 -16 C44 ${top + 30} 40 ${top + 8} 22 ${top} Z`;
   shape(ctx, all, SMOCK, 0);
   inside(ctx, all, () => {
-    if (view === 'front') stitches(ctx, -21, top + 20, 6, 6);
-    else stitches(ctx, -17, top + 24, 5, 2);
     line(ctx, 'M-22 -30 C-24 -4 -28 24 -30 54 M0 -28 L0 58 M22 -30 C24 -4 28 24 30 54', 1.3, SMOCK_DARK);
     line(ctx, 'M-60 28 Q0 40 60 28', 1.2, SMOCK_DARK);
   });
