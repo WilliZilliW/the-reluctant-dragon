@@ -204,7 +204,7 @@ The scene for it: the Downs in the evening, with the dragon, the Boy and the sup
 
 ### Figures
 
-Each position of somebody is a painting of its own (the maker, stage 9). A painter invents again whatever the drawing does not show, so everything in this table is drawn on the doll in `src/show/drawn/`, stands in the words of the plan of the look, and is compared in every new painting with the first one.
+Each position of somebody is a painting of its own (the maker, stage 9). A painter invents again whatever the drawing does not show, so everything in this table is drawn on the doll in `src/show/drawn/`, stands in the words of the plan of the look, and is compared in every new painting with the first one. Nothing is turned over (the maker, 29 December 2026): whoever looks to the left has pictures of their own.
 
 | Who | What never changes | What changes because the story says so |
 |---|---|---|

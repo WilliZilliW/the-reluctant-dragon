@@ -42,12 +42,13 @@ By the maker:
 
 - 29 December 2026, during stage 9: **in the view from the side the whole figure, and not only the face, is turned 30 to 45 degrees towards the player**, at the same angle in every position, also in walking. The chest, both shoulders and both eyes are seen, the farther eye is narrower, nose and mouth lie inside the face, and only the nearer ear is seen. Views from the front and from behind stay as they are. Nothing is painted from an older drawing. One figure at a time is drawn again, and the maker approves the drawing before it is painted. A figure does things with the same hand whichever way it looks: the right one, unless it is left-handed.
 - 29 December 2026, during stage 9: **a drawing gets no details that are not really needed**, such as stitches on the back of a smock. The words neither ask the painter for more details nor forbid them. Whatever the painter adds has to stay the same between the pictures of the different positions. From the front the head may be turned a little, and a hand may hang in front of a part of a pocket: both are natural.
+- 29 December 2026, during stage 9: **nothing is turned over.** Every figure that is painted gets pictures of its own for looking to the left: every position and every face. So the pocket stays on its hip and everybody does things with the same hand. In the engine that is `bothWays` (`src/engine/docs/art.md`). A figure gets it when it is drawn again, and until all its pictures to the left are there it is turned over as before.
 
 What Claude has chosen stands in the plan under "Chosen by Claude", and the maker can turn any of it down.
 
 ## The engine
 
-The shared base is the repository `adventure-engine`, here as the git submodule `src/engine`. Now: `v0.6.1`. Read `src/engine/CLAUDE.md` before changing anything there. Nothing of this game goes into it.
+The shared base is the repository `adventure-engine`, here as the git submodule `src/engine`. Now: `v0.7.0`. Read `src/engine/CLAUDE.md` before changing anything there. Nothing of this game goes into it.
 
 1. The engine is always pushed before the game. `git config push.recurseSubmodules check` makes git refuse the wrong order. Set it in every new clone.
 2. The game stands on a version with a tag, never on whatever is newest.
