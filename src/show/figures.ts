@@ -3,7 +3,7 @@ import type { DrawnPuppet } from '../engine/view/figures';
 import type { DrawBone } from '../engine/view/plain';
 import { dressed } from '../engine/view/plain';
 import { beastBodies, beastSkins } from './drawn/beasts';
-import { boyBody, boySkin } from './drawn/boy';
+import { boyDoll } from './drawn/boy';
 import { dragonBody, dragonInRed, dragonSkin } from './drawn/dragon';
 import { peopleBodies, peopleSkins } from './drawn/people';
 
@@ -14,7 +14,7 @@ const all = (bodies: Record<string, Body>, skins: Record<string, DrawBone>): Rec
 
 /** Everybody who is painted, as they were drawn for the painter. */
 export const figures = (): Record<string, DrawnPuppet> => ({
-  boy: dressed(boyBody, boySkin, 3),
+  boy: boyDoll(),
   dragon: dressed(dragonBody, dragonSkin, 2),
   'dragon in red': dressed(dragonInRed, dragonSkin, 2),
   ...all(peopleBodies, peopleSkins),

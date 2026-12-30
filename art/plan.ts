@@ -223,27 +223,30 @@ export const plan: ArtPlan = {
   films: {
     boy: {
       words:
-        'It is a boy of ten years, a shepherd’s son of long ago: slim, with a friendly thoughtful face, rosy cheeks and brown eyes. His thick tousled straw-coloured hair stands up at the crown.',
+        'It is a boy of ten years, a shepherd’s son of long ago, slim and long-legged, with a calm friendly face and a small smile.',
       details: [
-        'straw-yellow tousled hair that stands up in three tufts at the crown, and covers the upper half of the ears',
-        'a loose smock of ochre-brown linen that reaches to the knees',
-        'one broad round cream collar on the smock, with one fine line of stitching along its edge',
-        'a narrow placket with five small brown buttons from the collar down the chest',
-        'one cream cuff at the end of each long sleeve, with small gathers above it',
-        'one large patch pocket on the front of the smock over his right hip, and the top of a dark green book looks out of it',
-        'dark olive-grey breeches that end under the knee',
+        'a thick untidy mop of straw-coloured hair, ruffled at the back of the crown',
+        'a loose smock of dull ochre-brown linen that ends a hand above the knee',
+        'one broad round cream collar',
+        {
+          words: 'a narrow placket with five small brown buttons from the collar down the chest',
+          seen: ['side', 'front', 'other'],
+        },
+        'long sleeves down to the wrists, each with one cream cuff',
+        {
+          words: 'one large patch pocket on the front of the smock over his right hip',
+          seen: ['side', 'front', 'other'],
+        },
+        { words: 'a dark green book that looks out of that pocket', seen: ['side', 'front', 'other'] },
+        'dark olive-grey breeches to just below the knee',
         'grey stockings',
-        'warm brown ankle-high leather boots with brown laces, and one line across the toes of each',
+        'warm brown ankle-high leather boots with brown laces',
       ],
-      face: [
-        'brown freckles over the nose and the cheeks',
-        'brown eyes',
-        'the smooth rosy cheeks of a boy of ten',
-        'a small round nose',
-      ],
+      face: ['brown freckles over the nose and the cheeks', 'brown eyes'],
       moves: { walk: 8, sits: 1 },
       mouths: ['a', 'o'],
       sides: { front: 4, back: 4 },
+      each: 2,
     },
     dragon: {
       bare: true,

@@ -8,7 +8,7 @@ Thirteen pictures for the watercolour look, to be painted on a computer with a r
 
 **The dragon, the people and the beasts are not painted from these drawings.** Decided on 29 December 2026: their eyes are drawn from the front, and their nose and chin from the side. Each is drawn again first, one figure at a time, and the drawing is approved before anything is painted from it. From the side the whole figure, and not only the face, is turned 30 to 45 degrees towards the player: chest, buttons and both shoulders are seen, the farther eye is narrower and close to the edge of the face, nose and mouth lie inside the face and turn the same way as the eyes, and only the nearer ear is seen. The angle is the same in every position. The words in `jobs.json` say so already.
 
-The Boy has been drawn again in this way, and `sources/film-boy-look.webp` and his row in `jobs.json` are what he was painted from. `npm run art -- sources` would put the older drawing back: do not run it over them.
+The Boy has been drawn again in this way, and `sources/film-boy-look.webp` and his row in `jobs.json` are what he was painted from. His positions come from a doll with a body, `src/show/drawn/boy.ts`, that was built after this painting, and are painted beside it: `art/full/paintings/`. `npm run art -- sources` draws that doll and writes into `art/full/`. Do not copy its page over the drawing here, which is the one the approved painting was made from.
 
 A drawing has no detail that is not needed: only what the story needs, what the figure is known by, and what shows how it is turned. The words neither ask the painter for more details nor forbid them. What the painter has added in the page that is chosen is written down in `paintings/notes.md`, and is the same in every position.
 
@@ -31,7 +31,7 @@ A drawing has no detail that is not needed: only what the story needs, what the 
 8. On the pages with figures and things the background is one even light colour, because it is cut away. Another colour than in the drawing, faint stains and a grey shadow under the feet are no reason to throw a picture away: the tool that cuts it out takes care of them. What does harm is a background in the same colour as something at the edge of a figure, such as a white apron, lace or the white horse, and a shadow that hides the shoes. In the places no words can be read anywhere.
 9. The dragon looks like nobody's film dragon.
 
-Make at least eight of each with different seeds. Put them on one page, look at them large, and throw away what fails any point above. If none is left, change the words or the strength, and try again. If the drawing itself is the fault, say so: it is made by code and can be changed.
+Make at least eight of each with different seeds. Put them on one page, look at them large, and throw away what fails any point above. **Look only at what the game will use of the picture**: of a place all of it, of a page with figures or things only these, without the paper and the shadow, and of the later pages with positions only the body, because every position gets the head of this first page. What is cut away can not make a picture bad. If none is left, change the words or the strength, and try again. If the drawing itself is the fault, say so: it is made by code and can be changed.
 
 ## What comes back
 

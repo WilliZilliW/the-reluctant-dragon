@@ -5,7 +5,6 @@ import { riding } from '../engine/core/ride';
 import type { Cast } from '../engine/view/figures';
 import type { Colours } from '../engine/view/plain';
 import type { Facts, State } from '../game/state';
-import { boyBody } from './drawn/boy';
 import { dragonBody, dragonInRed } from './drawn/dragon';
 
 /** Who is where, and how they are built. */
@@ -13,7 +12,7 @@ import { dragonBody, dragonInRed } from './drawn/dragon';
 const HORSE = { ...BEASTS.horse, tall: 300 };
 
 export const bodies: Record<string, Body> = {
-  boy: boyBody,
+  boy: person({ tall: 280, heads: 4.2, legs: 0.44, wide: 0.26 }),
   mother: person({ tall: 340, heads: 5.4, gown: true, wide: 0.3 }),
   father: person({ tall: 372, heads: 5.8, wide: 0.29 }),
   george: person({ tall: 368, heads: 5.9 }),

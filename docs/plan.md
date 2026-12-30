@@ -14,7 +14,7 @@ How the way goes: `src/engine/docs/from-a-book.md`. What the maker has said is i
 - [x] G2 GATE: the maker plays it         (passed 28 December 2026, with four remarks: CLAUDE.md)
 - [x] 9  Three looks for one scene
 - [x] G3 GATE: the style                 (the rich watercolour, 28 December 2026)
-- [ ] 10 Pictures and figures
+- [ ] 10 Pictures and figures            (the Boy is painted; the others are drawn anew and wait for the maker)
 - [x] 11 Sound                             (recordings; only a model has listened to them, no person)
 - [ ] 12 People play it                     (three rounds)
 - [ ] G4 GATE: publishing
@@ -204,11 +204,13 @@ The scene for it: the Downs in the evening, with the dragon, the Boy and the sup
 
 ### Figures
 
-Each position of somebody is a painting of its own (the maker, stage 9). A painter invents again whatever the drawing does not show, so everything in this table is drawn on the doll in `src/show/drawn/`, stands in the words of the plan of the look, and is compared in every new painting with the first one. Nothing is turned over (the maker, 29 December 2026): whoever looks to the left has pictures of their own.
+Each position of somebody is a painting of its own (the maker, stage 9). A painter invents again whatever the drawing does not show, so everything in this table is drawn on the doll in `src/show/drawn/`, one with a body in three dimensions, stands in the words of the plan of the look, and is compared in every new painting with the first one. Nothing is turned over (the maker, 29 December 2026): whoever looks to the left has pictures of their own.
+
+The table is how it was first thought. Where the marks in `art/plan.ts` are others, those count: the painter is told them, and the dolls are drawn after them.
 
 | Who | What never changes | What changes because the story says so |
 |---|---|---|
-| The Boy | Straw-coloured hair, standing up at the crown in five points; brown eyes; freckles; ochre smock to above the knee; five small brown buttons down the chest; broad cream collar with one line of stitching along its edge; cream cuffs; **one** pocket on his right side with the green book in it, which is in sight from every side; olive-grey breeches; grey stockings; brown laced boots with one line across the toes | |
+| The Boy | A thick untidy mop of straw-coloured hair, ruffled at the crown; brown eyes; freckles; ochre smock to above the knee; five small brown buttons down the chest; one broad round cream collar; cream cuffs; **one** pocket on his right hip with the green book in it, never on his back, and out of sight whenever a hand or his lap hides it naturally; olive-grey breeches; grey stockings; brown laced boots | |
 | The dragon | No wings, no horns, a smooth forehead; both ears long and pointed, of thin skin between three ribs, laid back, pink inside; one small tooth that looks out near the nose; heavy lids, amber eyes; deep blue above, green on throat and belly; yellow plates from the top of the head to the end of the tail, eleven of them on his back; yellow spike at the end of the tail; four pale claws on each foot; three folds at the foot of his neck | One eye shut until he has eaten; **the red flannel, twice round the folds of his neck and tied at the back,** from part 3 to the end; lying, standing, rearing, asleep |
 | St George | Fair, tired, clean-shaven; plain grey armour without a crest; no cross, nothing red; the hat that he takes off | On foot; on the horse, with the spear |
 | Mother | Tall, brown hair put up; blue-grey dress; white apron with one pocket; sleeves rolled up | Shawl in the night |
@@ -268,11 +270,10 @@ Not heard: the hens' feet, the dragon's feet, the puzzle with the poem.
 ## Not done yet, not tested, not good enough
 
 - Played by people: 0. Another session has read the Finnish. Nobody has played it but the one who wrote it, and the tools.
-- **The pictures are drawings that are to be painted over** (`drawings` of the look, a placeholder). The look is chosen: the rich watercolour. Painted so far: the dragon lying down with and without the flannel, and the Boy from three sides, who has to be painted again because he had a pocket on his back. None of it is in the game yet. No place, no other figure, no thing is painted. The opening screen shows the hill, so it is a drawing as well.
+- **The pictures are drawings that are to be painted over** (`drawings` of the look, a placeholder). The look is chosen: the rich watercolour. **The Boy is painted and in the game**, in 30 positions out of a doll with a body (`art/full/paintings/notes.md` tells what is still not right with him). Of the dragon there is a trial, lying down with and without the flannel, that is not in the game. No place, no other figure, no thing is painted. The opening screen shows the hill, so it is a drawing as well.
 - **No person has heard the sounds.** A model has listened to each of them alone (`npm run sounds -- --hear`), and a script has looked that each is played where it belongs. How they are together, whether something is too loud, comes too often or is not beautiful, nobody knows. The model is least sure of the snort, the dry leaves (which stand in for straw and bracken), the cloth (a quilt) and the shutter (which is a door).
 - When the dragon wakes on the last night he has a position of his own, `one eye`, and then the ones of the rest and of standing with the flannel. All three have to be among his paintings.
 - The time is not measured (see "How large it is").
-- The figures are the engine's jointed dolls. They stand stiffly, and only the Boy walks.
+- All figures but the Boy are the engine's jointed dolls. They stand stiffly, and only the Boy walks.
 - Both languages have been played through on the screen by `npm run playtest`. It takes the way round the puzzle with the poem, which has been played with the mouse by a script of ours, in both languages. In Finnish also in the smallest window, 1024 × 576.
 - Every other way that the table names has been clicked with the mouse once, by a script, in English. Touch and playing with the keyboard alone have not been tried in this game.
-- `src/engine` is a copy and not a version.
