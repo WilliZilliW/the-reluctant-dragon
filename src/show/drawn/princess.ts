@@ -17,20 +17,24 @@ import {
 } from '../../engine/core/solid';
 import { beastFigure } from '../../engine/view/doll';
 
-/** The badger who is a princess: under a lace curtain with ferns, so that only the face and the feet are seen. */
+/**
+ * The badger who is a princess: a lace curtain with ferns over the head and the back. It is open in front, as in the chosen
+ * painting, so that the face, the chest and the forelegs are seen.
+ */
 interface BadgerLook {
   lace: string;
   fern: string;
   edge: string;
   face: string;
   stripe: string;
+  fur: string;
   feet: string;
   claws: string;
   tail: string;
 }
 
 function badger(look: BadgerLook, { step, sits }: { step?: number; sits?: true } = {}): Doll {
-  // The back, from the tail to the shoulders. A curtain falls from it straight down to the ground on all sides.
+  // The back, from the tail to the shoulders. A curtain falls from it straight down to the ground on both sides and behind.
   const back: [Vec, number][] = sits
     ? [
         [[0, 16, -20], 15],
@@ -59,18 +63,24 @@ function badger(look: BadgerLook, { step, sits }: { step?: number; sits?: true }
   // Whoever sits has the hem on the ground behind, and only the forepaws look out.
   const hangsTo = (z: number): number => (sits ? 2 + 4.6 * Math.min(Math.max((z - 6) / 12, 0), 1) : 6.4);
   const hem = (x: number, z: number): number => hangsTo(z) - 2 * lobe(x, z);
+  // From the back of the head down to behind the foreleg.
+  const [low, high] = sits ? [3, 13] : [9, 27];
+  const opens = (y: number): number => {
+    const v = Math.min(Math.max((y - 4) / (sits ? 36 : 28), 0), 1);
+    return low + (high - low) * v ** 1.5 - 0.7 * Math.abs(Math.sin(y * 0.6));
+  };
   const ferns: [number, number][] = sits
     ? [
-        [-24, 10],
-        [-12, 20],
-        [0, 13],
-        [9, 26],
+        [-26, 9],
+        [-15, 20],
+        [-9, 9],
+        [-2, 23],
       ]
     : [
-        [-26, 17],
-        [-9, 26],
-        [7, 16],
-        [20, 27],
+        [-29, 17],
+        [-17, 26],
+        [-7, 15],
+        [5, 25],
       ];
   const fern = (x: number, y: number, z: number): boolean =>
     Math.abs(x) > 5 &&
@@ -89,7 +99,7 @@ function badger(look: BadgerLook, { step, sits }: { step?: number; sits?: true }
   const head: Frame = { at: neck, turn: bowed(sits ? 6 : 12) };
   const skull = melt(3, egg([0, 3, 8], [9.6, 8.8, 11]), cone([0, 1.2, 14], [0, -1.6, 27], 6.6, 3.6));
   const hood = melt(3, (x, y, z) => skull(x, y, z) - 1.4, cone([0, 2, 4], [0, -13, -2], 10.4, 13));
-  const edge = (y: number) => 9.5 - 0.1 * (y - 2) - 1 * Math.abs(Math.sin(y * 0.5));
+  const edge = (y: number) => 9.5 - (y > 2 ? 0.1 : -0.5) * (y - 2) - 1 * Math.abs(Math.sin(y * 0.5));
   const cap = on(
     head,
     shared(
@@ -103,11 +113,12 @@ function badger(look: BadgerLook, { step, sits }: { step?: number; sits?: true }
       id: 'curtain',
       colour: look.lace,
       folds: sits ? 99 : 9,
-      solid: (x, y, z) => melted(Math.max(hangs(x, y, z), hem(x, z) - y), cap(x, y, z), 7),
+      solid: (x, y, z) => melted(Math.max(hangs(x, y, z), hem(x, z) - y, z - opens(y)), cap(x, y, z), 4),
       frame: WHOLE,
       drawn: (x, y, z) => {
         const [, up, ahead] = seenFrom(head, [x, y, z]);
         if (Math.abs(ahead - edge(up) + 1.7) < 0.3 && cap(x, y, z) < 0.5) return look.edge;
+        if (cap(x, y, z) > 1 && Math.abs(z - opens(y) + 1.9) < 0.3) return look.edge;
         return Math.abs(y - hem(x, z) - 1.7) < 0.3 ? look.edge : fern(x, y, z) ? look.fern : undefined;
       },
     },
@@ -116,7 +127,16 @@ function badger(look: BadgerLook, { step, sits }: { step?: number; sits?: true }
       id: 'under',
       colour: '#8f897c',
       folds: 99,
-      solid: (x, y, z) => Math.max(hangs(x, y, z) + 1.6, hangsTo(z) - (sits ? -1.6 : 1.9) - y, y - 14),
+      solid: (x, y, z) =>
+        Math.max(hangs(x, y, z) + 1.6, hangsTo(z) - (sits ? -1.6 : 1.9) - y, y - 14, z - opens(y) + 1.5),
+    },
+    {
+      id: 'chest',
+      colour: look.fur,
+      folds: 99,
+      solid: sits
+        ? melt(5, cone([0, 14, 2], [0, 33, 9], 12.5, 11), cone([0, 30, 10], neck, 11, 8))
+        : melt(5, cone([0, 20, 4], [0, 23, 24], 12, 11.5), cone([0, 26, 24], neck, 10.5, 8)),
     },
     {
       id: 'head',
@@ -134,6 +154,12 @@ function badger(look: BadgerLook, { step, sits }: { step?: number; sits?: true }
         if (across > 1.6 && Math.abs(y - middle) < half && z < 26) return look.stripe;
         return z > 13 && Math.abs(y + 3.4 - (z - 20) * -0.05) < 0.3 ? '#4a3a30' : undefined;
       },
+    },
+    {
+      id: 'ears',
+      head: true,
+      colour: look.fur,
+      solid: on(head, joined(egg([7.4, 8, 9], [2, 3, 2.6]), egg([-7.4, 8, 9], [2, 3, 2.6]))),
     },
     { id: 'nose', head: true, colour: '#231d1b', solid: on(head, egg([0, -0.6, 30], [2.7, 2.2, 2.2])) },
     {
@@ -159,7 +185,9 @@ function badger(look: BadgerLook, { step, sits }: { step?: number; sits?: true }
       solid: melt(
         1.5,
         egg(at, [4.3, 2.8, 5.6]),
-        cone(plus(at, [0, 1, -1.5]), [at[0] * 0.7, 9, at[2] * 0.9 - 2], 3.4, 3.4),
+        which === 'fore'
+          ? cone(plus(at, [0, 1, -1.5]), [Math.sign(at[0]) * 7, sits ? 24 : 20, sits ? 11 : 21], 3.8, 5.6)
+          : cone(plus(at, [0, 1, -1.5]), [at[0] * 0.7, 9, at[2] * 0.9 - 2], 3.4, 3.4),
       ),
     });
     parts.push({
@@ -177,10 +205,11 @@ function badger(look: BadgerLook, { step, sits }: { step?: number; sits?: true }
 }
 const LOOK = {
   lace: '#f7f3e8',
-  fern: '#c3cdbd',
-  edge: '#cfc7b2',
+  fern: '#b9a482',
+  edge: '#cdbfa6',
   face: '#fbf8f0',
   stripe: '#2f2b2b',
+  fur: '#77706c',
   feet: '#4a4442',
   claws: '#e9dfc8',
   tail: '#96938d',

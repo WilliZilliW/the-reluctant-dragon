@@ -565,7 +565,7 @@ export const plan: ArtPlan = {
       pale: true,
       made: 'short rough fur, and thin old lace in soft folds',
       words:
-        'It is a grey badger, a long low animal who stands on all four short legs, with his back level and his belly close to the ground. A white lace curtain lies over his back and his head and hangs down to the ground all round, so that only his face and his four feet are seen.',
+        'It is a grey badger, a long low animal who stands on all four short legs, with his back level and his belly close to the ground. A white lace curtain lies over his back and his head and hangs down to the ground on both sides and behind. In front it is open, so that his face, his grey chest and his forelegs are seen.',
       details: [
         'a long white pointed face with one broad black stripe over each eye and a black nose',
         'a white lace curtain with a pattern of ferns that hangs over the back down to the ground, with a scalloped edge',

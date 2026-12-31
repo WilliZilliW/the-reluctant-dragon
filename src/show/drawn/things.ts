@@ -341,7 +341,7 @@ export const itemPlans: Record<string, ItemPlan> = {
     badger,
   ),
   princess: plan(
-    'a badger with a white lace curtain with ferns over its head and its back, down to the ground, so that only a long white face with one broad black stripe over each eye, dark feet and a little of a grey tail look out',
+    'a grey badger with a white lace curtain with ferns over its head and its back, down to the ground and open in front, with a long white face, one broad black stripe over each eye, dark forelegs and a little of a grey tail',
     princess,
   ),
   pie: plan('a round golden pie with a crimped edge and a leaf of pastry on top', pie),
