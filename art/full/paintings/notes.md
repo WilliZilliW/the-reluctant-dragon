@@ -116,6 +116,9 @@ Each of them began with a page on which they are seen from all sides, eight vers
 | `film-mother-other-face-sad-a` | speaks and is worried, to the left | 6 | 4 |
 | `film-mother-other-face-sad-blink` | worried with eyes shut, to the left | 6 | 4 |
 | `film-horse-look` | the horse, to the left | 11 | 8, after another eight |
+| `film-horse-1` | two steps | 4 | 8, after another eight |
+| `film-horse-2` | two steps | 4 | 8 |
+| `film-horse-3` | grazes, stands | 4 | 8 |
 | `film-knight-look` | St George on his horse | 10 | 8, after another eight |
 | `film-princess-look` | the badger in lace | 7 | 8, after another eight |
 | `film-princess-1` | walks, sits and stands, to the left | 8 | 8 |
@@ -142,6 +145,7 @@ Still wrong:
 - The dragon asleep: behind the corner of his jaw a small piece of the jaw of the painted position is seen. Only enlarged.
 - The Father: a sleek head, a long moustache that is thinner when he speaks, shiny boots, and the farther eye is pale.
 - St George: the folded paper behind his belt looks like a label. The painter gave him lines round the mouth when he is glad, and the versions with the fewest of them were taken.
+- The horse: his mane is a little shorter in all positions than on the first page, and it stands up like a brush when he grazes. There is a line round the leg over each hoof, as if the long hair were a sock.
 - Charlotte: buttons on the chest and on the cuffs that nobody had drawn, seen in some positions only. Her plaits end just above the waistband, and the pinafore is a little creamier in some steps than in others.
 - The Mother: her collar has a few pale pink specks behind the neck where the head is laid on. "Glad" differs little from calm, because she smiles already. Her buttons are badly drawn.
 - The innkeeper: his eyes are a pale olive, and the farther hands are scratchy.
@@ -149,6 +153,7 @@ Still wrong:
 
 Thrown away, and why:
 
+- Eight pages of the horse with the words for one finished figure and its drawings: in six of them one of the steps was only begun. As "a group of equal white horses" all 24 pages were finished.
 - 24 pages of hens. The painter took them for a lesson in painting: the first hen as bare lines, the next one half coloured, the last one finished. It was so with six on a page and with three, on paper and on green. Since the words call them a flock of equal hens, all of them are finished, in every version.
 - All eight of the first knight on his horse. He had tall brown boots over his shins again, and the white horse stood on pale paper. Asked to change only the boots of the best one, the painter gave the horse steel legs. With the words that tell where the steel ends, one of the next eight had it right on both sides.
 - All eight of the first horse. It was white on pale paper, and its forehead and a farther leg were cut out like the gap between two legs. Horse, knight and badger are painted on green now.
