@@ -51,12 +51,13 @@ By the maker:
 - 31 December 2026, during stage 10: **the repository is public and the game is published with GitHub Pages**, from `main`, before all the figures are painted. This takes the place of what stands above about a private repository. It is published again whenever something is finished: `npm run publish-pages`.
 - 31 December 2026, during stage 10: **the Boy can walk about freely**, as in Monkey Island, without anything having to be done there. The floor reaches down to the buttons in every place (`src/show/presentation.ts`).
 - 31 December 2026, during stage 10: **the picture does not move with the mouse.** It was tiring (`lean` in `src/show/looks.ts`).
+- 31 December 2026, during stage 10: **a text waits for a click.** It goes on by itself only if the player turns that on in the settings. That is so in the engine from v0.12.0 on.
 
 What Claude has chosen stands in the plan under "Chosen by Claude", and the maker can turn any of it down.
 
 ## The engine
 
-The shared base is the repository `adventure-engine`, here as the git submodule `src/engine`. Now: `v0.11.2`. Read `src/engine/CLAUDE.md` before changing anything there. Nothing of this game goes into it.
+The shared base is the repository `adventure-engine`, here as the git submodule `src/engine`. Now: `v0.12.0`. Read `src/engine/CLAUDE.md` before changing anything there. Nothing of this game goes into it.
 
 1. The engine is always pushed before the game. `git config push.recurseSubmodules check` makes git refuse the wrong order. Set it in every new clone.
 2. The game stands on a version with a tag, never on whatever is newest.
