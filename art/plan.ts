@@ -1,4 +1,4 @@
-import type { ArtPlan } from '../src/engine/view/art-plan';
+import type { ArtPlan, Side } from '../src/engine/view/art-plan';
 import {
   changesInTheEvening,
   changesInTheNight,
@@ -19,10 +19,13 @@ import {
   underTheSky,
 } from '../src/show/drawn/downs';
 import {
+  crowdBehind,
   crowdSits,
   crowdStands,
   curl,
+  hatsInTheAir,
   haze,
+  hisHat,
   pieOnStone,
   readyHeap,
   smoke,
@@ -30,6 +33,7 @@ import {
   spear,
   spot,
   strawHeap,
+  theirHats,
 } from '../src/show/drawn/hill';
 import { itemPlans } from '../src/show/drawn/things';
 import {
@@ -60,6 +64,8 @@ const HILL =
   'Short smooth grass on wide bare hills, broken white chalk, grey sarsen stone with lichen, old thatch, a hazy patchwork of green and golden fields far below. The slopes of the hill are empty grass.';
 const STREET =
   'The street of a small village in the south of England about the year 1500: grey flint and stone, dark old oak timbers with warm cream plaster between them, small lattice windows, tiled roofs, weathered boards. The road in front is trodden pale earth with stones in it, wide and empty.';
+/** What is not seen from behind. */
+const FRONT: Side[] = ['side', 'front', 'other'];
 /** Home, as it is at any hour. */
 const ROOM =
   'One low room in a thatched cottage in the south of England about the year 1500, seen from inside: warm old lime plaster between oak timbers, heavy oak beams, a floor of worn flagstones.';
@@ -151,17 +157,46 @@ export const plan: ArtPlan = {
         ready: { ...HEAPED, enlarged: 4 },
         crowd: {
           words:
-            'village people of about the year 1500 who sit on three striped rugs in the grass and look to the right, a little bored: two with a green cap and a cream headcloth behind, then one with a straw hat and the parson in black with a round black hat and small brass field glasses, then in front two with a cream headcloth and a brown cap, a small boy with a blue cap and a small girl with a cream headcloth, one sheep that lies beside the parson, and a wicker basket',
+            'eight village people of about the year 1500 who sit on three striped rugs in the grass and look to the right, calm and expectant. Behind a man with a green cap and a woman with a cream headcloth and a violet dress. Then a man with grey hair and a grey beard, and a grey-haired parson in a long black coat who lifts small brass field glasses. In front a woman with a cream headcloth and an ochre dress, a man with a brown cap and a green shirt, a small boy with a blue cap, and a small girl with a cream headcloth and a light blue dress. A white sheep with a dark face lies behind the boy, and beside the girl stands a wicker basket',
           paint: [crowdSits],
-          waits: true,
           foot: 900,
+          enlarged: 2.1,
+          alone: true,
+        },
+        'their hats': {
+          words:
+            'a yellow straw hat with a round crown, and a round black felt hat with a dark band, both seen from the side',
+          paint: [theirHats],
+          foot: 901,
+          enlarged: 2.3,
+        },
+        'his hat': {
+          words: 'a yellow straw hat with a round crown and a brown band, seen from the side',
+          paint: [hisHat],
+          foot: 901,
+          enlarged: 2.3,
+          alone: true,
+        },
+        'crowd behind': {
+          words:
+            'four village people of about the year 1500 who stand on two striped rugs, cheer and look to the right with open mouths. Behind a man with brown hair and an olive green shirt, and a woman with a cream headcloth and a violet dress, both with their arms in the air. In front a man with grey hair, a grey beard and a blue shirt, with one arm in the air, and a grey-haired parson in a long black coat with a yellow straw hat, who claps his hands. Beside them a white sheep with a dark face lies in the grass',
+          paint: [crowdBehind],
+          foot: 899,
+          enlarged: 1.8,
+          alone: true,
         },
         'crowd up': {
           words:
-            'village people of about the year 1500 who stand on three striped rugs, cheer with both arms in the air and look to the right: two with a green cap and a cream headcloth behind, then one with a straw hat and the parson in black with a round black hat, then in front two with a cream headcloth and a brown cap, a small boy with a blue cap and a small girl with a cream headcloth, one sheep that lies beside the parson, a wicker basket, and two hats that fly in the air',
+            'four village people of about the year 1500 who stand on a striped rug, cheer and look to the right with open mouths: a woman with a cream headcloth and an ochre dress who claps her hands, a man with a brown cap and a green shirt, a small boy with a blue cap and a small girl with a cream headcloth and a light blue dress, both with their arms in the air. Beside the girl stands a wicker basket',
           paint: [crowdStands],
-          waits: true,
           foot: 900,
+          enlarged: 1.7,
+          alone: true,
+        },
+        'hats in the air': {
+          words: 'a green felt hat and a black felt hat that fly high in the air',
+          paint: [hatsInTheAir],
+          enlarged: 2.3,
         },
         smoke: {
           words: 'a great bank of thick soft white smoke that rolls over the hill and hides the whole vale',
@@ -227,7 +262,7 @@ export const plan: ArtPlan = {
           words:
             'far away on the hill outside the window, very small, a long blue dragon who lies in the grass and a knight in steel who sits beside him',
           paint: [twoOutside],
-          waits: true,
+          enlarged: 8,
         },
         smoke: {
           words:
@@ -267,7 +302,7 @@ export const plan: ArtPlan = {
           words:
             'a knight’s helmet of grey steel that lies on the bench the wrong way up, with a dark slit for the eyes and a leather strap, and a brown hen who sits in it as in a nest',
           paint: [helmet],
-          waits: true,
+          enlarged: 4,
         },
         curtain: {
           words:
@@ -290,7 +325,7 @@ export const plan: ArtPlan = {
           words:
             'a wooden box with bars and a brass padlock in the dark stable, and in it a sleeping badger with a black and white striped face',
           paint: [badgerBox],
-          waits: true,
+          enlarged: 4,
         },
       },
     },
@@ -307,7 +342,7 @@ export const plan: ArtPlan = {
           words:
             'crumbs, two empty plates, a crumpled green felt hat and a sleeping brown hen on the cream cloth of the table',
           paint: [leftOver],
-          waits: true,
+          enlarged: 4,
         },
         banner: {
           words:
@@ -320,6 +355,10 @@ export const plan: ArtPlan = {
     },
   },
   items: itemPlans,
+  feelings: {
+    hungry:
+      'still half asleep and hungry: the large nearer eye is shut under its heavy lid, and only the farther eye is open and looks out',
+  },
   films: {
     boy: {
       words:
@@ -354,103 +393,134 @@ export const plan: ArtPlan = {
         'It is a very large, old, gentle, wingless dragon of the fairy tales, with a smooth broad back. He has a long heavy body with a round belly, a strong curved neck, a long scaly head with a broad round snout and a smooth forehead, and a kind, sleepy, amused look under heavy scaly eyelids.',
       details: [
         'scales from the snout to the tail, deep blue on the back, the sides, the legs and the head, turning into tender green on the throat and the belly',
-        'two long pointed ears of thin skin stretched between three ribs, blue outside and pale pink inside, laid back over the neck',
-        'one row of ochre-yellow pointed plates from the forehead over the back of the head, the neck and the back to the end of the tail',
+        'two long pointed ears, blue outside and pale pink inside, laid back over the neck',
+        'one row of ochre-yellow pointed plates from the nape over the neck and the back to the end of the tail',
         'a tail that ends in one yellow spike',
-        'big soft paws with four pale claws',
+        'big soft paws, each with three pale claws',
       ],
       face: [
         'big amber eyes',
-        'a broad round snout with two nostrils and a smooth forehead',
         'one small white tooth at the edge of the upper lip',
-        'deep blue scales that turn into tender green under the chin',
+        'tender green under the chin',
       ],
       // His nods, his fright and his laughter are the painted head, held in other ways (see src/show/looks.ts).
       moves: { 'red-rest': 1, 'red-stands': 1, 'red-rears': 1, 'red-sleeps': 1 },
       moods: ['glad', 'hungry', 'afraid', 'sad'],
       mouths: ['a', 'e'],
-      // They are painted one by one and put together on it by art/large.py.
-      sheets: 1,
+      each: 1,
+      wide: true,
+      dressed: {
+        'red-rest': {
+          over: 'rest',
+          words:
+            'a piece of thick bright red flannel, wound four times round the lower part of the neck, with one short end that hangs over the back',
+          also: ['red-stands', 'red-rears', 'red-sleeps'],
+        },
+      },
     },
-    // The first painting of each of the others is one out of a picture with several of them: see art/large.py.
     george: {
       words:
-        'It is St George, a young knight of about twenty-five, slim and polite, with a kind, a little tired face and blue eyes, clean-shaven.',
+        'It is St George, a young knight of about twenty-five, slim and polite, with a kind, a little tired face, clean-shaven.',
       details: [
-        'smooth fair hair that falls down to the collar behind the ear',
-        'plain steel armour on the shoulders, the arms and the legs, with a round steel plate on each elbow and each knee',
+        'smooth fair hair, combed back from the forehead, that falls down to the collar behind the ears',
+        'plain grey steel armour on the shoulders, the arms and the whole legs from the hips down to the ankles, with a round steel plate on each elbow',
+        { words: 'a round steel plate on each knee', seen: FRONT },
         'a steel collar round the neck',
-        'one plain smooth cream linen tabard, down to the middle of the thighs, open at the sides',
-        'a brown leather belt with a square brass buckle',
-        'a small folded paper with writing that sticks up behind the belt',
-        'a brown leather cuff at each wrist, and bare hands',
+        'a cream linen tabard, down to the middle of the thighs, open at the sides',
+        'a brown leather belt',
+        { words: 'one square brass buckle', seen: FRONT },
+        {
+          words: 'a small folded paper with writing that sticks up behind the belt on his right side',
+          seen: FRONT,
+        },
+        'a broad brown leather cuff at each wrist, and bare hands',
+        'low brown leather boots that end at the ankle, under the grey steel of the shins',
       ],
-      face: ['blue eyes', 'the clean-shaven, a little tired face of a man of twenty-five', 'a straight nose'],
+      face: ['blue eyes'],
       moves: { bows: 1, starts: 1, sits: 1 },
       moods: ['afraid', 'glad', 'sad'],
       mouths: ['a', 'e'],
-      sheets: 1,
+      each: 2,
     },
     innkeeper: {
       words:
-        'It is an innkeeper of about fifty, short and very round, with a big belly, a double chin, a round nose and brown eyes.',
+        'It is an innkeeper of about fifty, short and very round, with a big belly, a double chin and red cheeks.',
       details: [
-        'a bald smooth head with one ring of brown curls round the back of it',
-        'a rust-brown shirt with sleeves rolled up over the elbows, and bare forearms',
-        'a clean white apron over the belly down to the hem of the shirt, tied with a cream ribbon',
-        'grey-brown breeches and dark boots',
+        'a bald smooth head with one ring of brown curls round the back of it, from ear to ear',
+        'a rust-brown shirt with a round collar',
+        'sleeves rolled up over the elbows, and bare forearms',
+        { words: 'a white apron over the belly, down to the hem of the shirt', seen: FRONT },
+        'a cream ribbon round the waist',
+        { words: 'the bow of that ribbon', seen: ['back'] },
+        'grey-brown breeches',
+        'high dark brown leather boots',
       ],
-      face: [
-        'round red cheeks and a double chin',
-        'brown eyes',
-        'a round nose',
-        'the clean-shaven face of a man of fifty',
-      ],
+      face: ['brown eyes', 'a round nose'],
       moods: ['afraid', 'cross'],
       mouths: ['a'],
-      sheets: 1,
+      each: 2,
     },
     charlotte: {
-      words: 'It is Charlotte, a lively girl of nine with a round face, big green eyes and rosy cheeks.',
+      words: 'It is Charlotte, a lively girl of nine with a round face and rosy cheeks.',
       details: [
-        'smooth auburn hair in two long plaits, each with a yellow bow at the end',
-        'a long dress of old rose with long sleeves and cream cuffs',
-        'a plain white pinafore over it, tied at the waist',
-        'a small round white collar',
+        'smooth auburn hair with a parting in the middle',
+        {
+          words:
+            'two long auburn plaits that hang down over the shoulders to the waist, each with one yellow bow at its end',
+          seen: FRONT,
+        },
+        'a broad round cream collar',
+        'a long dress of old rose with long sleeves, each with one cream cuff',
+        { words: 'a white pinafore with a bib', seen: FRONT },
+        'a cream band round the waist',
+        { words: 'the bow of that band', seen: ['back'] },
+        'cream stockings',
         'brown leather shoes',
       ],
-      face: ['big green eyes', 'the round face and the rosy cheeks of a girl of nine', 'a small nose'],
+      face: ['big green eyes'],
       moves: { walk: 4 },
       mouths: ['a', 'e'],
-      sheets: 1,
+      each: 2,
     },
     mother: {
       words:
-        'It is a shepherd’s wife of about forty, straight and quick, with a warm firm face and brown eyes.',
+        'It is a shepherd’s wife of about fifty, sturdy and quick, the mother of a boy, with a warm firm motherly face, full cheeks and laughing lines beside the eyes.',
       details: [
-        'a white linen cap that covers the ears and is tied in a knot at the back, with a little brown hair at the forehead',
-        'a plain long blue dress with long sleeves and cream cuffs',
-        'a long cream apron with a square light blue patch sewn on it below the knee',
+        'a white linen cap that covers the ears and is tied in a small knot at the nape',
+        {
+          words: 'a little brown hair that is going grey, at the forehead under the edge of the cap',
+          seen: FRONT,
+        },
+        'a broad round white collar',
+        'a long blue dress down to the shoes, with long sleeves, each with one cream cuff',
+        { words: 'a long cream apron with a bib', seen: FRONT },
+        { words: 'one square light blue patch on the apron below the knee', seen: FRONT },
         'a cream band round the waist',
-        'a white collar',
+        'brown leather shoes',
       ],
-      face: ['brown eyes', 'the firm warm face of a woman of forty'],
+      face: ['brown eyes'],
       moves: { starts: 1, gives: 1 },
       moods: ['glad', 'sad'],
       mouths: ['a'],
-      sheets: 1,
+      each: 3,
     },
     father: {
-      words: 'It is an old shepherd of about sixty, lean and quiet, with a lined brown face and dark eyes.',
+      words:
+        'It is a shepherd of about fifty, lean and quiet, with a calm, kind, sunburnt face, a little amused.',
       details: [
-        'grey hair and a short full grey beard',
-        'a sleeveless waistcoat of cream sheepskin over a green linen shirt with long sleeves and cream cuffs',
-        'a brown leather belt with a square brass buckle',
-        'brown breeches and brown leather boots',
+        'short brown hair that is going grey',
+        'a short full beard, brown and grey',
+        'a sleeveless waistcoat of cream sheepskin that is open in front',
+        'a green linen tunic with a round collar, that hangs under the belt in soft folds over the breeches, half-way to the knees',
+        'long green sleeves, each with one cream cuff',
+        'a brown leather belt',
+        { words: 'one square brass buckle', seen: FRONT },
+        'brown breeches',
+        'high dark brown leather boots',
       ],
-      face: ['dark eyes', 'the lined brown face of a man of sixty'],
+      face: ['dark eyes'],
       mouths: ['a'],
-      sheets: 1,
+      each: 2,
     },
     horse: {
       bare: true,
@@ -464,39 +534,48 @@ export const plan: ArtPlan = {
         'a soft pink-grey nose',
       ],
       moves: { walk: 4, grazes: 1 },
-      sheets: 1,
+      each: 2,
+      wide: true,
     },
     knight: {
       bare: true,
+      made: 'living skin and horsehair, polished steel, linen and leather',
       words:
-        'It is St George, a young knight with a kind polite face, who sits on a big calm white horse with a grey mane and a grey tail.',
+        'It is St George, a young knight with a kind polite face, who sits on a big calm white horse with a long grey mane and a long grey tail.',
       details: [
-        'the knight has smooth fair hair down to the collar, a bare head and a clean-shaven face',
+        'smooth fair hair of the knight, combed back and down to the collar, and a clean-shaven face with blue eyes',
         'plain steel armour on his shoulders, arms and legs, with a round steel plate on each elbow and each knee',
-        'one plain smooth cream linen tabard, a brown belt with a brass buckle, and a small folded paper behind the belt',
+        'a cream linen tabard, a brown leather belt with a brass buckle, and a small folded paper behind the belt',
+        'brown leather cuffs, and brown leather boots up to the ankle',
         'one long wooden spear with a steel point and one small yellow pennant in his hand',
         'a dark green saddle blanket with one yellow stripe, a brown saddle and a brown bridle with a brass ring',
         'long white hair over the dark hooves of the horse',
       ],
-      moves: { walk: 4, run: 4, points: 1 },
-      sheets: 3,
+      face: ['blue eyes'],
+      moves: { run: 4, points: 1 },
+      moods: ['afraid'],
+      mouths: ['a', 'e'],
+      each: 2,
+      wide: true,
     },
     princess: {
       bare: true,
+      made: 'short rough fur, and thin old lace in soft folds',
       words:
         'It is a grey badger with a white lace curtain over his back and his head, so that only his face and his feet are seen.',
       details: [
-        'a long white pointed face with one broad black stripe over the eye and a black nose',
+        'a long white pointed face with one broad black stripe over each eye and a black nose',
         'a white lace curtain with a pattern of ferns that hangs over the back down to the ground, with a scalloped edge',
         'the same lace over the back of the head, down to the shoulders',
         'short dark feet with pale claws',
         'a short grey tail that looks out behind',
       ],
       moves: { walk: 4, sits: 1 },
-      sheets: 1,
+      each: 6,
     },
     hen: {
       bare: true,
+      made: 'soft layered feathers, and thin scaly legs',
       words: 'It is a plump brown hen.',
       details: [
         'warm brown feathers, darker on the wings and the tail',
@@ -504,7 +583,7 @@ export const plan: ArtPlan = {
         'yellow legs and a yellow beak',
       ],
       moves: { walk: 4, pecks: 1 },
-      sheets: 1,
+      each: 6,
     },
   },
 };

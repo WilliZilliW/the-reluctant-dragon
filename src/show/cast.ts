@@ -5,7 +5,7 @@ import { riding } from '../engine/core/ride';
 import type { Cast } from '../engine/view/figures';
 import type { Colours } from '../engine/view/plain';
 import type { Facts, State } from '../game/state';
-import { dragonBody, dragonInRed } from './drawn/dragon';
+import { dragonBody, dragonInRed } from './dragon-body';
 
 /** Who is where, and how they are built. */
 
@@ -14,10 +14,10 @@ const HORSE = { ...BEASTS.horse, tall: 300 };
 export const bodies: Record<string, Body> = {
   boy: person({ tall: 280, heads: 4.2, legs: 0.44, wide: 0.26 }),
   mother: person({ tall: 340, heads: 5.4, gown: true, wide: 0.3 }),
-  father: person({ tall: 372, heads: 5.8, wide: 0.29 }),
+  father: person({ tall: 352, heads: 5.8, wide: 0.29 }),
   george: person({ tall: 368, heads: 5.9 }),
   innkeeper: person({ tall: 318, heads: 4.4, wide: 0.44 }),
-  charlotte: person({ tall: 252, heads: 4.5, gown: true }),
+  charlotte: person({ tall: 260, heads: 4.5, gown: true }),
   dragon: dragonBody,
   'dragon in red': dragonInRed,
   horse: beast(HORSE),
@@ -31,7 +31,7 @@ export const bodies: Record<string, Body> = {
 export const colours: Record<string, Partial<Colours>> = {
   boy: { skin: '#e8c39a', coat: '#7d8a4a', legs: '#6b5138', hair: '#b98a4a' },
   mother: { skin: '#e3b48f', coat: '#56708c', hair: '#8a5a34' },
-  father: { skin: '#d9a57c', coat: '#8a7355', legs: '#5b4a3a', hair: '#9a9288' },
+  father: { skin: '#d9a57c', coat: '#7d8f5a', legs: '#5b4a3a', hair: '#8f7d68' },
   george: { skin: '#f0cdb0', coat: '#b9bfc4', legs: '#8b949c', hair: '#d8b25c' },
   innkeeper: { skin: '#e8a98a', coat: '#a8623a', legs: '#4f4438', hair: '#6a4a34' },
   charlotte: { skin: '#edc3a0', coat: '#c98a94', hair: '#a5522c' },
@@ -128,7 +128,6 @@ function atFight(flags: Facts): Cast[] {
       x: 1090,
       y: 740,
       faces: 'right',
-      mood: round === 1 ? 'afraid' : undefined,
     },
     princess(
       round === 2 && trouble
@@ -191,7 +190,8 @@ function inStreet({ flags }: State, from?: string): Cast[] {
     return [
       boy({ x: 740, y: 732, faces: 'right' }),
       george({ x: 480, y: 742, faces: 'right' }),
-      dragon(flags, { x: 1400, y: 758, move: AT_NIGHT[flags.sleep] }),
+      // As large as on the hill. Standing up he would not fit under the edge of the picture otherwise.
+      dragon(flags, { x: 1400, y: 758, scale: 0.9, move: AT_NIGHT[flags.sleep] }),
     ];
   const early = flags.part === 2;
   return [

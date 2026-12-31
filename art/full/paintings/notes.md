@@ -1,6 +1,6 @@
 # The paintings
 
-The Boy and the places are painted. The three pictures of the dragon are from the trial of the looks (`docs/plan.md`), and no other figure is painted yet. How each figure looks was painted first and is in `../first-round/paintings/`, with its own notes.
+The Boy, the dragon, the Father, the innkeeper and the places are painted and in the game. Of the others there is only what the tables below name. How each figure looks was painted first and is in `../first-round/paintings/`, with its own notes.
 
 ## How
 
@@ -64,6 +64,48 @@ Of each painting only what the game uses was judged: of a page the body, because
 
 Thrown away, and why: about half of all versions. Legs that have changed places, a third arm, a hand that is seen in one step where the body should hide it, a second pocket or a second book, both feet on the ground where one should be lifted, a page that is not finished, an edge without its dark line, which shines white on a dark ground, and a smock so glossy and yellow that it would flash once in every round of the walk.
 
+## Everybody else
+
+Each of them began with a page on which they are seen from all sides, eight versions of it, judged by Claude and by somebody who had not seen the choice. Every other page was painted from that one. Only the views that the game uses were judged.
+
+| Page | Who | Seed | Of |
+|---|---|---|---|
+| `film-george-look` | St George on foot | 9 | 8 |
+| `film-george-1` | George bows and speaks, to the right | 11 | 8 |
+| `film-george-2` | sits on the ground and stands, to the right | 10 | 8 |
+| `film-innkeeper-look` | the innkeeper | 8 | 8 |
+| `film-innkeeper-face-…` | to the right: `a` 6, blink 5, afraid 6, 6, 6, cross 6, 6, 4 | | 4 |
+| `film-innkeeper-other-face-…` | to the left: `a` 7, blink 7, afraid 4, 5, 4, cross 5, 7, 5 | | 4 |
+| `film-charlotte-look` | Charlotte | 9 | 8 |
+| `film-father-look` | the Father | 9 | 8, after another eight |
+| `film-father-face-a` | speaks, to the right | 7 | 4 |
+| `film-father-face-blink` | eyes shut, to the right | 6 | 4 |
+| `film-father-other-face-a` | speaks, to the left | 7 | 4 |
+| `film-father-other-face-blink` | eyes shut, to the left | 4 | 4 |
+| `film-mother-look` | the Mother | 9 | 8, after another eight |
+| `film-dragon-look` | the dragon, lying down | 8 | 8, after another eight |
+| `film-dragon-red-rest` | the red flannel round his neck. Only the flannel is taken from it, and everything else is the first painting | 5 | 8 |
+| `film-dragon-1` | stands, with the flannel | 9 | 8 |
+| `film-dragon-2` | rears up, with the flannel | 9 | 8 |
+| `film-dragon-3` | asleep with his head on the ground | 10 | 8 |
+| `film-dragon-face-…` | `a` 4, `e` 4, blink 4, glad 4, 4, 4, 4, hungry 8, 4, 4, 4, afraid 6, 4, 6, 6, sad 6, 4, 4, 6 | | 4, hungry of 8 |
+
+Whoever only stands in the game, as the Father does, has no other positions than those on the first page. Of a feeling the seeds are told in this order: the mouth shut, `a`, `e` if there is one, and the eyes shut.
+
+Still wrong:
+
+- The dragon: the third claw of the near paw is thin, and the far paw shows only one. His scales come in patches, and standing he is a little lighter and smoother than lying down. The haunch is round as an egg. When he is afraid or sad the white tooth is not seen, and glad looks much like calm.
+- The dragon asleep: behind the corner of his jaw a small piece of the jaw of the painted position is seen. Only enlarged.
+- The Father: a sleek head, a long moustache that is thinner when he speaks, shiny boots, and the farther eye is pale.
+- The innkeeper: his eyes are a pale olive, and the farther hands are scratchy.
+
+Thrown away, and why:
+
+- All eight of the first Father. The words said "about sixty, with a lined face", and he was a bitter man of eighty beside a young wife. His shirt was painted as short trousers over long ones, until the words told of a tunic that hangs over the breeches.
+- All eight of the first Mother: she could have been the Boy's sister.
+- All four of the first hungry dragon. The words only said hungry, and he looked at us with both eyes, where the story has one of them shut until supper. The plan tells it now (`feelings`), and the nearer eye is the one that is shut.
+- All eight of the first dragon. He was good, but two plates stood between his ears like horns, and his thigh and his shoulder were shiny balls on his side. Both came from the drawing, and it was mended.
+
 ## The places
 
 Every place was painted first in the light in which most of it is seen. The other hours were drawn over that finished painting, and so was everything that comes and goes, so that it is the same place all the time. Eight versions of each, looked at by Claude and by a judge who had not seen the choice.
@@ -91,12 +133,12 @@ Every place was painted first in the light in which most of it is seen. The othe
 | `things-downs-morning-2` | the burnt heap that smokes | 8 | 8 |
 | `things-downs-morning-3` | the burnt heap with a thin curl | 8 | 8 |
 | `things-downs-morning-4` | the straw with wet fern over it, in the morning | 7 | 8 |
-| `things-downs-morning-5` | the bitten pie on the stone | 9 | 8 |
-| `things-downs-morning-6` | the haze that is left of the smoke | 5 | 8 |
+| `things-downs-morning-7` | the bitten pie on the stone | 9 | 8 |
+| `things-downs-morning-12` | the haze that is left of the smoke | 5 | 8 |
 | `things-village-1` | the middle of the garland and the nosebag | 9 | 8 |
 | `things-village-2` | the garlands at both sides | 10 | 8 |
 | `things-village-3` | the forty pies | 10 | 8 |
-| `things-village-4` | the lace curtain | 11 | 8 |
+| `things-village-5` | the lace curtain | 11 | 8 |
 | `things-village-night-1` | the banner | 10 | 8 |
 
 Still wrong:

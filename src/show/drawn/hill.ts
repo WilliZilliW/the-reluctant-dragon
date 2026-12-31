@@ -1,5 +1,6 @@
 import type { Paint } from '../../engine/view/look';
-import { billows, bracken, bush, type Ctx, dice, inside, line, shape, softly, strawOn } from './pen';
+import { lyingSheep, type Someone, somebody } from './crowd';
+import { billows, bracken, type Ctx, dice, inside, line, shape, softly, strawOn } from './pen';
 
 /** What comes and goes on the hill. The hill itself is in downs.ts. */
 
@@ -123,80 +124,6 @@ export const spear: Paint = (ctx) => {
   }
 };
 
-interface Sitter {
-  coat: string;
-  hat?: string;
-  hair: string;
-  /** A wide hat of straw, a cap, or a cloth. */
-  wears?: 'straw' | 'cap' | 'cloth';
-  /** Small field glasses of brass before the eyes. */
-  glasses?: boolean;
-}
-
-const SKIN = '#ecb996';
-
-/** Somebody on a rug, who looks to the right. `up` is on their feet, and with both arms in the air. */
-function one(
-  ctx: Ctx,
-  x: number,
-  y: number,
-  by: number,
-  { coat, hat, hair, wears, glasses }: Sitter,
-  up: boolean,
-): void {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(by, by);
-  const high = up ? 74 : 0;
-  // The lines of small people are a little finer, but not as much finer as they are smaller.
-  const pen = (0.6 + 0.25 * by) / by;
-  if (up) {
-    shape(ctx, 'M-17 -78 L16 -78 L20 0 L-22 0 Z', coat, 2.4 * pen);
-    line(ctx, 'M-2 -60 L-3 -4', 1.6 * pen);
-    shape(ctx, 'M-18 -4 h16 v8 h-16 Z M2 -4 h18 v8 h-18 Z', '#4a352a', 2 * pen);
-  } else shape(ctx, 'M-22 0 C-26 -26 -8 -34 10 -28 C34 -26 56 -14 62 -4 L62 4 L-20 6 Z', coat, 2.4 * pen);
-  ctx.translate(0, -high);
-  shape(ctx, 'M-24 2 C-28 -30 -22 -54 -2 -56 C16 -56 24 -34 22 0 Z', coat, 2.4 * pen);
-  if (up) {
-    for (const [d, hx, hy] of [
-      ['M-14 -44 L-34 -84 L-22 -88 L0 -50 Z', -29, -92],
-      ['M4 -50 L20 -90 L32 -86 L18 -42 Z', 27, -94],
-    ] as const) {
-      shape(ctx, d, coat, 2.2 * pen);
-      shape(ctx, `M${hx} ${hy - 7} a7 8 0 1 0 0.1 0 Z`, SKIN, 2 * pen);
-    }
-  } else {
-    shape(ctx, 'M-8 -44 C-10 -28 0 -18 24 -16 L26 -26 C14 -28 8 -34 6 -46 Z', coat, 2.2 * pen);
-    shape(ctx, 'M28 -27 a6 6 0 1 0 0.1 0 Z', SKIN, 2 * pen);
-    if (glasses)
-      shape(ctx, 'M24 -34 h16 v5 h-16 Z M25 -29 h6 v8 h-6 Z M33 -29 h6 v8 h-6 Z', '#c79a3e', 2 * pen);
-  }
-  // The head, from the side.
-  shape(
-    ctx,
-    'M-14 -72 C-14 -92 16 -92 17 -74 C22 -70 22 -66 17 -66 C16 -54 4 -50 -4 -54 C-11 -58 -14 -64 -14 -72 Z',
-    SKIN,
-    2.2 * pen,
-  );
-  shape(ctx, 'M8 -74 a2 2.6 0 1 0 0.1 0 Z', '#2e2a30', 0);
-  if (up) shape(ctx, 'M10 -64 a3.6 4.6 0 1 0 0.1 0 Z', '#5c1f1a', 0);
-  else line(ctx, 'M8 -60 l6 -1', 1.7 * pen, '#5c1f1a');
-  shape(ctx, 'M6 -88 C-10 -94 -20 -82 -17 -66 C-15 -58 -8 -58 -8 -66 C-8 -76 0 -80 6 -88 Z', hair, 2 * pen);
-  if (wears === 'straw') {
-    shape(ctx, 'M-28 -80 C-10 -90 16 -90 30 -80 C16 -74 -12 -74 -28 -80 Z', hat ?? '#e2c677', 2.2 * pen);
-    shape(ctx, 'M-13 -84 C-12 -102 14 -102 15 -84 C6 -80 -6 -80 -13 -84 Z', hat ?? '#e2c677', 2.2 * pen);
-  } else if (wears === 'cap') {
-    shape(ctx, 'M-18 -80 C-18 -100 14 -100 18 -82 L26 -78 L-16 -76 Z', hat ?? '#5f7a5a', 2.2 * pen);
-  } else if (wears === 'cloth')
-    shape(
-      ctx,
-      'M10 -88 C-6 -100 -24 -88 -21 -66 C-20 -56 -14 -50 -8 -52 C-10 -66 -4 -78 10 -88 Z',
-      hat ?? '#f6f0dd',
-      2.2 * pen,
-    );
-  ctx.restore();
-}
-
 const rug = (ctx: Ctx, d: string, colour: string, stripe: string) => {
   shape(ctx, d, colour, 2.2);
   inside(ctx, d, () => {
@@ -205,74 +132,97 @@ const rug = (ctx: Ctx, d: string, colour: string, stripe: string) => {
   line(ctx, d, 2.2);
 };
 
-const sheep = (ctx: Ctx, x: number, y: number, by: number) => {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(by, by);
-  bush(ctx, 0, 0, 24, '#f6f0dd', '#d6ccb0', 1.2);
-  shape(ctx, 'M16 -24 C26 -30 38 -20 38 -12 C34 -4 22 -6 16 -12 Z', '#4a443e', 1.2);
-  shape(ctx, 'M28 -20 a2.4 2.4 0 1 0 0.1 0 Z', '#f6f0dd', 0);
-  ctx.restore();
+const all = (ctx: Ctx, row: Someone[]) => {
+  for (const one of row) somebody(ctx, ...one);
+};
+const farRug = (ctx: Ctx) => rug(ctx, 'M-10 722 L290 718 L308 766 L-10 772 Z', '#c9b98f', '#9a8a60');
+const middleRug = (ctx: Ctx) => rug(ctx, 'M-10 826 L296 822 L322 880 L-10 886 Z', '#8fa6bd', '#e8e0c8');
+const nearRug = (ctx: Ctx) => {
+  rug(ctx, 'M-10 944 L660 942 L690 1012 L-10 1016 Z', '#d3b07a', '#8d6d45');
+};
+const basket = (ctx: Ctx) => {
+  shape(ctx, 'M692 1004 L682 944 H768 L758 1004 Z', '#b08a4e', 2.4);
+  line(ctx, 'M686 962 H764 M689 982 H761 M694 944 C694 898 756 898 756 944', 2.2, '#6b4a24');
 };
 
 /**
- * In rows, from the back. They are as large as Mother, who stands beside them, and two in front are children. Nobody wears red: only the flannel is red, and they shout for it.
+ * Three parishes, on rugs, before anything has happened. Of everybody the face is seen, also of Mother and the others who stand
+ * among them. The two who change their hats wear none here: the hats are things of their own, and the heads stay the same.
  */
-const PEOPLE: [x: number, y: number, by: number, who: Sitter][][] = [
-  [
-    [22, 744, 1.85, { coat: '#7b8a5a', hair: '#6a4630', wears: 'cap' }],
-    [156, 740, 1.85, { coat: '#8a7aa0', hair: '#3f2f28', wears: 'cloth' }],
-  ],
-  [
-    [4, 850, 2.1, { coat: '#5d7ba0', hair: '#a8a298', wears: 'straw' }],
-    // The parson, in black.
-    [150, 846, 2.1, { coat: '#3b3a44', hair: '#c9c3b6', hat: '#3b3a44', wears: 'straw', glasses: true }],
-  ],
-  [
-    [62, 968, 2.4, { coat: '#c39a62', hair: '#8a5a34', wears: 'cloth' }],
-    [214, 972, 2.4, { coat: '#5f7a5a', hair: '#6a4630', wears: 'cap', hat: '#8d6d45' }],
-    [420, 974, 1.55, { coat: '#9a8450', hair: '#d3a548', wears: 'cap', hat: '#5d7ba0' }],
-    [548, 978, 1.45, { coat: '#8fa6bd', hair: '#8a5a34', wears: 'cloth' }],
-  ],
-];
+export const crowdSits: Paint = (ctx) => {
+  farRug(ctx);
+  all(ctx, [
+    ['green cap', 40, 748, 48],
+    ['grey dress', 158, 742, 40],
+  ]);
+  middleRug(ctx);
+  all(ctx, [
+    ['bare head', 30, 852, 40],
+    ['bare parson', 172, 846, 46],
+  ]);
+  // They have got the second row.
+  lyingSheep(ctx, 356, 872);
+  nearRug(ctx);
+  all(ctx, [
+    ['yellow dress', 62, 976, 44],
+    ['brown cap', 268, 982, 38],
+    ['small boy', 440, 980, 48],
+    ['small girl', 562, 984, 40],
+  ]);
+  basket(ctx);
+};
+export const theirHats: Paint = (ctx) =>
+  all(ctx, [
+    ['straw hat', 30, 852, 40, 'hat'],
+    ['parson', 172, 846, 46, 'hat'],
+  ]);
+/** After all the hats have been in the air. */
+export const hisHat: Paint = (ctx) => all(ctx, [['parson in straw', 172, 846, 46, 'hat']]);
 
-const crowd =
-  (up: boolean): Paint =>
-  (ctx) => {
-    const [behind = [], middle = [], front = []] = PEOPLE;
-    rug(ctx, 'M-10 722 L250 718 L268 756 L-10 762 Z', '#c9b98f', '#9a8a60');
-    for (const each of behind) one(ctx, ...each, up);
-    rug(ctx, 'M-10 826 L262 822 L286 866 L-10 872 Z', '#8fa6bd', '#e8e0c8');
-    for (const each of middle) one(ctx, ...each, up);
-    // They have got the second row.
-    sheep(ctx, 326, 870, 2);
-    rug(ctx, 'M-10 944 L640 942 L668 994 L-10 998 Z', '#d3b07a', '#8d6d45');
-    for (const each of front) one(ctx, ...each, up);
-    shape(ctx, 'M692 984 L684 938 H758 L750 984 Z', '#b08a4e', 2.4);
-    line(ctx, 'M687 953 H755 M689 968 H752 M694 938 C694 902 748 902 748 938', 2.2, '#6b4a24');
-    if (up)
-      // Somebody’s hat, and somebody else’s.
-      for (const [x, y, colour] of [
-        [96, 352, '#e2c677'],
-        [226, 384, '#5f7a5a'],
-      ] as const) {
-        shape(
-          ctx,
-          `M${x - 42} ${y} C${x - 16} ${y - 16} ${x + 24} ${y - 16} ${x + 46} ${y + 4} C${x + 20} ${y + 12} ${x - 20} ${y + 12} ${x - 42} ${y} Z`,
-          colour,
-          2.2,
-        );
-        shape(
-          ctx,
-          `M${x - 20} ${y - 6} C${x - 18} ${y - 36} ${x + 22} ${y - 34} ${x + 24} ${y - 2} Z`,
-          colour,
-          2.2,
-        );
-      }
-  };
-/** Three parishes, on rugs, before anything has happened, and on their feet. */
-export const crowdSits = crowd(false);
-export const crowdStands = crowd(true);
+/** The same people on their feet, in two pictures, so that the faces are not too small to be painted. */
+export const crowdBehind: Paint = (ctx) => {
+  farRug(ctx);
+  all(ctx, [
+    ['no cap', 122, 746, 46, 'both'],
+    ['grey dress', 200, 742, 40, 'both'],
+  ]);
+  middleRug(ctx);
+  all(ctx, [
+    ['bare head', 74, 852, 40, 'one'],
+    ['parson in straw', 246, 846, 46, 'claps'],
+  ]);
+  lyingSheep(ctx, 356, 872);
+};
+export const crowdStands: Paint = (ctx) => {
+  nearRug(ctx);
+  all(ctx, [
+    ['yellow dress', 24, 976, 44, 'claps'],
+    ['brown cap', 162, 982, 40, 'fist'],
+    ['small boy', 440, 980, 48, 'both'],
+    ['small girl', 562, 984, 40, 'both'],
+  ]);
+  basket(ctx);
+};
+/** Somebody’s hat, and somebody else’s. */
+export const hatsInTheAir: Paint = (ctx) => {
+  for (const [x, y, colour] of [
+    [86, 236, '#5f7a5a'],
+    [218, 286, '#4a4852'],
+  ] as const) {
+    shape(
+      ctx,
+      `M${x - 42} ${y} C${x - 16} ${y - 16} ${x + 24} ${y - 16} ${x + 46} ${y + 4} C${x + 20} ${y + 12} ${x - 20} ${y + 12} ${x - 42} ${y} Z`,
+      colour,
+      2.2,
+    );
+    shape(
+      ctx,
+      `M${x - 20} ${y - 6} C${x - 18} ${y - 36} ${x + 22} ${y - 34} ${x + 24} ${y - 2} Z`,
+      colour,
+      2.2,
+    );
+  }
+};
 
 /** What is left of the heap while it smokes: a low black mound with grey ash on it, burnt straws across each other, hardly a glow. */
 const embers = (ctx: Ctx) => {

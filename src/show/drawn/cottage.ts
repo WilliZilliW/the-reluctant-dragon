@@ -1,4 +1,8 @@
+import { posed } from '../../engine/core/doll';
+import { standIn } from '../../engine/view/doll-place';
 import type { Paint } from '../../engine/view/look';
+import { dragonLies } from './dragon';
+import { george, seated } from './george';
 import {
   billows,
   bracken,
@@ -877,44 +881,25 @@ export const flagsOutside: Paint = (ctx) => {
 /** A long one and a short one, up there. */
 export const twoOutside: Paint = (ctx) => {
   inside(ctx, 'M860 182 H958 V273 H860 Z M860 285 H958 V378 H860 Z', () => {
-    // He lies with his head up, and is not much more than a back, a neck and an ear from here.
+    const [by, fine] = [0.23, 6];
+    standIn(ctx, 'dragon on the hill', dragonLies.doll, {
+      ...dragonLies,
+      x: 926,
+      y: 351,
+      by,
+      fine,
+      above: 4,
+    });
+    // Beside him sits somebody in steel with fair hair, half as high as the neck, with one arm on his knee.
+    standIn(ctx, 'george on the hill', () => posed(george, seated), {
+      x: 882,
+      y: 353,
+      by,
+      fine,
+      turned: 43,
+      above: 4,
+    });
     ctx.translate(-2, 32);
-    shape(
-      ctx,
-      'M862 318 C858 306 864 298 876 297 C886 291 898 293 903 296 C908 288 904 272 910 264 C916 257 926 260 931 265 C935 270 931 275 925 275 L919 276 C918 288 922 306 914 318 Z',
-      '#2f6d9c',
-      1.8,
-    );
-    shape(ctx, 'M880 318 C884 308 902 306 908 300 C912 306 914 312 912 318 Z', '#a9c98a', 0);
-    shape(ctx, 'M911 266 L896 259 L906 273 Z', '#3f82b4', 1.5);
-    line(
-      ctx,
-      'M868 298 l3 -5 l4 4 M880 294 l3 -5 l4 4 M892 293 l3 -5 l4 5 M902 288 l-5 -3 l6 -3',
-      1.8,
-      '#d9a63a',
-    );
-    shape(ctx, 'M920 265 a1.6 1.6 0 1 0 0.1 0 Z', '#f0b93c', 0.8);
-    // Beside him sits somebody in steel with fair hair, half as high as the neck, and has his arms round his knees.
-    ctx.save();
-    ctx.translate(944, 319);
-    ctx.scale(0.62, 0.62);
-    ctx.translate(-944, -319);
-    shape(ctx, 'M938 318 C935 304 936 290 943 287 C951 287 955 300 955 318 Z', '#cfd5db', 1.6);
-    for (const [d, colour] of [
-      ['M948 314 L931 302 L928 317', '#c3cad2'],
-      ['M945 293 L940 303 L931 303', '#dfe3e7'],
-    ] as const) {
-      line(ctx, d, 7.5, INK);
-      line(ctx, d, 4.8, colour);
-    }
-    shape(ctx, 'M942 274 a6.5 6.5 0 1 0 0.1 0 Z', '#edc4a0', 1.5);
-    shape(
-      ctx,
-      'M937 277 C938 271 947 270 950 276 C952 281 951 287 948 290 C944 288 944 283 943 279 C941 277 939 277 937 277 Z',
-      '#d3a548',
-      1.2,
-    );
-    ctx.restore();
     // They sit in the grass, not on it.
     const roll = dice(4);
     for (let i = 0; i < 30; i++)

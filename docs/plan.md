@@ -165,8 +165,6 @@ Not used, and not to be seen: a notebook, verbs, containers, clocks, several her
 
 **What the engine has got meanwhile, and the game uses:** a dragon (without wings here), a knight on a horse, animals who sleep, a last page with credits, colours for the figures before there are drawings.
 
-**What is still to be built in the game:** a crowd that is one drawing in two or three layers and moves a little; the flannel on the dragon's neck; the lace on the badger.
-
 ## How large it is
 
 | | Planned | Now |
@@ -211,15 +209,15 @@ The table is how it was first thought. Where the marks in `art/plan.ts` are othe
 | Who | What never changes | What changes because the story says so |
 |---|---|---|
 | The Boy | A thick untidy mop of straw-coloured hair, ruffled at the crown; brown eyes; freckles; ochre smock to above the knee; five small brown buttons down the chest; one broad round cream collar; cream cuffs; **one** pocket on his right hip with the green book in it, never on his back, and out of sight whenever a hand or his lap hides it naturally; olive-grey breeches; grey stockings; brown laced boots | |
-| The dragon | No wings, no horns, a smooth forehead; both ears long and pointed, of thin skin between three ribs, laid back, pink inside; one small tooth that looks out near the nose; heavy lids, amber eyes; deep blue above, green on throat and belly; yellow plates from the top of the head to the end of the tail, eleven of them on his back; yellow spike at the end of the tail; four pale claws on each foot; three folds at the foot of his neck | One eye shut until he has eaten; **the red flannel, twice round the folds of his neck and tied at the back,** from part 3 to the end; lying, standing, rearing, asleep |
-| St George | Fair, tired, clean-shaven; plain grey armour without a crest; no cross, nothing red; the hat that he takes off | On foot; on the horse, with the spear |
-| Mother | Tall, brown hair put up; blue-grey dress; white apron with one pocket; sleeves rolled up | Shawl in the night |
-| Father | Grey beard; brown shepherd's coat | A quilt with a hat on the bedpost until the last scene |
-| The innkeeper | Very broad and short; bald on top; leather apron; a bunch of keys on the left | The basket of pies in the fight |
-| Charlotte | Red-brown plait, one; dusty pink dress, patched at the knee; no shoes | |
-| The badger | Grey, with the black and white face | **In the lace curtain, tied under the chin,** as the Princess. Under it one sees his feet |
-| The horse | White, heavy, grey mane, plain saddle | |
-| The hens | Seven, brown, one of them darker | One in the helmet |
+| The dragon | No wings, no horns, a smooth forehead; both ears long and pointed, laid back, pink inside; one small tooth that looks out near the nose; heavy lids, amber eyes; deep blue above, green on throat and belly; one row of yellow plates from the nape to the end of the tail; yellow spike at the end of the tail; three pale claws on each foot | One eye shut until he has eaten; **the red flannel, round the foot of his neck and tied at the back,** from part 3 to the end; lying, standing, rearing, asleep |
+| St George | Fair hair down to the collar, tired, clean-shaven, blue eyes; plain grey armour under a cream tabard; a brown belt with a brass buckle and a folded paper behind it; no cross, nothing red | On foot; on the horse, with the spear |
+| Mother | About fifty; a white linen cap with a little brown and grey hair at the forehead; a broad white collar; a long blue dress with cream cuffs; a cream apron with one light blue patch below the knee | |
+| Father | About fifty, brown hair and a beard that are going grey; a waistcoat of cream sheepskin over a green tunic; high boots | A quilt with a hat on the bedpost until the last scene |
+| The innkeeper | Very broad and short; bald on top; a red-brown shirt with the sleeves rolled up; a white apron | |
+| Charlotte | Two red-brown plaits, each with a yellow bow; green eyes; a dusty pink dress under a white pinafore; brown shoes | |
+| The badger | Grey, with the black and white face | **In the lace curtain,** as the Princess: over his back and his head, and one sees his face, his feet and a little of his tail |
+| The horse | White, heavy, grey mane, brown saddle on a green blanket with a yellow stripe | |
+| The hens | Seven, brown, all alike | One in the helmet |
 
 Nothing on anybody is red, except the flannel. That is what the crowd wants to see, so nobody may see it before.
 
@@ -227,9 +225,9 @@ Nothing on anybody is red, except the flannel. That is what the crowd wants to s
 
 | Round | Light and smoke | The crowd | The dragon |
 |---|---|---|---|
-| 1 | Clear early morning, long shadows. One sees everything, which is what they complain about | Sits on rugs with folded arms, eats | A nose and one eye in the cave |
-| 2 | White smoke over the whole hill, knee-high in front and thicker behind. The sun is a pale disc | Leans forward. The Princess in lace is above the smoke, alone on the stone | Out of the cave and on his feet, dark in the smoke |
-| 3 | The smoke hangs in rags, and there is a warm high light | On its feet | His head goes up, and the red flannel is the brightest thing in the picture |
+| 1 | Clear early morning, long shadows. One sees everything, which is what they complain about | Sits on three rugs, a little bored. The parson has field glasses, and a sheep has got the second row | A nose and one eye in the cave |
+| 2 | White smoke over the whole hill, knee-high in front and thicker behind. The sun is a pale disc | On its feet, cheering, and two hats are in the air. The Princess in lace is above the smoke, alone on the stone | Out of the cave and on his feet, dark in the smoke |
+| 3 | The smoke hangs in rags, and there is a warm high light | Sits again, and the parson wears a straw hat that is not his. On its feet when the dragon falls | His head goes up, and the red flannel is the brightest thing in the picture |
 
 ### Where faces may be
 
@@ -263,17 +261,15 @@ Not heard: the hens' feet, the dragon's feet, the puzzle with the poem.
 ## Not known yet
 
 - Whether twenty minutes is right
-- Whether the free painter can keep a **scaly animal with four legs** the same in many positions, in ink and wash. So far: one painting of him is very good (`film-dragon-look`), and a second run turned the same drawing grey, with a yellow belly. So he is not painted twice where it can be helped: his head is moved over one painted body, and of the painting with the flannel only the flannel is used (`dressed` in `art/large.py`). Standing, rearing up and asleep have not been painted
 - Whether the fight is clear with one figure on a horse and three rounds
 - The registers of titles in the EU and the UK
 
 ## Not done yet, not tested, not good enough
 
 - Played by people: 0. Another session has read the Finnish. Nobody has played it but the one who wrote it, and the tools.
-- **The pictures are drawings that are to be painted over** (`drawings` of the look, a placeholder). The look is chosen: the rich watercolour. **The Boy is painted and in the game**, in 30 positions out of a doll with a body, **and so are all three places** at every hour, eight pictures, with what comes and goes in them (`art/full/paintings/notes.md` tells what is still not right). Of the dragon there is a trial, lying down with and without the flannel, that is not in the game. Not painted are all other figures, the carried things, and what waits with the figures: the crowd, the hen in the helmet and on the table, the badger in the box, and the two on the hill outside the window. They are flat drawings before a painted ground, and that is seen as well.
+- **The pictures are drawings that are to be painted over** (`drawings` of the look, a placeholder). The look is chosen: the rich watercolour. **The Boy is painted and in the game**, in 30 positions out of a doll with a body, **and so are the dragon, the Father, the innkeeper and all three places** at every hour, with what comes and goes in them (`art/full/paintings/notes.md` tells what is still not right). The dragon was the question that was open for longest: one finished painting of him stands on every sheet beside the next position, the flannel is painted over the first painting and only the flannel is taken, and all positions have the same head. So he is the same animal lying down, standing, rearing up and asleep. Still flat drawings are St George, the Mother, Charlotte, the horse, the knight, the badger, the hens, the carried things, and what waits with the figures: the crowd, the hen in the helmet and on the table, the badger in the box, and the two on the hill outside the window.
 - **No person has heard the sounds.** A model has listened to each of them alone (`npm run sounds -- --hear`), and a script has looked that each is played where it belongs. How they are together, whether something is too loud, comes too often or is not beautiful, nobody knows. The model is least sure of the snort, the dry leaves (which stand in for straw and bracken), the cloth (a quilt) and the shutter (which is a door).
-- When the dragon wakes on the last night he has a position of his own, `one eye`, and then the ones of the rest and of standing with the flannel. All three have to be among his paintings.
 - The time is not measured (see "How large it is").
-- All figures but the Boy are the engine's jointed dolls. They stand stiffly, and only the Boy walks.
+- Only the Boy, Charlotte, the Princess and the hens walk. Everybody else stands where they are.
 - Both languages have been played through on the screen by `npm run playtest`. It takes the way round the puzzle with the poem, which has been played with the mouse by a script of ours, in both languages. In Finnish also in the smallest window, 1024 × 576.
 - Every other way that the table names has been clicked with the mouse once, by a script, in English. Touch and playing with the keyboard alone have not been tried in this game.

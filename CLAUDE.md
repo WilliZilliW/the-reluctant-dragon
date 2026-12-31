@@ -45,14 +45,15 @@ By the maker:
 - 30 December 2026, during stage 10: **all positions of a figure come out of one doll with a body in three dimensions**, built after the page of the figure that the maker has approved, and never out of flat pieces: then a pocket jumped from step to step, and who sat did not look like sitting. The page of the Boy and the drawings of his walk and his sitting are approved, and the maker has let his paintings go into the game when a judge and Claude find them good. The drawings of every other figure are shown to the maker before they are painted.
 - 30 December 2026, during stage 10: **of a painting only that is judged which the game uses.** Of a page with positions that is the body, because every position gets the same head, and neither the paper nor the shadow. The table is in `src/engine/docs/art.md`.
 - 30 December 2026, during stage 10: **the pocket need not be seen in any position in which it is hidden naturally**, by a hand, by the lap or by a fold. The same goes for every mark of every figure. It is only wrong in another place, in another shape or twice.
-- 30 December 2026, during stage 10: **all backgrounds are painted.** Claude has taken it in this way: the places at every hour, with what comes and goes in them, chosen by a judge and Claude as with the Boy. The crowd of the fight are people, so they are left out until they are drawn like the other people and the maker has seen it. The same goes for the hen in the helmet and on the table, the badger in the box, and the two on the hill outside the window: in `art/plan.ts` they have `waits: true`, and the game shows them as they are drawn.
+- 30 December 2026, during stage 10: **all backgrounds are painted.** Claude has taken it in this way: the places at every hour, with what comes and goes in them, chosen by a judge and Claude as with the Boy. The crowd of the fight, the hen in the helmet and on the table, the badger in the box and the two on the hill outside the window waited until they were drawn like everybody else.
+- 31 December 2026, during stage 10: asked whether the other figures may be painted from the drawings that had been shown, the maker answered: **do everything that you find good.** Claude has taken it in this way: everybody is painted, chosen by a judge and Claude and put into the game, and what waited is drawn out of the same dolls and painted as well. The maker had not seen the drawings of those before they were painted, nor the mended ones of the dragon, the Mother and the Father. They are shown afterwards, and any of it can be turned down.
 - 29 December 2026, during stage 9: **nothing is turned over.** Every figure that is painted gets pictures of its own for looking to the left: every position and every face. So the pocket stays on its hip and everybody does things with the same hand. In the engine that is `bothWays` (`src/engine/docs/art.md`). A figure gets it when it is drawn again, and until all its pictures to the left are there it is turned over as before.
 
 What Claude has chosen stands in the plan under "Chosen by Claude", and the maker can turn any of it down.
 
 ## The engine
 
-The shared base is the repository `adventure-engine`, here as the git submodule `src/engine`. Now: `v0.9.0`. Read `src/engine/CLAUDE.md` before changing anything there. Nothing of this game goes into it.
+The shared base is the repository `adventure-engine`, here as the git submodule `src/engine`. Now: `v0.11.0`. Read `src/engine/CLAUDE.md` before changing anything there. Nothing of this game goes into it.
 
 1. The engine is always pushed before the game. `git config push.recurseSubmodules check` makes git refuse the wrong order. Set it in every new clone.
 2. The game stands on a version with a tag, never on whatever is newest.
@@ -70,7 +71,7 @@ If `src/engine` is empty: `git submodule update --init`. Do not run `npm install
 | `npm run check`         | Types, lint and tests. The tests play every order of actions                       |
 | `npm run review`        | Reads the whole game and writes the puzzle chart into `docs/chart.md`              |
 | `npm run playtest`      | Plays the game to its end with a real mouse and photographs every place            |
-| `npm run art -- …`      | `sources` draws what is painted over, `cut` cuts it out: `src/engine/docs/art.md`  |
+| `npm run art -- …`      | `sources` draws what is painted over, `faces` lays every version of a face on the calm head to choose from, `cut` cuts it out: `src/engine/docs/art.md`  |
 | `npm run sounds`        | Makes the files of `public/sounds/` out of the recordings in `art/sounds.ts`. `-- --hear` lets a model listen: `src/engine/docs/sound.md` |
 | `npm run played -- …`   | Reads the files of people who have tried a test version: where they got stuck      |
 | `npm run publish-pages` | Builds and puts it on GitHub Pages. Only from a pushed commit                      |

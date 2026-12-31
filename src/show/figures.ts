@@ -1,22 +1,27 @@
-import type { Body } from '../engine/core/body';
 import type { DrawnPuppet } from '../engine/view/figures';
-import type { DrawBone } from '../engine/view/plain';
-import { dressed } from '../engine/view/plain';
-import { beastBodies, beastSkins } from './drawn/beasts';
 import { boyDoll } from './drawn/boy';
-import { dragonBody, dragonInRed, dragonSkin } from './drawn/dragon';
-import { peopleBodies, peopleSkins } from './drawn/people';
+import { charlotteDoll } from './drawn/charlotte';
+import { dragonDoll } from './drawn/dragon';
+import { fatherDoll } from './drawn/father';
+import { georgeDoll } from './drawn/george';
+import { henDoll } from './drawn/hen';
+import { horseDoll } from './drawn/horse';
+import { innkeeperDoll } from './drawn/innkeeper';
+import { knightDoll } from './drawn/knight';
+import { motherDoll } from './drawn/mother';
+import { princessDoll } from './drawn/princess';
 
-const all = (bodies: Record<string, Body>, skins: Record<string, DrawBone>): Record<string, DrawnPuppet> =>
-  Object.fromEntries(
-    Object.entries(bodies).map(([name, body]) => [name, dressed(body, skins[name] as DrawBone, 3)]),
-  );
-
-/** Everybody who is painted, as they were drawn for the painter. */
+/** Everybody who is painted: a doll with a body for each, which shows the painter every position. */
 export const figures = (): Record<string, DrawnPuppet> => ({
   boy: boyDoll(),
-  dragon: dressed(dragonBody, dragonSkin, 2),
-  'dragon in red': dressed(dragonInRed, dragonSkin, 2),
-  ...all(peopleBodies, peopleSkins),
-  ...all(beastBodies, beastSkins),
+  mother: motherDoll(),
+  father: fatherDoll(),
+  george: georgeDoll(),
+  innkeeper: innkeeperDoll(),
+  charlotte: charlotteDoll(),
+  dragon: dragonDoll(),
+  horse: horseDoll(),
+  knight: knightDoll(),
+  princess: princessDoll(),
+  hen: henDoll(),
 });

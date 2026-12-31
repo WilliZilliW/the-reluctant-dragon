@@ -91,8 +91,8 @@ const goals = ({ flags }: State): Goal[] => {
 };
 
 /**
- * How the game looks and is laid out. Only the Boy is painted yet. The engine draws everything else itself, and `bodies` tells how
- * those are built who move.
+ * How the game looks and is laid out. What nobody has painted yet is shown as it is drawn, and `bodies` tells how those are
+ * built who move.
  */
 export const presentation: Presentation<Facts> = {
   arts,

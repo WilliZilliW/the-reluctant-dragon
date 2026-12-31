@@ -73,7 +73,7 @@ export const cues: Record<string, Cue<Facts>> = {
     stage.sound.play('gallop');
     await stage.glide('knight', { x: 1390, y: 790 }, { ms: 500, move: 'run', faces: 'right' });
     await stage.glide('knight', { x: 900, y: 790 }, { ms: 900, move: 'run', faces: 'left' });
-    await stage.glide('knight', KNIGHT, { ms: 600, move: 'walk', faces: 'right' });
+    await stage.glide('knight', KNIGHT, { ms: 600, move: 'run', faces: 'right' });
   },
   strike: async (stage) => {
     await stage.glide('knight', { x: 1300, y: 780 }, { ms: 500, move: 'run', faces: 'right' });

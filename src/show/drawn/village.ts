@@ -1,5 +1,7 @@
+import { standIn } from '../../engine/view/doll-place';
 import type { Layer } from '../../engine/view/layers';
 import type { Paint } from '../../engine/view/look';
+import { HEN_REACH, henSits } from './hen';
 import {
   bush,
   type Ctx,
@@ -635,28 +637,18 @@ export const helmet: Paint = (ctx) => {
   line(ctx, 'M561 572 C548 588 546 606 552 622', 5, '#6a4327');
   shape(ctx, 'M546 616 h12 v11 h-12 Z', '#c99a34', 1.6);
   ctx.restore();
-  // She looks at one as if one had not knocked.
-  ctx.save();
-  ctx.translate(570, 567);
-  ctx.scale(0.68, 0.68);
-  ctx.translate(-611, -570);
-  shape(
-    ctx,
-    'M572 572 C560 548 566 526 584 520 C592 536 610 540 626 534 C630 512 630 498 640 490 C654 482 670 492 668 508 C666 528 662 556 650 572 Z',
-    '#b8703a',
-    2.6,
+  // She looks at one as if one had not knocked. The nearer edge of the helmet is before her.
+  inside(ctx, 'M480 440 H660 V566 H601.6 A29.6 3.6 0 0 1 542.4 566 H480 Z', () =>
+    standIn(ctx, 'hen in the helmet', henSits, {
+      x: 571,
+      y: 589,
+      by: 1.42,
+      fine: 3,
+      reach: HEN_REACH,
+      deep: 40,
+      turned: 52,
+    }),
   );
-  line(ctx, 'M584 546 q14 10 28 2 M590 558 q16 8 30 0 M620 544 q10 6 20 -2', 2, '#7a4522');
-  shape(
-    ctx,
-    'M640 490 C638 478 646 476 649 483 C650 474 659 475 659 484 C664 480 670 486 666 494 Z',
-    '#d9713a',
-    1.8,
-  );
-  shape(ctx, 'M667 502 L682 507 L667 513 Z', '#e0a63c', 1.8);
-  shape(ctx, 'M664 512 C670 520 666 528 660 524 Z', '#d9713a', 1.6);
-  shape(ctx, 'M655 497 a4 4 0 1 0 0.1 0 Z', '#1d1a17', 0);
-  ctx.restore();
 };
 
 /**
@@ -782,16 +774,15 @@ export const leftOver: Paint = lit('brightness(0.66) saturate(0.7) hue-rotate(-6
       2.2,
     );
     line(ctx, 'M766 557 C778 562 797 562 809 556', 3.4, '#3d5240');
-    shape(
-      ctx,
-      'M868 566 C852 550 856 526 876 520 C884 533 894 533 902 526 C902 513 908 504 917 506 C927 509 926 524 920 535 C918 552 909 565 898 567 Z',
-      '#a65f38',
-      2.2,
-    );
-    shape(ctx, 'M910 506 C910 497 915 497 918 502 C921 497 926 501 924 508 Z', '#d9713a', 1.5);
-    shape(ctx, 'M924 516 l10 3 l-10 4 Z', '#d9a43c', 1.4);
-    line(ctx, 'M911 514 q4 4 8 0', 1.8);
-    line(ctx, 'M873 540 q11 8 22 2 M877 551 q11 7 22 0', 1.7, '#6a3c20');
+    standIn(ctx, 'hen on the table', () => henSits(true), {
+      x: 886,
+      y: 584,
+      by: 1.79,
+      fine: 3,
+      reach: HEN_REACH,
+      deep: 40,
+      turned: 52,
+    });
   },
 ]);
 

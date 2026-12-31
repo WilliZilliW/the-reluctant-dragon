@@ -22,66 +22,72 @@ export function pictureOf({ view, variant, flags: { part } }: State): string {
   return part >= 5 ? 'village-night' : 'village';
 }
 
-/** One painted position of a body, and what the face does meanwhile. */
-const seen = (shows: string, ...face: string[]): Pose => ({
+/** One painted position of a body, how far the head is lifted from there in degrees, and what the face does meanwhile. */
+const seen = (shows: string, lifted = 0, ...face: string[]): Pose => ({
   body: { shows },
-  ...(face.length > 0 && { head: { adds: face } }),
+  head: { turn: lifted, ...(face.length > 0 && { adds: face }) },
 });
 
-/** What the dragon does, put together out of the few positions in which he is painted. */
+/** What the dragon does, put together out of the few positions in which he is painted. He looks to the left. */
 function acting(puppet: DrawnPuppet, inRed: boolean): DrawnPuppet {
-  const name = (position: string) => (inRed ? `red-${position}` : position);
-  const [rest, down, back] = [name('rest'), name('down'), name('back')];
-  const laughs = inRed ? down : 'laughs';
+  const rest = inRed ? 'red-rest' : 'rest';
   const move = (ms: number, frames: [number, Pose][], more: Partial<Move> = {}): Move => ({
     ms,
     ...more,
     frames,
   });
-  const breath = (shows: string, ...face: string[]): Move =>
-    move(
+  const breath = (shows: string, ...face: string[]): Move => {
+    const calm = seen(shows, 0, ...face);
+    return move(
       4800,
       [
-        [0, seen(shows, ...face)],
-        [0.45, { ...seen(shows, ...face), body: { shows, tall: 1.006, wide: 0.999 } }],
-        [1, seen(shows, ...face)],
+        [0, calm],
+        [0.45, { ...calm, body: { shows, tall: 1.006, wide: 0.999 } }],
+        [1, calm],
       ],
       { loop: true },
     );
+  };
   return {
     ...puppet,
     moves: {
       ...puppet.moves,
       rest: breath(rest),
       nods: move(1100, [
-        [0, seen(down)],
-        [0.32, seen(rest)],
-        [0.55, seen(down)],
-        [0.85, seen(rest)],
+        [0, seen(rest)],
+        [0.25, seen(rest, -9)],
+        [0.5, seen(rest, 2)],
+        [0.75, seen(rest, -7)],
         [1, seen(rest)],
       ]),
       starts: move(900, [
-        [0, seen(back, 'afraid')],
-        [0.8, seen(rest)],
+        [0, seen(rest, 0, 'afraid')],
+        [0.15, seen(rest, 11, 'afraid')],
+        [0.7, seen(rest, 9, 'afraid')],
         [1, seen(rest)],
       ]),
       shakes: move(1200, [
-        [0, seen(laughs, 'glad', 'a')],
-        [0.22, seen(back, 'glad', 'a')],
-        [0.44, seen(laughs, 'glad', 'a')],
-        [0.66, seen(back, 'glad', 'a')],
-        [0.88, seen(rest, 'glad')],
-        [1, seen(rest, 'glad')],
+        [0, seen(rest, 0, 'glad', 'a')],
+        [0.14, seen(rest, 8, 'glad', 'a')],
+        [0.32, seen(rest, 1, 'glad', 'a')],
+        [0.5, seen(rest, 8, 'glad', 'a')],
+        [0.68, seen(rest, 1, 'glad', 'a')],
+        [0.84, seen(rest, 5, 'glad')],
+        [1, seen(rest, 0, 'glad')],
       ]),
       ...(inRed && {
         stands: breath('red-stands'),
         rears: move(1700, [
           [0, seen('red-stands')],
-          [0.12, seen('red-rears', 'afraid', 'a')],
+          [0.12, seen('red-rears', 0, 'afraid', 'a')],
+          [0.45, seen('red-rears', 5, 'afraid', 'a')],
           [0.8, seen('red-stands')],
           [1, seen('red-stands')],
         ]),
         sleeps: breath('red-sleeps', 'blink'),
+        // With his head on the ground, and awake: in the mouth of the cave, and at night with one eye on the banner.
+        peeps: breath('red-sleeps', 'afraid'),
+        'one eye': breath('red-sleeps', 'hungry'),
       }),
     },
   };
@@ -156,7 +162,14 @@ function isSeen({ view, variant, flags, had, talk }: State, thing: string): bool
       return part === 3;
     case 'crowd':
       return round !== 2 && round !== 4;
+    case 'their hats':
+      return round < 2;
+    // The parson has found his hat again. It is not his.
+    case 'his hat':
+      return round === 3;
+    case 'crowd behind':
     case 'crowd up':
+    case 'hats in the air':
       return round === 2 || round === 4;
     case 'smoke':
       return round === 2;

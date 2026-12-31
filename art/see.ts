@@ -22,13 +22,16 @@ async function see(name: string, ...how: string[]): Promise<string> {
   const things = value('things')?.split(',') ?? [];
   if (how.includes('painted'))
     ctx.drawImage(await loadImage(`/art/full/paintings/place-${name}.webp`), 0, 0, 1920, 1080);
+  const wanted = things.map((thing) => {
+    const one = place.things?.[thing];
+    if (!one) throw new Error(`No thing ${thing}. There are ${Object.keys(place.things ?? {}).join(', ')}`);
+    return one;
+  });
+  // What has a foot stands among the people.
+  const among = how.includes('people') ? wanted.filter(({ foot }) => foot) : [];
   const all = [
     ...(how.includes('painted') ? [] : place.draw),
-    ...things.flatMap((thing) => {
-      const one = place.things?.[thing];
-      if (!one) throw new Error(`No thing ${thing}. There are ${Object.keys(place.things ?? {}).join(', ')}`);
-      return one.paint;
-    }),
+    ...wanted.filter((one) => !among.includes(one)).flatMap(({ paint }) => paint),
   ];
   for (const paint of all) {
     ctx.save();
@@ -51,10 +54,17 @@ async function see(name: string, ...how: string[]): Promise<string> {
   } as unknown as State;
   if (how.includes('people')) {
     const known: Record<string, DrawnPuppet> = figures();
+    // The game puts the pictures of the dragon together. The doll has every position as a move of its own.
+    const inRed = (move: string) =>
+      ({ stands: 'red-stands', rears: 'red-rears', sleeps: 'red-sleeps', peeps: 'red-sleeps' })[move] ??
+      (move === 'one eye' ? 'red-sleeps' : 'red-rest');
     const { floor } = (await import('../src/show/presentation')).presentation;
     const of = typeof floor === 'function' ? floor(state) : floor;
     const everybody = cast(state).map((one) => ({ ...one, foot: one.foot ?? one.y, layer: undefined }));
-    const inFront = (place.layers ?? []).map((layer) => ({ foot: layer.foot, layer }));
+    const inFront = [...(place.layers ?? []), ...among].map((layer) => ({
+      foot: layer.foot as number,
+      layer,
+    }));
     for (const one of [...everybody, ...inFront].toSorted((a, b) => a.foot - b.foot)) {
       if (one.layer) {
         for (const paint of one.layer.paint) {
@@ -64,14 +74,20 @@ async function see(name: string, ...how: string[]): Promise<string> {
         }
         continue;
       }
-      const { id, puppet = id, x, y, scale = 1, faces, move = 'rest', mood } = one;
+      const { id, x, y, scale = 1, faces, mood } = one;
+      const red = one.puppet === 'dragon in red';
+      const puppet = red ? 'dragon' : (one.puppet ?? id);
+      const move = red ? inRed(one.move ?? 'rest') : (one.move ?? 'rest');
       const body = known[puppet] ?? dressed(bodies[puppet] as never, plain(colours[puppet] as never));
+      // Whoever is drawn to the left as well, or only to the left, is not turned over.
+      const toLeft = faces === 'left' && body.faces !== 'left';
       const { seen, pose } = poseOf(body, {
         name: 'rest',
         move,
         at: move === 'sits' ? 1 : 0,
         ...(mood && { mood }),
         ...((faces === 'front' || faces === 'back') && { side: faces }),
+        ...(toLeft && body.sides?.other && { side: 'other' as const }),
       });
       const far = of && 'far' in of ? of.far : undefined;
       const near = of && 'near' in of ? of.near : undefined;
@@ -79,7 +95,7 @@ async function see(name: string, ...how: string[]): Promise<string> {
         scale * (far && near ? far.scale + ((near.scale - far.scale) * (y - far.y)) / (near.y - far.y) : 1);
       ctx.save();
       ctx.translate(x, y);
-      if (faces === 'left') ctx.scale(-1, 1);
+      if (toLeft && !body.sides?.other) ctx.scale(-1, 1);
       stamp(ctx, seen as DrawnPuppet, pose, 0, 0, by);
       ctx.restore();
     }

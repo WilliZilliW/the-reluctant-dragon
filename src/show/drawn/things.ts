@@ -1,6 +1,9 @@
+import { PARTLY } from '../../engine/core/doll-look';
 import type { ItemPlan } from '../../engine/view/art-plan';
+import { standIn } from '../../engine/view/doll-place';
 import type { Paint } from '../../engine/view/look';
 import { dice, fern, inside, line, shape } from './pen';
+import { princessStands } from './princess';
 
 /** What the Boy carries, each as large as it goes in a square of 200. */
 
@@ -280,48 +283,16 @@ const badger: Paint = (ctx) => {
   line(ctx, 'M34 156 q12 7 24 3', 2);
 };
 
-/** The same one, in lace. */
-const princess: Paint = (ctx) => {
-  shape(
-    ctx,
-    'M34 176 C40 164 62 164 70 176 L68 184 L34 184 Z M120 176 C126 164 150 164 158 176 L158 184 L120 184 Z',
-    '#35312f',
-    2.2,
-  );
-  let edge = '';
-  for (let i = 0; i < 8; i++) edge += ' q-10 13 -20.5 0';
-  const all = `M24 112 C40 70 96 56 134 70 C168 80 184 116 186 168${edge} C18 146 18 130 24 112 Z`;
-  shape(ctx, all, LACE, 0);
-  inside(ctx, all, () => {
-    for (const [x, y] of [
-      [88, 160],
-      [122, 130],
-      [152, 160],
-    ] as const)
-      fern(ctx, x, y, 42, 0.05, '#8f9f90', 2);
+/** The same one, in lace, as she walks about in the fight. */
+const princess: Paint = (ctx) =>
+  standIn(ctx, 'princess', princessStands.doll, {
+    x: 104,
+    y: 158,
+    by: 2.4,
+    fine: 3,
+    turned: -PARTLY,
+    reach: princessStands.reach,
   });
-  line(ctx, all, 2.6);
-  // A long nose, a drooping head, and flowers.
-  const face = 'M62 78 C40 82 18 104 10 124 C8 136 20 142 32 138 C52 134 78 128 86 112 Z';
-  shape(ctx, face, '#f3eee0', 0);
-  inside(ctx, face, () =>
-    shape(ctx, 'M92 78 C64 86 38 106 18 122 L22 130 C46 120 72 114 96 112 Z', '#2b2628', 0),
-  );
-  line(ctx, face, 2.6);
-  shape(ctx, 'M12 116 a8 7 0 1 0 0.1 0 Z', '#1d1a17', 0);
-  line(ctx, 'M46 106 q8 4 14 -4', 2.8, '#f3eee0');
-  shape(ctx, 'M56 78 C66 54 98 48 112 66 C120 84 112 116 104 138 L76 146 C82 124 76 96 56 78 Z', LACE, 2.6);
-  fern(ctx, 96, 128, 44, 0.05, '#8f9f90', 2);
-  for (const [x, y, colour] of [
-    [62, 72, '#e6c25e'],
-    [74, 60, '#ffffff'],
-    [88, 54, '#e6c25e'],
-    [102, 56, '#ffffff'],
-  ] as const) {
-    shape(ctx, `M${x} ${y - 7} a7 7 0 1 0 0.1 0 Z`, colour, 1.8);
-    shape(ctx, `M${x} ${y - 2} a2 2 0 1 0 0.1 0 Z`, '#a87a2c', 0);
-  }
-};
 
 const pie: Paint = (ctx) => {
   shape(ctx, 'M30 112 L46 168 C70 178 130 178 154 168 L170 112 Z', '#b07a3e', 2.8);
@@ -370,7 +341,7 @@ export const itemPlans: Record<string, ItemPlan> = {
     badger,
   ),
   princess: plan(
-    'a sleepy badger with a white lace curtain with ferns over its head and its back, down to the ground, with a wreath of small white and yellow flowers on the head, so that only a long white nose with a black stripe looks out',
+    'a badger with a white lace curtain with ferns over its head and its back, down to the ground, so that only a long white face with one broad black stripe over each eye, dark feet and a little of a grey tail look out',
     princess,
   ),
   pie: plan('a round golden pie with a crimped edge and a leaf of pastry on top', pie),
