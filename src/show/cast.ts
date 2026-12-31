@@ -76,14 +76,15 @@ const princess = (at: Partial<Cast> = {}): Cast => ({
 function inCottage({ flags }: State, from?: string): Cast[] {
   if (flags.part === 6)
     return [
-      boy({ x: 800, y: 758, faces: 'right' }),
+      // Beside the loaf on the table: in front of it, it was a collar round his neck.
+      boy({ x: 860, y: 758, faces: 'right' }),
       { id: 'father', name: 'Father', x: 420, y: 745, faces: 'right' },
       mother({ x: 1100, y: 745, faces: 'left', mood: 'glad' }),
       george({ x: 1420, y: 760, faces: 'left', mood: 'glad' }),
     ];
   return [
     boy({
-      x: from === 'downs' ? 1690 : from === 'village' ? 230 : 800,
+      x: from === 'downs' ? 1690 : from === 'village' ? 230 : 860,
       y: 758,
       faces: from === 'downs' ? 'left' : 'right',
     }),
@@ -109,7 +110,7 @@ function onHill({ flags, variant }: State): Cast[] {
     boy(together ? { x: 850, y: 700, faces: 'left', move: 'sits' } : { x: 300, y: 760, faces: 'right' }),
     lies,
     george(together ? { x: 430, y: 752, faces: 'right', move: 'sits' } : { x: 505, y: 750, faces: 'right' }),
-    { id: 'horse', x: 790, y: 572, scale: 0.5, foot: 572, faces: 'left', move: 'grazes' },
+    { id: 'horse', x: 800, y: 566, scale: 0.42, foot: 566, faces: 'left', move: 'grazes' },
     ...(flags.princess ? [princess()] : []),
   ];
 }
@@ -136,7 +137,7 @@ function atFight(flags: Facts): Cast[] {
     ),
     // In the first round one sees no more of him than has come out of the cave.
     round < 2
-      ? dragon(flags, { x: 2136, y: 700, scale: 0.8, foot: 700, mood: 'afraid', move: 'peeps' })
+      ? dragon(flags, { x: 2136, y: 674, scale: 0.8, foot: 674, mood: 'afraid', move: 'peeps' })
       : dragon(flags, { x: 1800, y: 750, scale: 0.9, move: round === 4 ? 'sleeps' : 'stands' }),
   ];
 }

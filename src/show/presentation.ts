@@ -36,6 +36,23 @@ const street: Floor = {
   ],
 };
 
+/**
+ * What the light of each picture does to whoever stands in it: the colour, and the shadow on the ground. The people are
+ * painted in even light, so without this they would look as if they were glued onto it.
+ */
+const LIGHT: Record<string, Pick<Floor, 'tint' | 'shadow' | 'lights'>> = {
+  // On the grass a shadow is a dark green, and in the room a brown.
+  'downs evening': { tint: 0xffe6c8, shadow: { falls: 0.7, strong: 0.7, colour: 0x2e2f26 } },
+  'downs day': { shadow: { falls: 0.45, strong: 0.72, colour: 0x26331c } },
+  'downs fight': { tint: 0xf4f7ff, shadow: { falls: 0.55, strong: 0.66, colour: 0x223428 } },
+  // The fire is on the right, and so is the open door.
+  'cottage evening': { tint: 0xffe3bf, shadow: { falls: -0.3, strong: 0.7, colour: 0x2a1710 } },
+  'cottage day': { tint: 0xfff6ea, shadow: { falls: -0.2, strong: 0.66, colour: 0x382a20 } },
+  'cottage night': { tint: 0xd2b08c, shadow: { falls: -0.4, strong: 0.75, colour: 0x1c100c } },
+  'village day': { shadow: { falls: 0.35, strong: 0.62, colour: 0x3c3022 } },
+  'village night': { tint: 0x8d97c4, shadow: { falls: 0.3, strong: 0.75, colour: 0x0c1028 } },
+};
+
 /** What the people shout, in their own words. What it means is for the player to find out. */
 const SHOUTS = ['', '“I can see everything!”', '“What’s it about?”', '“It’s more like a christening!”', ''];
 
@@ -94,7 +111,10 @@ export const presentation: Presentation<Facts> = {
   colours,
   hero: 'boy',
   cast,
-  floor: ({ view }) => (view === 'village' ? street : ground),
+  floor: ({ view, variant }) => ({
+    ...(view === 'village' ? street : ground),
+    ...LIGHT[`${view} ${variant}`],
+  }),
   speakers: {
     '': { colour: '#f6ead0' },
     Dragon: { colour: '#9fd0f5' },

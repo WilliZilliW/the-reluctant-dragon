@@ -14,7 +14,7 @@ How the way goes: `src/engine/docs/from-a-book.md`. What the maker has said is i
 - [x] G2 GATE: the maker plays it         (passed 28 December 2026, with four remarks: CLAUDE.md)
 - [x] 9  Three looks for one scene
 - [x] G3 GATE: the style                 (the rich watercolour, 28 December 2026)
-- [ ] 10 Pictures and figures            (the Boy is painted; the others are drawn anew and wait for the maker)
+- [ ] 10 Pictures and figures            (the Boy and the places are painted; the others are drawn anew and wait for the maker)
 - [x] 11 Sound                             (recordings; only a model has listened to them, no person)
 - [ ] 12 People play it                     (three rounds)
 - [ ] G4 GATE: publishing
@@ -270,7 +270,7 @@ Not heard: the hens' feet, the dragon's feet, the puzzle with the poem.
 ## Not done yet, not tested, not good enough
 
 - Played by people: 0. Another session has read the Finnish. Nobody has played it but the one who wrote it, and the tools.
-- **The pictures are drawings that are to be painted over** (`drawings` of the look, a placeholder). The look is chosen: the rich watercolour. **The Boy is painted and in the game**, in 30 positions out of a doll with a body (`art/full/paintings/notes.md` tells what is still not right with him). Of the dragon there is a trial, lying down with and without the flannel, that is not in the game. No place, no other figure, no thing is painted. The opening screen shows the hill, so it is a drawing as well.
+- **The pictures are drawings that are to be painted over** (`drawings` of the look, a placeholder). The look is chosen: the rich watercolour. **The Boy is painted and in the game**, in 30 positions out of a doll with a body, **and so are all three places** at every hour, eight pictures, with what comes and goes in them (`art/full/paintings/notes.md` tells what is still not right). Of the dragon there is a trial, lying down with and without the flannel, that is not in the game. Not painted are all other figures, the carried things, and what waits with the figures: the crowd, the hen in the helmet and on the table, the badger in the box, and the two on the hill outside the window. They are flat drawings before a painted ground, and that is seen as well.
 - **No person has heard the sounds.** A model has listened to each of them alone (`npm run sounds -- --hear`), and a script has looked that each is played where it belongs. How they are together, whether something is too loud, comes too often or is not beautiful, nobody knows. The model is least sure of the snort, the dry leaves (which stand in for straw and bracken), the cloth (a quilt) and the shutter (which is a door).
 - When the dragon wakes on the last night he has a position of his own, `one eye`, and then the ones of the rest and of standing with the flannel. All three have to be among his paintings.
 - The time is not measured (see "How large it is").

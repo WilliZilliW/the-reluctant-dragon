@@ -122,7 +122,11 @@ function isSeen({ view, variant, flags, had, talk }: State, thing: string): bool
   if (view === 'village')
     switch (thing) {
       case 'banner':
+      case 'left over':
         return variant === 'night';
+      case 'pies':
+      case 'helmet':
+        return variant !== 'night';
       case 'curtain':
         return later && !had.includes('lace');
       case 'garlands':
@@ -137,6 +141,8 @@ function isSeen({ view, variant, flags, had, talk }: State, thing: string): bool
         return false;
     }
   switch (thing) {
+    case 'sheep':
+      return !fight;
     case 'pot':
       return fed && part === 1;
     // The spark makes it, while they talk about the fight.
@@ -154,7 +160,10 @@ function isSeen({ view, variant, flags, had, talk }: State, thing: string): bool
       return round === 2 || round === 4;
     case 'smoke':
       return round === 2;
+    case 'smoke near':
+      return round === 2;
     case 'haze':
+    case 'curl':
     case 'pie':
       return round >= 3;
     default:

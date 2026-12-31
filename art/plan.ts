@@ -1,5 +1,7 @@
 import type { ArtPlan } from '../src/engine/view/art-plan';
 import {
+  changesInTheEvening,
+  changesInTheNight,
   cottageAt,
   flagsOutside,
   kitchenSmoke,
@@ -7,14 +9,24 @@ import {
   twoOutside,
   wetBracken,
 } from '../src/show/drawn/cottage';
-import { bank, downsByDay, downsInTheEvening, downsInTheMorning, pot } from '../src/show/drawn/downs';
+import {
+  bank,
+  downsByDay,
+  downsInTheEvening,
+  downsInTheMorning,
+  flock,
+  pot,
+  underTheSky,
+} from '../src/show/drawn/downs';
 import {
   crowdSits,
   crowdStands,
+  curl,
   haze,
   pieOnStone,
   readyHeap,
   smoke,
+  smokeNear,
   spear,
   spot,
   strawHeap,
@@ -23,11 +35,16 @@ import { itemPlans } from '../src/show/drawn/things';
 import {
   badgerBox,
   banner,
+  changesByNight,
   garlandPiece,
   garlands,
+  helmet,
   inFront,
   laceCurtain,
+  leftOver,
   nosebag,
+  pies,
+  underTheStars,
   villageAt,
 } from '../src/show/drawn/village';
 import { figures } from '../src/show/figures';
@@ -36,13 +53,16 @@ import { figures } from '../src/show/figures';
  * Everything that is painted for this game. The words are chosen with what the first paintings taught.
  * `face` is told with every expression as well: what is not told there gets lost there.
  */
+// Of a place the words tell what kind of place it is, what it is made of, and what must stay empty. They do not list what stands
+// in it: whatever was drawn and named as well was painted twice. With a list of its things the room had two hats more, a third
+// boot, and Father sat up in his bed, in every one of eight paintings. Without it nothing was too much.
 const HILL =
-  'On the left, far below, a small village with a church tower in a wide vale, thin smoke rising straight up from every chimney, white roads, orchards. A thatched cottage at the left edge. Left of the middle a big old flat slab of grey sarsen stone, rough and crooked, with lichen on it. On the left one narrow path of white chalk comes down from the cottage and joins another one from the lower left corner, beside a signpost of bare smooth wood, and both lose themselves in the grass in the middle. On the right a natural dark cave in a broken bank of white chalk with grass hanging over it, and pointed dark junipers. In front of the cave and in the whole lower right corner is unbroken short grass. In front white clover grows wild in loose clumps in the short grass and thins out to all sides. The top of the hill is bare grass against the sky, quiet and deserted.';
+  'Short smooth grass on wide bare hills, broken white chalk, grey sarsen stone with lichen, old thatch, a hazy patchwork of green and golden fields far below. The slopes of the hill are empty grass.';
 const STREET =
-  'The street of a small village in the south of England about the year 1500. On the left the square flint tower of a church with battlements, and a low churchyard wall before it. In the open arch of the tower a large bronze bell is seen. A bell rope comes out of the tower over a wooden arm and hangs beside the tower, tied up in a loop. In the middle the long front of an old half-timbered inn: oak timbers, warm cream plaster, a tiled roof, three small lattice windows on the upper floor, one large lattice window beside the door on the ground floor with an empty window box under it, and a wooden sign with a mug on it. On the right a small stable of boards with a tiled roof, dark inside, with the lower half of its door shut. In front of it a long stone trough full of water, and beside it a heap of golden straw. Behind the stable a white road leads up a green hill to a small thatched cottage. The road in front is trodden pale earth with stones in it, wide and empty.';
+  'The street of a small village in the south of England about the year 1500: grey flint and stone, dark old oak timbers with warm cream plaster between them, small lattice windows, tiled roofs, weathered boards. The road in front is trodden pale earth with stones in it, wide and empty.';
 /** Home, as it is at any hour. */
 const ROOM =
-  'One low room in a thatched cottage in the south of England about the year 1500, seen from inside, with walls of old warm lime plaster between oak timbers, heavy oak beams under the roof and a floor of worn flagstones with a round rag mat. From left to right: a shut door of oak planks with iron hinges; a small bookshelf on the wall, with old brown books on the left half and coloured books on the right half; a wooden bed with a patchwork quilt; an oak table under a window with four panes; a clothes line with two wooden pegs on the wall; a large stone hearth with an oak beam, a black iron kettle on a hook over the fire, a jug and a plate on the mantelpiece, and an old brown felt hat on a hook; and a door of oak planks whose upper half stands open, so that one sees the hill outside.';
+  'One low room in a thatched cottage in the south of England about the year 1500, seen from inside: warm old lime plaster between oak timbers, heavy oak beams, a floor of worn flagstones.';
 /** What has been brought up for the fight. */
 const HEAPED = {
   words:
@@ -53,9 +73,15 @@ const SPEAR = {
   words: 'a long wooden spear with a steel point and a small yellow pennant, that lies in the grass',
   paint: [spear],
 };
-// Where they are has to be said: two painters put a second flock on the hill as long as it was not.
-const FLOCK =
-  'The only animals are eight sheep, that lie close together in a ring on the left, in the grass between the cottage and the slab of stone, and look up the hill to the right.';
+// They are drawn into the finished place, like whatever comes and goes. As long as they were in the drawing of the place there
+// was a second flock beside the cave when the words named them, and when they did not the sheep became bushes and stones.
+const FLOCK = {
+  words:
+    'eight woolly white sheep with black faces and black ears that lie in a half circle in the grass and look to the right',
+  paint: [flock],
+  // They are far away and 30 units long. On a sheet of the whole hill all eight painters made them as large as the cottage.
+  enlarged: 6,
+};
 
 export const plan: ArtPlan = {
   folder: 'art/full',
@@ -63,21 +89,27 @@ export const plan: ArtPlan = {
   cut: 'src/show/full.json',
   style:
     'a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges',
-  light: 'warm low golden light of the setting sun from the left, long soft violet shadows, mist in the vale',
+  light:
+    'warm low golden light of the setting sun from the left, long soft violet shadows, a little mist only far away in the vale',
   // Nobody has this green. On the cream that it was at first, lace, aprons and a white horse were cut away with the paper.
   paper: '#c3d29a',
+  bleed: [48, 32],
   figures: figures(),
   places: {
     downs: {
-      words: `The chalk Downs in the south of England at sunset, about the year 1500. ${HILL} There is a light in the window of the cottage. ${FLOCK} A large pale full moon comes up behind the junipers. Long thin soft clouds.`,
+      words: `The chalk Downs in the south of England at sunset, about the year 1500. ${HILL} A pale full moon and long thin soft clouds.`,
       draw: downsInTheEvening(),
-      // Two have been turned down, so this is the fourth again, whose light and sky are the best.
-      seed: 2,
+      after: { place: 'downs-day', stays: underTheSky },
       things: {
+        sheep: FLOCK,
         pot: {
           words:
-            'a round black iron cooking pot with a handle, its lid leaning against it, on a blue and white checked cloth in the grass',
+            'a round black iron cooking pot, empty, with its thin iron handle hanging down in front, and its round black lid that leans against it, on a blue and white checked cloth that lies in the grass',
           paint: [pot],
+          // It was painted as white and blue as at noon, whatever was drawn.
+          keep: 0.9,
+          // Beside a heap of straw on the same sheet it was painted in straw. Alone, and larger, it has nothing round it.
+          enlarged: 4,
           foot: 815,
         },
         ready: HEAPED,
@@ -85,60 +117,95 @@ export const plan: ArtPlan = {
       },
     },
     'downs-day': {
-      words: `The chalk Downs in the south of England on a bright afternoon in early summer, about the year 1500. ${HILL} ${FLOCK} A blue sky with soft white clouds and a few rooks.`,
-      light: 'warm clear light of an afternoon in June from the left, soft shadows, blue haze over the vale',
+      words: `The chalk Downs in the south of England on a bright afternoon in early summer, about the year 1500. ${HILL} A blue sky with soft white clouds.`,
+      light:
+        'warm clear light of an afternoon in June from the left, soft shadows, rich fresh greens, a little blue haze only far away at the horizon',
+      // On the hill. The vale lies deeper: a metre is 35 where the sheep are, and 24 at the cottage.
+      metre: { eye: 290, at: [760, 207] },
       draw: downsByDay(),
       things: {
-        spot: { words: 'a small black burnt spot in the grass with a few scorched blades', paint: [spot] },
+        sheep: FLOCK,
+        spot: {
+          words:
+            'a flat black scorch mark on the grass, cold, with a little grey ash and short singed blades',
+          paint: [spot],
+          enlarged: 5,
+        },
         straw: { words: 'a heap of dry golden straw in the grass', paint: [strawHeap] },
         ready: HEAPED,
         spear: SPEAR,
       },
     },
     'downs-morning': {
-      words: `The chalk Downs in the south of England early on a perfectly clear morning, about the year 1500. ${HILL} The sky is wide, pale and clear, with one thin cloud. Dew in the grass.`,
+      words: `The chalk Downs in the south of England early on a perfectly clear morning, about the year 1500. ${HILL} The sky is wide, pale and clear. Dew in the grass.`,
       light:
         'cool clear light of the early morning from the left, long light shadows, everything sharp to the horizon',
       draw: downsInTheMorning(),
+      after: { place: 'downs-day', stays: underTheSky },
+      // The painter left the sky as white as the smoke that has to be seen before it.
+      keep: 0.5,
       // In the first round he is still inside.
       layers: [{ id: 'bank', paint: [bank], foot: 712 }],
       things: {
-        ready: HEAPED,
+        // Alone on its sheet: beside so much smoke it would smoke as well.
+        ready: { ...HEAPED, enlarged: 4 },
         crowd: {
           words:
-            'village people of about the year 1500 who sit on three striped rugs in the grass and look to the right: three with a cap, a cream headcloth and a straw hat behind, then one with a straw hat and the parson in black with a round black hat, then two with a cream headcloth and a brown cap in front, a wicker basket, and one sheep that sits among them',
+            'village people of about the year 1500 who sit on three striped rugs in the grass and look to the right, a little bored: two with a green cap and a cream headcloth behind, then one with a straw hat and the parson in black with a round black hat and small brass field glasses, then in front two with a cream headcloth and a brown cap, a small boy with a blue cap and a small girl with a cream headcloth, one sheep that lies beside the parson, and a wicker basket',
           paint: [crowdSits],
+          waits: true,
+          foot: 900,
         },
         'crowd up': {
           words:
-            'village people of about the year 1500 who stand on three striped rugs, cheer with both arms in the air and look to the right: three behind, then one with a straw hat and the parson in black, then two in front, a wicker basket, one sheep that sits among them, and two hats that fly in the air',
+            'village people of about the year 1500 who stand on three striped rugs, cheer with both arms in the air and look to the right: two with a green cap and a cream headcloth behind, then one with a straw hat and the parson in black with a round black hat, then in front two with a cream headcloth and a brown cap, a small boy with a blue cap and a small girl with a cream headcloth, one sheep that lies beside the parson, a wicker basket, and two hats that fly in the air',
           paint: [crowdStands],
+          waits: true,
+          foot: 900,
         },
         smoke: {
-          words:
-            'a great bank of thick soft white smoke that rolls down the hill and hides the whole vale, and rises from a dark smouldering heap of straw and leaves on the right',
+          words: 'a great bank of thick soft white smoke that rolls over the hill and hides the whole vale',
           paint: [smoke],
+        },
+        'smoke near': {
+          words:
+            'a low cold heap of burnt black straw and grey ash in the grass, and thick soft white smoke in billows that climbs from it',
+          paint: [smokeNear],
+          foot: 760,
         },
         haze: {
           words:
-            'long thin veils of white smoke over the vale, and a burnt-out dark heap on the right with one thin curl of smoke',
+            'two long flat banks of thin white morning mist that lie level across the fields of the vale, each many times as wide as it is high',
           paint: [haze],
+          // Beside a heap that smokes they became columns of smoke.
+          alone: true,
+        },
+        curl: {
+          words:
+            'a low cold heap of burnt black straw and grey ash in the grass, and one thin curl of white smoke that rises from it',
+          paint: [curl],
+          foot: 760,
         },
         pie: {
-          words: 'a small round golden pie with a bite out of it on the grey stone',
+          words:
+            'one small round golden-brown pie with a pinched edge and a big bite out of its right side, where its dark filling is seen, on a grey stone',
           paint: [pieOnStone],
+          enlarged: 11,
         },
       },
     },
     cottage: {
-      words: `${ROOM} In the bed somebody lies all covered up under the quilt, with a tuft of grey hair on the pillow and a pair of big brown boots looking out at the other end. On the table are a loaf of bread, a bowl and a burning candle. Through the window and the door one sees the green hill with the setting sun.`,
+      words: `${ROOM} Outside is a green hill with the setting sun.`,
       light:
         'warm light of the fire and of one candle, the last golden evening light in the window and the door, soft brown shadows in the corners',
       draw: cottageAt('evening'),
+      after: { place: 'cottage-day', anew: [changesInTheEvening], only: true },
+      keep: 0.6,
     },
     'cottage-day': {
-      words: `${ROOM} In the bed somebody lies all covered up under the quilt, with a tuft of grey hair on the pillow and a pair of big brown boots looking out at the other end. On the table are a loaf of bread, a bowl and a pewter jug. A small low fire. Through the window and the door one sees the green hill, a white path and a blue sky.`,
+      words: `${ROOM} Outside are green hills under a blue sky.`,
       light: 'bright soft daylight from the window and from the open half of the door, warm shadows',
+      metre: { eye: 357, at: [760, 207] },
       draw: cottageAt('day'),
       things: {
         flannel: {
@@ -160,61 +227,94 @@ export const plan: ArtPlan = {
           words:
             'far away on the hill outside the window, very small, a long blue dragon who lies in the grass and a knight in steel who sits beside him',
           paint: [twoOutside],
+          waits: true,
         },
         smoke: {
           words:
-            'thick soft pale grey smoke that fills the whole opening of the hearth, hides the kettle and curls up over the mantelpiece',
+            'a low heap of wet dark green fern fronds in a cold dark opening, and thick soft pale grey smoke in large billows that wells up from the leaves and climbs over the wooden shelf',
           paint: [kitchenSmoke],
         },
       },
     },
     'cottage-night': {
-      words: `${ROOM} The bed is made and flat, with the quilt smooth over it. On the table are five bowls and a burning candle, and a wooden bucket stands on the floor beside it. Outside the window is the head of a very large friendly blue dragon, so close that one sees only his blue scales and one big amber eye that looks in. Through the upper half of the door one sees the dark hill under the stars.`,
+      // Only what is seen of him. When the words spoke of a dragon, there was a whole one at the door in every version, and no eye.
+      words: `${ROOM} The four panes of the window are filled with blue scales and with one single large amber eye that has a narrow black pupil.`,
       light:
         'night, a warm bright fire in the hearth and one candle, golden light on the walls, soft dark corners',
       draw: cottageAt('night'),
+      after: { place: 'cottage-day', anew: [changesInTheNight], only: true },
+      // The painter lit the room as in the evening, in every version. The drawing says how dark it is.
+      keep: 0.95,
     },
     village: {
-      words: `${STREET} A sky with soft white clouds. A string with nine three-cornered flags in yellow, cream, green and blue hangs over the street. The door of the inn stands open. In front of the inn is a wooden bench with a steel helmet on it, upside down, in which a brown hen sits, and a table with a cream cloth and four rows of small round golden pies.`,
+      words: `${STREET} A blue sky with soft white clouds.`,
       light: 'warm bright light of a summer afternoon from the left, soft shadows',
+      metre: { eye: 310, at: [745, 205] },
       draw: villageAt('day'),
       layers: [
         { id: 'half-door', ...inFront['half-door'] },
         { id: 'trough', ...inFront.trough },
       ],
       things: {
+        pies: {
+          words:
+            'forty small round golden-brown pies with pinched edges, in four rows of ten, on the wooden steps of a baker’s stand that is on the cream cloth of a table',
+          paint: [pies],
+          // Forty are counted in the game, and one is 20 units wide.
+          enlarged: 6,
+        },
+        helmet: {
+          words:
+            'a knight’s helmet of grey steel that lies on the bench the wrong way up, with a dark slit for the eyes and a leather strap, and a brown hen who sits in it as in a nest',
+          paint: [helmet],
+          waits: true,
+        },
         curtain: {
           words:
             'a white lace curtain with a pattern of ferns, that hangs behind the panes of the large window',
           paint: [laceCurtain],
-        },
-        garlands: {
-          words:
-            'thick green garlands of fresh oak leaves with small yellow bows, that hang along the beam of the inn',
-          paint: [garlands],
+          // On a sheet with the bare wall, a second one was hung there in all eight versions.
+          enlarged: 4,
         },
         'garland piece': {
-          words: 'one more green garland of oak leaves with a small yellow bow in the middle of the beam',
+          words: 'one more green garland of oak leaves with a short yellow ribbon in the middle of the beam',
           paint: [garlandPiece],
         },
         nosebag: { words: 'a nosebag of coarse linen full of oats, that hangs on a nail', paint: [nosebag] },
+        garlands: {
+          words:
+            'thick green garlands of fresh oak leaves with short yellow ribbons, that hang along the beam of the inn',
+          paint: [garlands],
+        },
         box: {
           words:
             'a wooden box with bars and a brass padlock in the dark stable, and in it a sleeping badger with a black and white striped face',
           paint: [badgerBox],
+          waits: true,
         },
       },
     },
     'village-night': {
-      words: `${STREET} It is late at night. A dark blue sky with small stars and a pale full moon behind the church. The windows are dark, and the door of the inn is shut, with one burning lantern beside it. In front of the inn is an empty wooden bench, and a table with a crumpled cream cloth, two plates with crumbs, a green felt hat and a sleeping brown hen. In the window of the small cottage on the hill is one golden light.`,
+      words: `${STREET} It is late at night, still and deserted. A dark blue sky with small stars and a pale full moon.`,
       light:
         'soft blue moonlight from the left, and the warm golden light of one lantern at the door of the inn',
       draw: villageAt('night'),
+      after: { place: 'village', stays: underTheStars, anew: changesByNight, only: true },
+      // The painter left the ground and the wall as light as by day, in every version.
+      keep: 0.9,
       things: {
+        'left over': {
+          words:
+            'crumbs, two empty plates, a crumpled green felt hat and a sleeping brown hen on the cream cloth of the table',
+          paint: [leftOver],
+          waits: true,
+        },
         banner: {
           words:
-            'a wide banner of plain cream linen, smooth and unwritten, that hangs on two strings between the inn and the stable',
+            'a wide banner of plain linen, smooth and unwritten, nailed up between the inn and the stable, dim and greyish violet in the dark of the night, and a little golden only at its left end near the lantern',
           paint: [banner],
+          // As the pot in the evening: linen is painted white.
+          keep: 1,
         },
       },
     },

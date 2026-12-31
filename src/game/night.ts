@@ -40,7 +40,7 @@ export const nightStreet: Hotspot[] = [
     id: 'banner',
     view: 'village',
     variants: ['night'],
-    area: box(1234, 84, 446, 132),
+    area: box(1254, 84, 446, 132),
     label: 'the innkeeper’s new sign',
     kind: 'look',
     click: (turn) =>

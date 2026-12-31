@@ -1,7 +1,7 @@
 import type { Paint } from '../engine/view/look';
 
 /** The linen between the inn and the stable, on the last night. */
-const LINEN = { x: 1236, y: 92, w: 440, h: 112 };
+const LINEN = { x: 1256, y: 92, w: 440, h: 112 };
 
 /** What the innkeeper has written on it. He was in a hurry, and nobody dared to say anything. */
 const WORDS = 'HERE LAYS THE DRAGON\nWHAT WAS SLAYED.';
@@ -35,7 +35,7 @@ export const letters =
         ctx.scale(by, 1);
         ctx.font = `bold ${sizeOf(at)}px ${FONT}`;
         ctx.globalAlpha = 0.84 + 0.12 * Math.sin(at * 3.7);
-        ctx.fillStyle = '#7d2a20';
+        ctx.fillStyle = '#5f1c17';
         ctx.fillText(letter, 0, 0);
         ctx.restore();
         x += (wide[at] ?? 0) * by;

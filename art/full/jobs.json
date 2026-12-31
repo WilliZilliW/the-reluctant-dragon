@@ -4,19 +4,19 @@
   "images": [
    "sources/place-downs.png"
   ],
-  "prompt": "Repaint this picture as a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges, in warm low golden light of the setting sun from the left, long soft violet shadows, mist in the vale. The chalk Downs in the south of England at sunset, about the year 1500. On the left, far below, a small village with a church tower in a wide vale, thin smoke rising straight up from every chimney, white roads, orchards. A thatched cottage at the left edge. Left of the middle a big old flat slab of grey sarsen stone, rough and crooked, with lichen on it. On the left one narrow path of white chalk comes down from the cottage and joins another one from the lower left corner, beside a signpost of bare smooth wood, and both lose themselves in the grass in the middle. On the right a natural dark cave in a broken bank of white chalk with grass hanging over it, and pointed dark junipers. In front of the cave and in the whole lower right corner is unbroken short grass. In front white clover grows wild in loose clumps in the short grass and thins out to all sides. The top of the hill is bare grass against the sky, quiet and deserted. There is a light in the window of the cottage. The only animals are eight sheep, that lie close together in a ring on the left, in the grass between the cottage and the slab of stone, and look up the hill to the right. A large pale full moon comes up behind the junipers. Long thin soft clouds. Keep the composition and every single thing exactly where it is, with the same size, shape and colour.",
-  "w": 1344,
-  "h": 752,
-  "seed": 2
+  "prompt": "Repaint this picture as a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges, in warm low golden light of the setting sun from the left, long soft violet shadows, a little mist only far away in the vale. The chalk Downs in the south of England at sunset, about the year 1500. Short smooth grass on wide bare hills, broken white chalk, grey sarsen stone with lichen, old thatch, a hazy patchwork of green and golden fields far below. The slopes of the hill are empty grass. A pale full moon and long thin soft clouds. Whatever in it is still only a flat simple shape becomes painted like the rest. Keep the composition and every single thing exactly where it is, with the same size, shape and colour.",
+  "w": 1440,
+  "h": 816,
+  "seed": 4
  },
  {
   "out": "paintings/place-downs-day.webp",
   "images": [
    "sources/place-downs-day.png"
   ],
-  "prompt": "Repaint this picture as a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges, in warm clear light of an afternoon in June from the left, soft shadows, blue haze over the vale. The chalk Downs in the south of England on a bright afternoon in early summer, about the year 1500. On the left, far below, a small village with a church tower in a wide vale, thin smoke rising straight up from every chimney, white roads, orchards. A thatched cottage at the left edge. Left of the middle a big old flat slab of grey sarsen stone, rough and crooked, with lichen on it. On the left one narrow path of white chalk comes down from the cottage and joins another one from the lower left corner, beside a signpost of bare smooth wood, and both lose themselves in the grass in the middle. On the right a natural dark cave in a broken bank of white chalk with grass hanging over it, and pointed dark junipers. In front of the cave and in the whole lower right corner is unbroken short grass. In front white clover grows wild in loose clumps in the short grass and thins out to all sides. The top of the hill is bare grass against the sky, quiet and deserted. The only animals are eight sheep, that lie close together in a ring on the left, in the grass between the cottage and the slab of stone, and look up the hill to the right. A blue sky with soft white clouds and a few rooks. Keep the composition and every single thing exactly where it is, with the same size, shape and colour.",
-  "w": 1344,
-  "h": 752,
+  "prompt": "Repaint this picture as a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges, in warm clear light of an afternoon in June from the left, soft shadows, rich fresh greens, a little blue haze only far away at the horizon. The chalk Downs in the south of England on a bright afternoon in early summer, about the year 1500. Short smooth grass on wide bare hills, broken white chalk, grey sarsen stone with lichen, old thatch, a hazy patchwork of green and golden fields far below. The slopes of the hill are empty grass. A blue sky with soft white clouds. Keep the composition and every single thing exactly where it is, with the same size, shape and colour.",
+  "w": 1440,
+  "h": 816,
   "seed": 4
  },
  {
@@ -24,9 +24,9 @@
   "images": [
    "sources/place-downs-morning.png"
   ],
-  "prompt": "Repaint this picture as a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges, in cool clear light of the early morning from the left, long light shadows, everything sharp to the horizon. The chalk Downs in the south of England early on a perfectly clear morning, about the year 1500. On the left, far below, a small village with a church tower in a wide vale, thin smoke rising straight up from every chimney, white roads, orchards. A thatched cottage at the left edge. Left of the middle a big old flat slab of grey sarsen stone, rough and crooked, with lichen on it. On the left one narrow path of white chalk comes down from the cottage and joins another one from the lower left corner, beside a signpost of bare smooth wood, and both lose themselves in the grass in the middle. On the right a natural dark cave in a broken bank of white chalk with grass hanging over it, and pointed dark junipers. In front of the cave and in the whole lower right corner is unbroken short grass. In front white clover grows wild in loose clumps in the short grass and thins out to all sides. The top of the hill is bare grass against the sky, quiet and deserted. The sky is wide, pale and clear, with one thin cloud. Dew in the grass. Keep the composition and every single thing exactly where it is, with the same size, shape and colour.",
-  "w": 1344,
-  "h": 752,
+  "prompt": "Repaint this picture as a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges, in cool clear light of the early morning from the left, long light shadows, everything sharp to the horizon. The chalk Downs in the south of England early on a perfectly clear morning, about the year 1500. Short smooth grass on wide bare hills, broken white chalk, grey sarsen stone with lichen, old thatch, a hazy patchwork of green and golden fields far below. The slopes of the hill are empty grass. The sky is wide, pale and clear. Dew in the grass. Whatever in it is still only a flat simple shape becomes painted like the rest. Keep the composition and every single thing exactly where it is, with the same size, shape and colour.",
+  "w": 1440,
+  "h": 816,
   "seed": 4
  },
  {
@@ -34,9 +34,9 @@
   "images": [
    "sources/place-cottage.png"
   ],
-  "prompt": "Repaint this picture as a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges, in warm light of the fire and of one candle, the last golden evening light in the window and the door, soft brown shadows in the corners. One low room in a thatched cottage in the south of England about the year 1500, seen from inside, with walls of old warm lime plaster between oak timbers, heavy oak beams under the roof and a floor of worn flagstones with a round rag mat. From left to right: a shut door of oak planks with iron hinges; a small bookshelf on the wall, with old brown books on the left half and coloured books on the right half; a wooden bed with a patchwork quilt; an oak table under a window with four panes; a clothes line with two wooden pegs on the wall; a large stone hearth with an oak beam, a black iron kettle on a hook over the fire, a jug and a plate on the mantelpiece, and an old brown felt hat on a hook; and a door of oak planks whose upper half stands open, so that one sees the hill outside. In the bed somebody lies all covered up under the quilt, with a tuft of grey hair on the pillow and a pair of big brown boots looking out at the other end. On the table are a loaf of bread, a bowl and a burning candle. Through the window and the door one sees the green hill with the setting sun. Keep the composition and every single thing exactly where it is, with the same size, shape and colour.",
-  "w": 1344,
-  "h": 752,
+  "prompt": "Repaint this picture as a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges, in warm light of the fire and of one candle, the last golden evening light in the window and the door, soft brown shadows in the corners. One low room in a thatched cottage in the south of England about the year 1500, seen from inside: warm old lime plaster between oak timbers, heavy oak beams, a floor of worn flagstones. Outside is a green hill with the setting sun. Whatever in it is still only a flat simple shape becomes painted like the rest. Keep the composition and every single thing exactly where it is, with the same size, shape and colour.",
+  "w": 1440,
+  "h": 816,
   "seed": 4
  },
  {
@@ -44,9 +44,9 @@
   "images": [
    "sources/place-cottage-day.png"
   ],
-  "prompt": "Repaint this picture as a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges, in bright soft daylight from the window and from the open half of the door, warm shadows. One low room in a thatched cottage in the south of England about the year 1500, seen from inside, with walls of old warm lime plaster between oak timbers, heavy oak beams under the roof and a floor of worn flagstones with a round rag mat. From left to right: a shut door of oak planks with iron hinges; a small bookshelf on the wall, with old brown books on the left half and coloured books on the right half; a wooden bed with a patchwork quilt; an oak table under a window with four panes; a clothes line with two wooden pegs on the wall; a large stone hearth with an oak beam, a black iron kettle on a hook over the fire, a jug and a plate on the mantelpiece, and an old brown felt hat on a hook; and a door of oak planks whose upper half stands open, so that one sees the hill outside. In the bed somebody lies all covered up under the quilt, with a tuft of grey hair on the pillow and a pair of big brown boots looking out at the other end. On the table are a loaf of bread, a bowl and a pewter jug. A small low fire. Through the window and the door one sees the green hill, a white path and a blue sky. Keep the composition and every single thing exactly where it is, with the same size, shape and colour.",
-  "w": 1344,
-  "h": 752,
+  "prompt": "Repaint this picture as a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges, in bright soft daylight from the window and from the open half of the door, warm shadows. One low room in a thatched cottage in the south of England about the year 1500, seen from inside: warm old lime plaster between oak timbers, heavy oak beams, a floor of worn flagstones. Outside are green hills under a blue sky. Keep the composition and every single thing exactly where it is, with the same size, shape and colour.",
+  "w": 1440,
+  "h": 816,
   "seed": 4
  },
  {
@@ -54,9 +54,9 @@
   "images": [
    "sources/place-cottage-night.png"
   ],
-  "prompt": "Repaint this picture as a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges, in night, a warm bright fire in the hearth and one candle, golden light on the walls, soft dark corners. One low room in a thatched cottage in the south of England about the year 1500, seen from inside, with walls of old warm lime plaster between oak timbers, heavy oak beams under the roof and a floor of worn flagstones with a round rag mat. From left to right: a shut door of oak planks with iron hinges; a small bookshelf on the wall, with old brown books on the left half and coloured books on the right half; a wooden bed with a patchwork quilt; an oak table under a window with four panes; a clothes line with two wooden pegs on the wall; a large stone hearth with an oak beam, a black iron kettle on a hook over the fire, a jug and a plate on the mantelpiece, and an old brown felt hat on a hook; and a door of oak planks whose upper half stands open, so that one sees the hill outside. The bed is made and flat, with the quilt smooth over it. On the table are five bowls and a burning candle, and a wooden bucket stands on the floor beside it. Outside the window is the head of a very large friendly blue dragon, so close that one sees only his blue scales and one big amber eye that looks in. Through the upper half of the door one sees the dark hill under the stars. Keep the composition and every single thing exactly where it is, with the same size, shape and colour.",
-  "w": 1344,
-  "h": 752,
+  "prompt": "Repaint this picture as a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges, in night, a warm bright fire in the hearth and one candle, golden light on the walls, soft dark corners. One low room in a thatched cottage in the south of England about the year 1500, seen from inside: warm old lime plaster between oak timbers, heavy oak beams, a floor of worn flagstones. The four panes of the window are filled with blue scales and with one single large amber eye that has a narrow black pupil. Whatever in it is still only a flat simple shape becomes painted like the rest. Keep the composition and every single thing exactly where it is, with the same size, shape and colour.",
+  "w": 1440,
+  "h": 816,
   "seed": 4
  },
  {
@@ -64,9 +64,9 @@
   "images": [
    "sources/place-village.png"
   ],
-  "prompt": "Repaint this picture as a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges, in warm bright light of a summer afternoon from the left, soft shadows. The street of a small village in the south of England about the year 1500. On the left the square flint tower of a church with battlements, and a low churchyard wall before it. In the open arch of the tower a large bronze bell is seen. A bell rope comes out of the tower over a wooden arm and hangs beside the tower, tied up in a loop. In the middle the long front of an old half-timbered inn: oak timbers, warm cream plaster, a tiled roof, three small lattice windows on the upper floor, one large lattice window beside the door on the ground floor with an empty window box under it, and a wooden sign with a mug on it. On the right a small stable of boards with a tiled roof, dark inside, with the lower half of its door shut. In front of it a long stone trough full of water, and beside it a heap of golden straw. Behind the stable a white road leads up a green hill to a small thatched cottage. The road in front is trodden pale earth with stones in it, wide and empty. A sky with soft white clouds. A string with nine three-cornered flags in yellow, cream, green and blue hangs over the street. The door of the inn stands open. In front of the inn is a wooden bench with a steel helmet on it, upside down, in which a brown hen sits, and a table with a cream cloth and four rows of small round golden pies. Keep the composition and every single thing exactly where it is, with the same size, shape and colour.",
-  "w": 1344,
-  "h": 752,
+  "prompt": "Repaint this picture as a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges, in warm bright light of a summer afternoon from the left, soft shadows. The street of a small village in the south of England about the year 1500: grey flint and stone, dark old oak timbers with warm cream plaster between them, small lattice windows, tiled roofs, weathered boards. The road in front is trodden pale earth with stones in it, wide and empty. A blue sky with soft white clouds. Keep the composition and every single thing exactly where it is, with the same size, shape and colour.",
+  "w": 1440,
+  "h": 816,
   "seed": 4
  },
  {
@@ -74,7 +74,207 @@
   "images": [
    "sources/place-village-night.png"
   ],
-  "prompt": "Repaint this picture as a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges, in soft blue moonlight from the left, and the warm golden light of one lantern at the door of the inn. The street of a small village in the south of England about the year 1500. On the left the square flint tower of a church with battlements, and a low churchyard wall before it. In the open arch of the tower a large bronze bell is seen. A bell rope comes out of the tower over a wooden arm and hangs beside the tower, tied up in a loop. In the middle the long front of an old half-timbered inn: oak timbers, warm cream plaster, a tiled roof, three small lattice windows on the upper floor, one large lattice window beside the door on the ground floor with an empty window box under it, and a wooden sign with a mug on it. On the right a small stable of boards with a tiled roof, dark inside, with the lower half of its door shut. In front of it a long stone trough full of water, and beside it a heap of golden straw. Behind the stable a white road leads up a green hill to a small thatched cottage. The road in front is trodden pale earth with stones in it, wide and empty. It is late at night. A dark blue sky with small stars and a pale full moon behind the church. The windows are dark, and the door of the inn is shut, with one burning lantern beside it. In front of the inn is an empty wooden bench, and a table with a crumpled cream cloth, two plates with crumbs, a green felt hat and a sleeping brown hen. In the window of the small cottage on the hill is one golden light. Keep the composition and every single thing exactly where it is, with the same size, shape and colour.",
+  "prompt": "Repaint this picture as a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges, in soft blue moonlight from the left, and the warm golden light of one lantern at the door of the inn. The street of a small village in the south of England about the year 1500: grey flint and stone, dark old oak timbers with warm cream plaster between them, small lattice windows, tiled roofs, weathered boards. The road in front is trodden pale earth with stones in it, wide and empty. It is late at night, still and deserted. A dark blue sky with small stars and a pale full moon. Whatever in it is still only a flat simple shape becomes painted like the rest. Keep the composition and every single thing exactly where it is, with the same size, shape and colour.",
+  "w": 1440,
+  "h": 816,
+  "seed": 4
+ },
+ {
+  "out": "paintings/things-downs-1.webp",
+  "images": [
+   "sources/things-downs-1.png"
+  ],
+  "prompt": "Finish this a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges. Something in it is still only a flat simple shape without any paint on it: a heap of golden straw in the grass with wet dark green fern fronds lying over it, with drops of water, a long wooden spear with a steel point and a small yellow pennant, that lies in the grass. Repaint it with visible brushwork and all the detail of its material, brightly lit on the side where the light comes from, dark on the other side, and with a shadow on what it stands on. It keeps its place, size and outline. Everything else is finished already and stays exactly as it is.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
+ },
+ {
+  "out": "paintings/things-downs-2.webp",
+  "images": [
+   "sources/things-downs-2.png"
+  ],
+  "prompt": "Finish this a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges. Something in it is still only a flat simple shape without any paint on it: eight woolly white sheep with black faces and black ears that lie in a half circle in the grass and look to the right. Repaint it with visible brushwork and all the detail of its material, brightly lit on the side where the light comes from, dark on the other side, and with a shadow on what it stands on. It keeps its place, size and outline. Everything else is finished already and stays exactly as it is.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
+ },
+ {
+  "out": "paintings/things-downs-3.webp",
+  "images": [
+   "sources/things-downs-3.png"
+  ],
+  "prompt": "Finish this a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges. Something in it is still only a flat simple shape without any paint on it: a round black iron cooking pot, empty, with its thin iron handle hanging down in front, and its round black lid that leans against it, on a blue and white checked cloth that lies in the grass. Repaint it with visible brushwork and all the detail of its material, brightly lit on the side where the light comes from, dark on the other side, and with a shadow on what it stands on. It keeps its place, size and outline. Everything else is finished already and stays exactly as it is.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
+ },
+ {
+  "out": "paintings/things-downs-day-1.webp",
+  "images": [
+   "sources/things-downs-day-1.png"
+  ],
+  "prompt": "Finish this a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges. Something in it is still only a flat simple shape without any paint on it: a heap of dry golden straw in the grass, a long wooden spear with a steel point and a small yellow pennant, that lies in the grass. Repaint it with visible brushwork and all the detail of its material, brightly lit on the side where the light comes from, dark on the other side, and with a shadow on what it stands on. It keeps its place, size and outline. Everything else is finished already and stays exactly as it is.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
+ },
+ {
+  "out": "paintings/things-downs-day-2.webp",
+  "images": [
+   "sources/things-downs-day-2.png"
+  ],
+  "prompt": "Finish this a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges. Something in it is still only a flat simple shape without any paint on it: a heap of golden straw in the grass with wet dark green fern fronds lying over it, with drops of water. Repaint it with visible brushwork and all the detail of its material, brightly lit on the side where the light comes from, dark on the other side, and with a shadow on what it stands on. It keeps its place, size and outline. Everything else is finished already and stays exactly as it is.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
+ },
+ {
+  "out": "paintings/things-downs-day-3.webp",
+  "images": [
+   "sources/things-downs-day-3.png"
+  ],
+  "prompt": "Finish this a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges. Something in it is still only a flat simple shape without any paint on it: eight woolly white sheep with black faces and black ears that lie in a half circle in the grass and look to the right. Repaint it with visible brushwork and all the detail of its material, brightly lit on the side where the light comes from, dark on the other side, and with a shadow on what it stands on. It keeps its place, size and outline. Everything else is finished already and stays exactly as it is.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
+ },
+ {
+  "out": "paintings/things-downs-day-4.webp",
+  "images": [
+   "sources/things-downs-day-4.png"
+  ],
+  "prompt": "Finish this a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges. Something in it is still only a flat simple shape without any paint on it: a flat black scorch mark on the grass, cold, with a little grey ash and short singed blades. Repaint it with visible brushwork and all the detail of its material, brightly lit on the side where the light comes from, dark on the other side, and with a shadow on what it stands on. It keeps its place, size and outline. Everything else is finished already and stays exactly as it is.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
+ },
+ {
+  "out": "paintings/things-downs-morning-1.webp",
+  "images": [
+   "sources/things-downs-morning-1.png"
+  ],
+  "prompt": "Finish this a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges. Something in it is still only a flat simple shape without any paint on it: a great bank of thick soft white smoke that rolls over the hill and hides the whole vale. Repaint it with visible brushwork and all the detail of its material, brightly lit on the side where the light comes from, dark on the other side, and with a shadow on what it stands on. It keeps its place, size and outline. Everything else is finished already and stays exactly as it is.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
+ },
+ {
+  "out": "paintings/things-downs-morning-2.webp",
+  "images": [
+   "sources/things-downs-morning-2.png"
+  ],
+  "prompt": "Finish this a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges. Something in it is still only a flat simple shape without any paint on it: a low cold heap of burnt black straw and grey ash in the grass, and thick soft white smoke in billows that climbs from it. Repaint it with visible brushwork and all the detail of its material, brightly lit on the side where the light comes from, dark on the other side, and with a shadow on what it stands on. It keeps its place, size and outline. Everything else is finished already and stays exactly as it is.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
+ },
+ {
+  "out": "paintings/things-downs-morning-3.webp",
+  "images": [
+   "sources/things-downs-morning-3.png"
+  ],
+  "prompt": "Finish this a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges. Something in it is still only a flat simple shape without any paint on it: a low cold heap of burnt black straw and grey ash in the grass, and one thin curl of white smoke that rises from it. Repaint it with visible brushwork and all the detail of its material, brightly lit on the side where the light comes from, dark on the other side, and with a shadow on what it stands on. It keeps its place, size and outline. Everything else is finished already and stays exactly as it is.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
+ },
+ {
+  "out": "paintings/things-downs-morning-4.webp",
+  "images": [
+   "sources/things-downs-morning-4.png"
+  ],
+  "prompt": "Finish this a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges. Something in it is still only a flat simple shape without any paint on it: a heap of golden straw in the grass with wet dark green fern fronds lying over it, with drops of water. Repaint it with visible brushwork and all the detail of its material, brightly lit on the side where the light comes from, dark on the other side, and with a shadow on what it stands on. It keeps its place, size and outline. Everything else is finished already and stays exactly as it is.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
+ },
+ {
+  "out": "paintings/things-downs-morning-5.webp",
+  "images": [
+   "sources/things-downs-morning-5.png"
+  ],
+  "prompt": "Finish this a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges. Something in it is still only a flat simple shape without any paint on it: one small round golden-brown pie with a pinched edge and a big bite out of its right side, where its dark filling is seen, on a grey stone. Repaint it with visible brushwork and all the detail of its material, brightly lit on the side where the light comes from, dark on the other side, and with a shadow on what it stands on. It keeps its place, size and outline. Everything else is finished already and stays exactly as it is.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
+ },
+ {
+  "out": "paintings/things-downs-morning-6.webp",
+  "images": [
+   "sources/things-downs-morning-6.png"
+  ],
+  "prompt": "Finish this a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges. Something in it is still only a flat simple shape without any paint on it: two long flat banks of thin white morning mist that lie level across the fields of the vale, each many times as wide as it is high. Repaint it with visible brushwork and all the detail of its material, brightly lit on the side where the light comes from, dark on the other side, and with a shadow on what it stands on. It keeps its place, size and outline. Everything else is finished already and stays exactly as it is.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
+ },
+ {
+  "out": "paintings/things-cottage-day-1.webp",
+  "images": [
+   "sources/things-cottage-day-1.png"
+  ],
+  "prompt": "Finish this a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges. Something in it is still only a flat simple shape without any paint on it: a wide bright red flannel petticoat that hangs from the clothes line, held by two wooden pegs, a heap of wet green and brown fern fronds on the floor beside the hearth, dripping, in a small puddle, a string of nine tiny three-cornered flags in yellow, cream, green and blue outside the window, far away on the hill. Repaint it with visible brushwork and all the detail of its material, brightly lit on the side where the light comes from, dark on the other side, and with a shadow on what it stands on. It keeps its place, size and outline. Everything else is finished already and stays exactly as it is.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
+ },
+ {
+  "out": "paintings/things-cottage-day-2.webp",
+  "images": [
+   "sources/things-cottage-day-2.png"
+  ],
+  "prompt": "Finish this a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges. Something in it is still only a flat simple shape without any paint on it: a low heap of wet dark green fern fronds in a cold dark opening, and thick soft pale grey smoke in large billows that wells up from the leaves and climbs over the wooden shelf. Repaint it with visible brushwork and all the detail of its material, brightly lit on the side where the light comes from, dark on the other side, and with a shadow on what it stands on. It keeps its place, size and outline. Everything else is finished already and stays exactly as it is.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
+ },
+ {
+  "out": "paintings/things-village-1.webp",
+  "images": [
+   "sources/things-village-1.png"
+  ],
+  "prompt": "Finish this a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges. Something in it is still only a flat simple shape without any paint on it: one more green garland of oak leaves with a short yellow ribbon in the middle of the beam, a nosebag of coarse linen full of oats, that hangs on a nail. Repaint it with visible brushwork and all the detail of its material, brightly lit on the side where the light comes from, dark on the other side, and with a shadow on what it stands on. It keeps its place, size and outline. Everything else is finished already and stays exactly as it is.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
+ },
+ {
+  "out": "paintings/things-village-2.webp",
+  "images": [
+   "sources/things-village-2.png"
+  ],
+  "prompt": "Finish this a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges. Something in it is still only a flat simple shape without any paint on it: thick green garlands of fresh oak leaves with short yellow ribbons, that hang along the beam of the inn. Repaint it with visible brushwork and all the detail of its material, brightly lit on the side where the light comes from, dark on the other side, and with a shadow on what it stands on. It keeps its place, size and outline. Everything else is finished already and stays exactly as it is.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
+ },
+ {
+  "out": "paintings/things-village-3.webp",
+  "images": [
+   "sources/things-village-3.png"
+  ],
+  "prompt": "Finish this a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges. Something in it is still only a flat simple shape without any paint on it: forty small round golden-brown pies with pinched edges, in four rows of ten, on the wooden steps of a baker’s stand that is on the cream cloth of a table. Repaint it with visible brushwork and all the detail of its material, brightly lit on the side where the light comes from, dark on the other side, and with a shadow on what it stands on. It keeps its place, size and outline. Everything else is finished already and stays exactly as it is.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
+ },
+ {
+  "out": "paintings/things-village-4.webp",
+  "images": [
+   "sources/things-village-4.png"
+  ],
+  "prompt": "Finish this a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges. Something in it is still only a flat simple shape without any paint on it: a white lace curtain with a pattern of ferns, that hangs behind the panes of the large window. Repaint it with visible brushwork and all the detail of its material, brightly lit on the side where the light comes from, dark on the other side, and with a shadow on what it stands on. It keeps its place, size and outline. Everything else is finished already and stays exactly as it is.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
+ },
+ {
+  "out": "paintings/things-village-night-1.webp",
+  "images": [
+   "sources/things-village-night-1.png"
+  ],
+  "prompt": "Finish this a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges. Something in it is still only a flat simple shape without any paint on it: a wide banner of plain linen, smooth and unwritten, nailed up between the inn and the stable, dim and greyish violet in the dark of the night, and a little golden only at its left end near the lantern. Repaint it with visible brushwork and all the detail of its material, brightly lit on the side where the light comes from, dark on the other side, and with a shadow on what it stands on. It keeps its place, size and outline. Everything else is finished already and stays exactly as it is.",
   "w": 1344,
   "h": 752,
   "seed": 4

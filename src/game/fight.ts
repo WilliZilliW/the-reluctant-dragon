@@ -253,7 +253,7 @@ export const fight: Hotspot[] = [
     id: 'crowd',
     view: 'downs',
     variants: ['fight'],
-    area: box(20, 560, 230, 300),
+    area: box(0, 570, 250, 400),
     label: 'everybody',
     kind: 'act',
     click: shout,

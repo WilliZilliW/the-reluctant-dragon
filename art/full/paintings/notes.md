@@ -1,13 +1,13 @@
 # The paintings
 
-The Boy is the first who is painted. The three pictures of the dragon are from the trial of the looks (`docs/plan.md`), and nothing else is painted yet. How each figure looks was painted first and is in `../first-round/paintings/`, with its own notes.
+The Boy and the places are painted. The three pictures of the dragon are from the trial of the looks (`docs/plan.md`), and no other figure is painted yet. How each figure looks was painted first and is in `../first-round/paintings/`, with its own notes.
 
 ## How
 
 - **Model:** FLUX.2 klein 4B by Black Forest Labs, in 16 bits (f16). Reader of the words: Qwen3 4B, Q8_0.
 - **Licence:** Apache-2.0, read on the model's own page: https://huggingface.co/black-forest-labs/FLUX.2-klein-4B
 - **Program:** stable-diffusion.cpp, release master-1352-400a530 (MIT).
-- **Settings:** 4 steps, guidance 1.0, sampler euler. 1344 x 752, the faces 512 x 512. One drawing from `sources/`, which `npm run art -- sources` makes, and the words of `../jobs.json`.
+- **Settings:** 4 steps, guidance 1.0, sampler euler. 1344 x 752, the faces 512 x 512, the places 1440 x 816 with a rim that is cut away. One drawing from `sources/`, which `npm run art -- sources` makes, and the words of `../jobs.json`.
 - The pictures are only saved as webp. `npm run art -- cut` cuts the figures out of them, takes the paper away, gives every position the colours of the first page, and puts one and the same calm head on all positions that are seen from one side.
 - Nothing is mirrored. The left has pictures of its own.
 
@@ -63,3 +63,60 @@ Still wrong:
 Of each painting only what the game uses was judged: of a page the body, because every position gets the head of `film-boy-look`, and of a face the mouth or the eyes.
 
 Thrown away, and why: about half of all versions. Legs that have changed places, a third arm, a hand that is seen in one step where the body should hide it, a second pocket or a second book, both feet on the ground where one should be lifted, a page that is not finished, an edge without its dark line, which shines white on a dark ground, and a smock so glossy and yellow that it would flash once in every round of the walk.
+
+## The places
+
+Every place was painted first in the light in which most of it is seen. The other hours were drawn over that finished painting, and so was everything that comes and goes, so that it is the same place all the time. Eight versions of each, looked at by Claude and by a judge who had not seen the choice.
+
+| Picture | What | Seed | Of |
+|---|---|---|---|
+| `place-cottage-day` | the cottage by day | 11 | 8 |
+| `place-cottage` | the cottage in the evening | 9 | 8 |
+| `place-cottage-night` | the cottage by night | 9 | 8 |
+| `place-downs-day` | the hill by day | 10 | 8 |
+| `place-downs` | the hill in the evening | 5 | 8 |
+| `place-downs-morning` | the hill early in the morning | 6 | 8 |
+| `place-village` | the street by day | 6 | 8 |
+| `place-village-night` | the street by night | 11 | 8 |
+| `things-cottage-day-1` | the flannel, the bracken and the flags | 7 | 8 |
+| `things-cottage-day-2` | the smoke out of the hearth | 10 | 8 |
+| `things-downs-day-1` | the straw and the lance | 11 | 8 |
+| `things-downs-day-2` | the straw with wet fern over it | 5 | 8 |
+| `things-downs-day-3` | the sheep by day | 11 | 8 |
+| `things-downs-day-4` | the burnt spot | 7 | 8 |
+| `things-downs-1` | the wet heap and the lance in the evening | 7 | 8 |
+| `things-downs-2` | the sheep in the evening | 10 | 8 |
+| `things-downs-3` | the pot on its cloth | 6 | 8 |
+| `things-downs-morning-1` | the bank of smoke over the vale | 10 | 8 |
+| `things-downs-morning-2` | the burnt heap that smokes | 8 | 8 |
+| `things-downs-morning-3` | the burnt heap with a thin curl | 8 | 8 |
+| `things-downs-morning-4` | the straw with wet fern over it, in the morning | 7 | 8 |
+| `things-downs-morning-5` | the bitten pie on the stone | 9 | 8 |
+| `things-downs-morning-6` | the haze that is left of the smoke | 5 | 8 |
+| `things-village-1` | the middle of the garland and the nosebag | 9 | 8 |
+| `things-village-2` | the garlands at both sides | 10 | 8 |
+| `things-village-3` | the forty pies | 10 | 8 |
+| `things-village-4` | the lace curtain | 11 | 8 |
+| `things-village-night-1` | the banner | 10 | 8 |
+
+Still wrong:
+
+- The cottage in the evening: a patch of green by the path in the open half of the door is a little too fresh for the hour.
+- The cottage by night: the lower part of the bucket is reddish, and the slanting light on the wall and the floor falls as it does by day.
+- The hill by day: white scratches on the slope and before the cave, and the floor of the cave is more violet than the chalk around it.
+- The hill in the evening: the setting sun is nearly white, and there are pale patches in the vale that look like mist.
+- The hill in the morning: the shadows are as short as by day. The sky came back almost white in all eight, so the plan gives it back the blue of the drawing (`keep`), and the white path has got a breath of green from that.
+- The street by day: the mug is grey instead of brown.
+- The street by night: a pattern of diamonds in the dark opening of the stable, as if there were a window, one half of the small window is lit and the other is not, and a pale patch on the lower part of the path.
+
+Thrown away, and why:
+
+- All eight of the first night in the cottage. The words told of a dragon that looks in, and a whole dragon stood in the door. Now they tell of scales and an eye in the window.
+- All eight of the first smoke in the hearth. The words told of a knight and a dragon far away on the hill, and they stood life-size before the fire. All eight of the second one had a bright fire with flames, where the game says that there is none.
+- All sixteen of the first sheep, by day and in the evening. They were as large as the cottage behind them. Now they are painted six times larger on a sheet of their own and made small again, and so is everything else that is tiny in its place.
+- All eight of the first burnt spot: a deep glossy pit, and as large as the heap. The drawing is flat and small now.
+- All eight of the first pot: its cloth was drawn only where it is seen, and it would have been cut through the middle. The cloth is drawn whole now.
+- All eight of the first curtain in the village: in each a second one hung on the bare wall beside the window.
+- All eight of the first haze over the vale. It was on the sheet of the heap that smokes, and became columns of smoke. It has a sheet of its own now.
+- All sixteen of the first banners, and all eight of the second pot. They were as white as by day, first because they were drawn so, and then because the words said cream linen. Now the drawing and the words both tell the light of the hour, and `keep` brings the broad colours of both things back to those of the drawing.
+- All eight of the first bitten pie: it was nearly twice as large as the same pies on the table of the inn.
