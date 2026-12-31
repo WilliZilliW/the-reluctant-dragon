@@ -50,6 +50,7 @@ By the maker:
 - 29 December 2026, during stage 9: **nothing is turned over.** Every figure that is painted gets pictures of its own for looking to the left: every position and every face. So the pocket stays on its hip and everybody does things with the same hand. In the engine that is `bothWays` (`src/engine/docs/art.md`). A figure gets it when it is drawn again, and until all its pictures to the left are there it is turned over as before.
 - 31 December 2026, during stage 10: **the repository is public and the game is published with GitHub Pages**, from `main`, before all the figures are painted. This takes the place of what stands above about a private repository. It is published again whenever something is finished: `npm run publish-pages`.
 - 31 December 2026, during stage 10: **the Boy can walk about freely**, as in Monkey Island, without anything having to be done there. The floor reaches down to the buttons in every place (`src/show/presentation.ts`).
+- 31 December 2026, during stage 10: **the picture does not move with the mouse.** It was tiring (`lean` in `src/show/looks.ts`).
 
 What Claude has chosen stands in the plan under "Chosen by Claude", and the maker can turn any of it down.
 

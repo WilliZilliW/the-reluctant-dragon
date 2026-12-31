@@ -102,6 +102,8 @@ const watercolour = painted<Facts>({
   game,
   picture: pictureOf,
   shows: isSeen,
+  // The picture stands still when the mouse moves. That it went with the mouse was tiring.
+  look: { lean: [0, 0] },
   drawings: async () => (await import('../../art/plan')).plan,
 });
 

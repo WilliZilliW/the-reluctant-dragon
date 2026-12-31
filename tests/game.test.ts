@@ -34,6 +34,10 @@ describe('the game', () => {
     expect(missingOnStage(game, presentation, all)).toEqual([]);
   });
 
+  it('stands still when the mouse moves', () => {
+    expect(presentation.arts?.map(({ look }) => look?.lean)).toEqual([[0, 0]]);
+  });
+
   it('says every reply that is written for a wrong try somewhere', () => {
     const heard = new Set<string>();
     for (const state of all.visited)
