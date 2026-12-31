@@ -87,6 +87,24 @@ Each of them began with a page on which they are seen from all sides, eight vers
 | `film-father-other-face-a` | speaks, to the left | 7 | 4 |
 | `film-father-other-face-blink` | eyes shut, to the left | 4 | 4 |
 | `film-mother-look` | the Mother | 9 | 8, after another eight |
+| `film-mother-1` | the Mother to the right: hands raised, one hand held out, standing | 11 | 8 |
+| `film-mother-other-1` | the same to the left | 11 | 8 |
+| `film-mother-face-a` | speaks, to the right | 4 | 4 |
+| `film-mother-face-blink` | eyes shut, to the right | 4 | 4 |
+| `film-mother-face-glad` | glad, to the right | 5 | 4 |
+| `film-mother-face-glad-a` | speaks gladly, to the right | 4 | 4 |
+| `film-mother-face-glad-blink` | glad with eyes shut, to the right | 6 | 4 |
+| `film-mother-face-sad` | worried, to the right | 6 | 4 |
+| `film-mother-face-sad-a` | speaks and is worried, to the right | 6 | 4 |
+| `film-mother-face-sad-blink` | worried with eyes shut, to the right | 6 | 4 |
+| `film-mother-other-face-a` | speaks, to the left | 5 | 4 |
+| `film-mother-other-face-blink` | eyes shut, to the left | 4 | 4 |
+| `film-mother-other-face-glad` | glad, to the left | 4 | 4 |
+| `film-mother-other-face-glad-a` | speaks gladly, to the left | 5 | 4 |
+| `film-mother-other-face-glad-blink` | glad with eyes shut, to the left | 4 | 4 |
+| `film-mother-other-face-sad` | worried, to the left | 6 | 4 |
+| `film-mother-other-face-sad-a` | speaks and is worried, to the left | 6 | 4 |
+| `film-mother-other-face-sad-blink` | worried with eyes shut, to the left | 6 | 4 |
 | `film-horse-look` | the horse, to the left | 11 | 8, after another eight |
 | `film-knight-look` | St George on his horse | 10 | 8, after another eight |
 | `film-dragon-look` | the dragon, lying down | 8 | 8, after another eight |
@@ -103,6 +121,7 @@ Still wrong:
 - The dragon: the third claw of the near paw is thin, and the far paw shows only one. His scales come in patches, and standing he is a little lighter and smoother than lying down. The haunch is round as an egg. When he is afraid or sad the white tooth is not seen, and glad looks much like calm.
 - The dragon asleep: behind the corner of his jaw a small piece of the jaw of the painted position is seen. Only enlarged.
 - The Father: a sleek head, a long moustache that is thinner when he speaks, shiny boots, and the farther eye is pale.
+- The Mother: her collar has a few pale pink specks behind the neck where the head is laid on. "Glad" differs little from calm, because she smiles already. Her buttons are badly drawn.
 - The innkeeper: his eyes are a pale olive, and the farther hands are scratchy.
 
 Thrown away, and why:
