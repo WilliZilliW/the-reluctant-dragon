@@ -9,15 +9,15 @@ import { arts, icons } from './looks';
 import { SIGN } from './sign';
 
 /**
- * Everybody stands high up in the picture, so that no face is behind the answers, which reach up to y 548 in the smallest
- * window.
+ * Everybody who talks stands high up in the picture, so that no face is behind the answers, which reach up to y 548 in the
+ * smallest window. The Boy can walk down to where the buttons begin.
  */
 const ground: Floor = {
   area: [
-    [40, 810],
+    [40, 960],
     [40, 690],
     [1880, 690],
-    [1880, 810],
+    [1880, 960],
   ],
   far: { y: 690, scale: 0.95 },
   near: { y: 810, scale: 1.05 },
@@ -32,6 +32,19 @@ const street: Floor = {
       [1670, 680],
       [1660, 738],
       [1444, 738],
+    ],
+  ],
+};
+
+/** On the day of the fight the people have the grass on the left. */
+const meadow: Floor = {
+  ...ground,
+  blocks: [
+    [
+      [0, 815],
+      [800, 815],
+      [800, 1000],
+      [0, 1000],
     ],
   ],
 };
@@ -112,7 +125,7 @@ export const presentation: Presentation<Facts> = {
   hero: 'boy',
   cast,
   floor: ({ view, variant }) => ({
-    ...(view === 'village' ? street : ground),
+    ...(view === 'village' ? street : variant === 'fight' ? meadow : ground),
     ...LIGHT[`${view} ${variant}`],
   }),
   speakers: {

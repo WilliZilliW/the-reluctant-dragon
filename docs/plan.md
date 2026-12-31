@@ -14,11 +14,11 @@ How the way goes: `src/engine/docs/from-a-book.md`. What the maker has said is i
 - [x] G2 GATE: the maker plays it         (passed 28 December 2026, with four remarks: CLAUDE.md)
 - [x] 9  Three looks for one scene
 - [x] G3 GATE: the style                 (the rich watercolour, 28 December 2026)
-- [ ] 10 Pictures and figures            (the Boy and the places are painted; the others are drawn anew and wait for the maker)
+- [ ] 10 Pictures and figures            (the Boy, the dragon, the Father, the innkeeper and the places are in the game; the others are being painted)
 - [x] 11 Sound                             (recordings; only a model has listened to them, no person)
 - [ ] 12 People play it                     (three rounds)
-- [ ] G4 GATE: publishing
-- [ ] 13 Publishing
+- [x] G4 GATE: publishing                 (31 December 2026, before all the pictures are painted)
+- [x] 13 Publishing                         (GitHub Pages, again whenever something is finished)
 
 ## The story in five sentences
 
@@ -255,14 +255,12 @@ Not heard: the hens' feet, the dragon's feet, the puzzle with the poem.
 - The answers of the player are said aloud by the Boy, so that a talk can be read as a talk
 - Desktop first, smallest window 1024 × 576. A finger works as far as the engine sees to it, and is not promised
 - No voices. Which sounds and which music, and that no music goes round and round
-- Where it is published is open until G4
 - No religion in it: St George is called so and never spoken of as holy
 
 ## Not known yet
 
 - Whether twenty minutes is right
 - Whether the fight is clear with one figure on a horse and three rounds
-- The registers of titles in the EU and the UK
 
 ## Not done yet, not tested, not good enough
 

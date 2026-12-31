@@ -17,7 +17,7 @@ What the maker has said, 28 December 2026, in their own words:
 By the maker:
 
 - 28 December 2026: what stands above.
-- 28 December 2026: the game has a private repository of its own, `WilliZilliW/the-reluctant-dragon`. Finished work goes to `main`. It is not published anywhere, and nothing about it is sent to other services.
+- 28 December 2026: the game has a private repository of its own, `WilliZilliW/the-reluctant-dragon`. Finished work goes to `main`. It is not published anywhere, and nothing about it is sent to other services. (Until 31 December 2026: see below.)
 - 28 December 2026: the pictures are painted on the maker's own computer, which has a graphics card, with a free model. The first round is in `art/full/first-round/`.
 
 - 28 December 2026, gate G1: **the plan is approved.** The badger as the Princess is right, and so are our own lines instead of Grahame's. The maker lives in Finland, so the rights of the EU are the ones that count. And in their own words:
@@ -48,12 +48,14 @@ By the maker:
 - 30 December 2026, during stage 10: **all backgrounds are painted.** Claude has taken it in this way: the places at every hour, with what comes and goes in them, chosen by a judge and Claude as with the Boy. The crowd of the fight, the hen in the helmet and on the table, the badger in the box and the two on the hill outside the window waited until they were drawn like everybody else.
 - 31 December 2026, during stage 10: asked whether the other figures may be painted from the drawings that had been shown, the maker answered: **do everything that you find good.** Claude has taken it in this way: everybody is painted, chosen by a judge and Claude and put into the game, and what waited is drawn out of the same dolls and painted as well. The maker had not seen the drawings of those before they were painted, nor the mended ones of the dragon, the Mother and the Father. They are shown afterwards, and any of it can be turned down.
 - 29 December 2026, during stage 9: **nothing is turned over.** Every figure that is painted gets pictures of its own for looking to the left: every position and every face. So the pocket stays on its hip and everybody does things with the same hand. In the engine that is `bothWays` (`src/engine/docs/art.md`). A figure gets it when it is drawn again, and until all its pictures to the left are there it is turned over as before.
+- 31 December 2026, during stage 10: **the repository is public and the game is published with GitHub Pages**, from `main`, before all the figures are painted. This takes the place of what stands above about a private repository. It is published again whenever something is finished: `npm run publish-pages`.
+- 31 December 2026, during stage 10: **the Boy can walk about freely**, as in Monkey Island, without anything having to be done there. The floor reaches down to the buttons in every place (`src/show/presentation.ts`).
 
 What Claude has chosen stands in the plan under "Chosen by Claude", and the maker can turn any of it down.
 
 ## The engine
 
-The shared base is the repository `adventure-engine`, here as the git submodule `src/engine`. Now: `v0.11.0`. Read `src/engine/CLAUDE.md` before changing anything there. Nothing of this game goes into it.
+The shared base is the repository `adventure-engine`, here as the git submodule `src/engine`. Now: `v0.11.1`. Read `src/engine/CLAUDE.md` before changing anything there. Nothing of this game goes into it.
 
 1. The engine is always pushed before the game. `git config push.recurseSubmodules check` makes git refuse the wrong order. Set it in every new clone.
 2. The game stands on a version with a tag, never on whatever is newest.

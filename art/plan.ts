@@ -524,6 +524,7 @@ export const plan: ArtPlan = {
     },
     horse: {
       bare: true,
+      pale: true,
       words: 'It is a big calm white horse with a long grey mane and a long grey tail.',
       details: [
         'a few pale round spots on the rump',
@@ -539,14 +540,15 @@ export const plan: ArtPlan = {
     },
     knight: {
       bare: true,
+      pale: true,
       made: 'living skin and horsehair, polished steel, linen and leather',
       words:
         'It is St George, a young knight with a kind polite face, who sits on a big calm white horse with a long grey mane and a long grey tail.',
       details: [
         'smooth fair hair of the knight, combed back and down to the collar, and a clean-shaven face with blue eyes',
-        'plain steel armour on his shoulders, arms and legs, with a round steel plate on each elbow and each knee',
+        'plain grey steel armour on his shoulders, his arms and his whole legs from the hips down to the ankles, with a round steel plate on each elbow and each knee',
         'a cream linen tabard, a brown leather belt with a brass buckle, and a small folded paper behind the belt',
-        'brown leather cuffs, and brown leather boots up to the ankle',
+        'brown leather cuffs, and low brown leather boots that end at the ankle, under the grey steel of the shins',
         'one long wooden spear with a steel point and one small yellow pennant in his hand',
         'a dark green saddle blanket with one yellow stripe, a brown saddle and a brown bridle with a brass ring',
         'long white hair over the dark hooves of the horse',
@@ -560,9 +562,10 @@ export const plan: ArtPlan = {
     },
     princess: {
       bare: true,
+      pale: true,
       made: 'short rough fur, and thin old lace in soft folds',
       words:
-        'It is a grey badger with a white lace curtain over his back and his head, so that only his face and his feet are seen.',
+        'It is a grey badger, a long low animal who stands on all four short legs, with his back level and his belly close to the ground. A white lace curtain lies over his back and his head and hangs down to the ground all round, so that only his face and his four feet are seen.',
       details: [
         'a long white pointed face with one broad black stripe over each eye and a black nose',
         'a white lace curtain with a pattern of ferns that hangs over the back down to the ground, with a scalloped edge',

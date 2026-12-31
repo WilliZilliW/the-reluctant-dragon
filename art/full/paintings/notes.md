@@ -73,6 +73,10 @@ Each of them began with a page on which they are seen from all sides, eight vers
 | `film-george-look` | St George on foot | 9 | 8 |
 | `film-george-1` | George bows and speaks, to the right | 11 | 8 |
 | `film-george-2` | sits on the ground and stands, to the right | 10 | 8 |
+| `film-george-other-1` | holds his hands out, to the left | 19 | 8, after another eight |
+| `film-george-other-1~bows` | bows, to the left | 15 | 8, after another eight |
+| `film-george-other-2` | stands, to the left | 10 | 8 |
+| `film-george-other-2~sits` | sits on the ground, to the left | 8 | 8 |
 | `film-innkeeper-look` | the innkeeper | 8 | 8 |
 | `film-innkeeper-face-…` | to the right: `a` 6, blink 5, afraid 6, 6, 6, cross 6, 6, 4 | | 4 |
 | `film-innkeeper-other-face-…` | to the left: `a` 7, blink 7, afraid 4, 5, 4, cross 5, 7, 5 | | 4 |
@@ -83,6 +87,8 @@ Each of them began with a page on which they are seen from all sides, eight vers
 | `film-father-other-face-a` | speaks, to the left | 7 | 4 |
 | `film-father-other-face-blink` | eyes shut, to the left | 4 | 4 |
 | `film-mother-look` | the Mother | 9 | 8, after another eight |
+| `film-horse-look` | the horse, to the left | 11 | 8, after another eight |
+| `film-knight-look` | St George on his horse | 10 | 8, after another eight |
 | `film-dragon-look` | the dragon, lying down | 8 | 8, after another eight |
 | `film-dragon-red-rest` | the red flannel round his neck. Only the flannel is taken from it, and everything else is the first painting | 5 | 8 |
 | `film-dragon-1` | stands, with the flannel | 9 | 8 |
@@ -101,6 +107,9 @@ Still wrong:
 
 Thrown away, and why:
 
+- All eight of the first knight on his horse. He had tall brown boots over his shins again, and the white horse stood on pale paper. Asked to change only the boots of the best one, the painter gave the horse steel legs. With the words that tell where the steel ends, one of the next eight had it right on both sides.
+- All eight of the first horse. It was white on pale paper, and its forehead and a farther leg were cut out like the gap between two legs. Horse, knight and badger are painted on green now.
+- All eight of the first George who bows and speaks to the left. In every one the steel of the shins had become tall brown boots, or the thighs brown breeches. The words told of steel on the legs and of boots up to the ankle. Now they tell how far the steel goes and that the boots are low, and six of the next eight had it right.
 - All eight of the first Father. The words said "about sixty, with a lined face", and he was a bitter man of eighty beside a young wife. His shirt was painted as short trousers over long ones, until the words told of a tunic that hangs over the breeches.
 - All eight of the first Mother: she could have been the Boy's sister.
 - All four of the first hungry dragon. The words only said hungry, and he looked at us with both eyes, where the story has one of them shut until supper. The plan tells it now (`feelings`), and the nearer eye is the one that is shut.
