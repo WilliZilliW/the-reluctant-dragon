@@ -83,6 +83,14 @@ Each of them began with a page on which they are seen from all sides, eight vers
 | `film-innkeeper-face-…` | to the right: `a` 6, blink 5, afraid 6, 6, 6, cross 6, 6, 4 | | 4 |
 | `film-innkeeper-other-face-…` | to the left: `a` 7, blink 7, afraid 4, 5, 4, cross 5, 7, 5 | | 4 |
 | `film-charlotte-look` | Charlotte | 9 | 8 |
+| `film-charlotte-1` | two steps, to the right | 8 | 8 |
+| `film-charlotte-2` | two steps, to the right | 8 | 8 |
+| `film-charlotte-3` | stands, to the right | 9 | 8 |
+| `film-charlotte-other-1` | two steps, to the left | 10 | 8 |
+| `film-charlotte-other-2` | two steps, to the left | 10 | 8 |
+| `film-charlotte-other-3` | stands, to the left | 9 | 8 |
+| `film-charlotte-face-…` | to the right: `a` 4, `e` 7, blink 5 | | 4 |
+| `film-charlotte-other-face-…` | to the left: `a` 6, `e` 7, blink 6 | | 4 |
 | `film-father-look` | the Father | 9 | 8, after another eight |
 | `film-father-face-a` | speaks, to the right | 7 | 4 |
 | `film-father-face-blink` | eyes shut, to the right | 6 | 4 |
@@ -113,6 +121,12 @@ Each of them began with a page on which they are seen from all sides, eight vers
 | `film-princess-1` | walks, sits and stands, to the left | 8 | 8 |
 | `film-princess-other-1` | the same to the right | 11 | 8 |
 | `film-hen-look` | the hen | 11 | 8 |
+| `film-hen-1` | the first three steps, to the right | 4 | 8, after another 24 |
+| `film-hen-2` | pecks and stands, to the right | 9 | 8 |
+| `film-hen-2~walk-4` | the fourth step, to the right | 10 | 8 |
+| `film-hen-other-1` | three steps, to the left | 5 | 8 |
+| `film-hen-other-2` | pecks and stands, to the left | 9 | 8 |
+| `film-hen-other-2~walk-4` | the fourth step, to the left | 10 | 8 |
 | `film-dragon-look` | the dragon, lying down | 8 | 8, after another eight |
 | `film-dragon-red-rest` | the red flannel round his neck. Only the flannel is taken from it, and everything else is the first painting | 5 | 8 |
 | `film-dragon-1` | stands, with the flannel | 9 | 8 |
@@ -128,11 +142,14 @@ Still wrong:
 - The dragon asleep: behind the corner of his jaw a small piece of the jaw of the painted position is seen. Only enlarged.
 - The Father: a sleek head, a long moustache that is thinner when he speaks, shiny boots, and the farther eye is pale.
 - St George: the folded paper behind his belt looks like a label. The painter gave him lines round the mouth when he is glad, and the versions with the fewest of them were taken.
+- Charlotte: buttons on the chest and on the cuffs that nobody had drawn, seen in some positions only. Her plaits end just above the waistband, and the pinafore is a little creamier in some steps than in others.
 - The Mother: her collar has a few pale pink specks behind the neck where the head is laid on. "Glad" differs little from calm, because she smiles already. Her buttons are badly drawn.
 - The innkeeper: his eyes are a pale olive, and the farther hands are scratchy.
+- The hens: whoever stands and looks to the left has a yellower neck than whoever walks.
 
 Thrown away, and why:
 
+- 24 pages of hens. The painter took them for a lesson in painting: the first hen as bare lines, the next one half coloured, the last one finished. It was so with six on a page and with three, on paper and on green. Since the words call them a flock of equal hens, all of them are finished, in every version.
 - All eight of the first knight on his horse. He had tall brown boots over his shins again, and the white horse stood on pale paper. Asked to change only the boots of the best one, the painter gave the horse steel legs. With the words that tell where the steel ends, one of the next eight had it right on both sides.
 - All eight of the first horse. It was white on pale paper, and its forehead and a farther leg were cut out like the gap between two legs. Horse, knight and badger are painted on green now.
 - All eight of the first George who bows and speaks to the left. In every one the steel of the shins had become tall brown boots, or the thighs brown breeches. The words told of steel on the legs and of boots up to the ankle. Now they tell how far the steel goes and that the boots are low, and six of the next eight had it right.

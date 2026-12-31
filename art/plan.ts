@@ -536,6 +536,7 @@ export const plan: ArtPlan = {
       ],
       moves: { walk: 4, grazes: 1 },
       each: 2,
+      flock: 'a group of equal white horses',
       wide: true,
     },
     knight: {
@@ -558,6 +559,7 @@ export const plan: ArtPlan = {
       moods: ['afraid'],
       mouths: ['a', 'e'],
       each: 2,
+      flock: 'a group of equal knights on equal white horses',
       wide: true,
     },
     princess: {
@@ -586,7 +588,8 @@ export const plan: ArtPlan = {
         'yellow legs and a yellow beak',
       ],
       moves: { walk: 4, pecks: 1 },
-      each: 6,
+      each: 3,
+      flock: 'a flock of equal hens',
     },
   },
 };
