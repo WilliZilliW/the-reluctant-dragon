@@ -347,7 +347,7 @@ export const itemPlans: Record<string, ItemPlan> = {
   ),
   bracken: plan('three dark green fronds of wet bracken fern with drops of water on them', bracken),
   flannel: plan(
-    'a thick bright red flannel blanket, folded in four, with one end hanging over the front',
+    'a thick blanket of plain bright red wool, all of one even red without any pattern, folded in four, with one end hanging over the front',
     flannel,
   ),
   lace: plan('a small white lace curtain with a pattern of ferns, on a thin wooden rod', lace),

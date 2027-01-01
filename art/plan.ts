@@ -57,7 +57,7 @@ import { figures } from '../src/show/figures';
 const CROWD = {
   olive: 'a young man with brown hair, an olive green shirt',
   violet: 'a woman with a cream headcloth, a violet dress and a cream apron',
-  farmer: 'a man with grey hair, a grey beard, a blue shirt and a fawn waistcoat',
+  farmer: 'a man with grey hair, a blue shirt and a fawn waistcoat',
   parson: 'an old parson with grey hair, a short grey beard and a long black coat with a small white collar',
   ochre: 'a woman with a cream headcloth, an ochre dress and a cream apron',
   green: 'a young man with a brown cap, a green shirt and brown breeches',
@@ -170,7 +170,7 @@ export const plan: ArtPlan = {
         // Alone on its sheet: beside so much smoke it would smoke as well.
         ready: { ...HEAPED, enlarged: 4 },
         crowd: {
-          words: `eight village people of about the year 1500 who sit on three striped rugs in the grass and look to the right, calm and expectant. Behind, on ${CROWD.strawRug}, ${CROWD.olive} and a green cap, and ${CROWD.violet}. In the middle, on ${CROWD.blueRug}, ${CROWD.farmer}, and ${CROWD.parson}, who lifts small brass field glasses. In front, on ${CROWD.strawRug}, ${CROWD.ochre}, ${CROWD.green}, ${CROWD.boy}, and ${CROWD.girl}. A white sheep with a dark face lies behind the boy, and beside the girl stands a wicker basket`,
+          words: `eight village people of about the year 1500 who sit on three striped rugs in the grass and look to the right, calm and expectant. Behind, on ${CROWD.strawRug}, ${CROWD.olive} and a green cap, and ${CROWD.violet}. In the middle, on ${CROWD.blueRug}, ${CROWD.farmer}, and ${CROWD.parson}, who holds small brass field glasses before his eyes with both hands. In front, on ${CROWD.strawRug}, ${CROWD.ochre}, ${CROWD.green}, ${CROWD.boy}, and ${CROWD.girl}. A white sheep with a dark face lies in the grass behind the two children, and beside the girl stands a wicker basket`,
           paint: [crowdSits],
           foot: 900,
           enlarged: 2.1,
@@ -207,6 +207,8 @@ export const plan: ArtPlan = {
         'hats in the air': {
           words: 'a green felt hat and a black felt hat that fly high in the air',
           paint: [hatsInTheAir],
+          // In front of the smoke, and behind everybody.
+          foot: 1,
           enlarged: 2.3,
         },
         smoke: {
@@ -353,8 +355,8 @@ export const plan: ArtPlan = {
           words:
             'crumbs, two empty plates, a crumpled dark green felt hat and a sleeping dark brown hen on the cloth of the table, all of it dim and bluish in the dark of the night, as dark as the wall behind it',
           paint: [leftOver],
-          // It was lit as by day, in every version.
-          keep: 1,
+          // The linen and the hat were lit by a lamp that is not there.
+          keep: 0.8,
           enlarged: 4,
         },
         banner: {

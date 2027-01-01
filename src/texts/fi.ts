@@ -2616,7 +2616,6 @@ export const texts: Texts = {
   Pictures: 'Kuvat',
   'The pictures were painted by a computer, with the free model FLUX.2 klein 4B by Black Forest Labs, over drawings that were made for this game.':
     'Kuvat on maalannut tietokone ilmaisella mallilla FLUX.2 klein 4B (Black Forest Labs) tätä peliä varten tehtyjen piirrosten päälle.',
-  'What has no picture yet is drawn by the engine.': 'Sen, mistä ei ole vielä kuvaa, piirtää pelimoottori.',
   'Sounds and music': 'Äänet ja musiikki',
   '“sparrows.wav” by ERH, CC BY 3.0, shortened: https://freesound.org/s/30338/':
     '”sparrows.wav”, ERH, CC BY 3.0, lyhennetty: https://freesound.org/s/30338/',

@@ -160,7 +160,6 @@ export const presentation: Presentation<Facts> = {
       heading: 'Pictures',
       lines: [
         'The pictures were painted by a computer, with the free model FLUX.2 klein 4B by Black Forest Labs, over drawings that were made for this game.',
-        'What has no picture yet is drawn by the engine.',
       ],
     },
     { heading: 'Sounds and music', lines: heardFrom },

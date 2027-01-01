@@ -201,7 +201,13 @@ Every place was painted first in the light in which most of it is seen. The othe
 | `things-downs-morning-2` | the burnt heap that smokes | 8 | 8 |
 | `things-downs-morning-3` | the burnt heap with a thin curl | 8 | 8 |
 | `things-downs-morning-4` | the straw with wet fern over it, in the morning | 7 | 8 |
+| `things-downs-morning-5` | the hats of the farmer and the parson | 11 | 8 |
+| `things-downs-morning-6` | the two hats in the air | 10 | 8 |
 | `things-downs-morning-7` | the bitten pie on the stone | 9 | 8 |
+| `things-downs-morning-8` | the crowd on its rugs | 9 | 32 |
+| `things-downs-morning-9` | the straw hat on the parson | 5 | 8 |
+| `things-downs-morning-10` | four of the crowd on their feet, behind | 11 | 32 |
+| `things-downs-morning-11` | the other four, in front | 6 | 16 |
 | `things-downs-morning-12` | the haze that is left of the smoke | 5 | 8 |
 | `things-village-1` | the middle of the garland and the nosebag | 9 | 8 |
 | `things-village-2` | the garlands at both sides | 10 | 8 |
@@ -210,7 +216,8 @@ Every place was painted first in the light in which most of it is seen. The othe
 | `things-village-5` | the lace curtain | 11 | 8 |
 | `things-village-6` | the badger in the box | 4 | 16 |
 | `things-village-night-1` | the banner | 10 | 8 |
-| `things-village-night-2` | what is left on the table, lit as by day and darkened by `keep` | 10 | 8 |
+| `things-village-night-2` | what is left on the table. Lit by day until the words told the night; most of the colours are still those of the drawing (`keep`) | 9 | 16 |
+| `items-1` | the twelve things that are carried | 4 | 8 |
 
 Still wrong:
 
@@ -221,6 +228,8 @@ Still wrong:
 - The hill in the morning: the shadows are as short as by day. The sky came back almost white in all eight, so the plan gives it back the blue of the drawing (`keep`), and the white path has got a breath of green from that.
 - The street by day: the mug is grey instead of brown.
 - The street by night: a pattern of diamonds in the dark opening of the stable, as if there were a window, one half of the small window is lit and the other is not, and a pale patch on the lower part of the path.
+- The crowd: a little yellower and darker than those who stand among them, and with round mouths they look as much frightened as glad. The young man in green has grey hair under his cap when he sits and brown hair when he stands, and the parson has an open coat over a fawn waistcoat when he sits and a closed one when he stands.
+- The carried things: the sleeping badger has little of a badger's stripes, there are tatters under the chin of the one in lace, and the wet straw drips brown.
 
 Thrown away, and why:
 
@@ -232,4 +241,7 @@ Thrown away, and why:
 - All eight of the first curtain in the village: in each a second one hung on the bare wall beside the window.
 - All eight of the first haze over the vale. It was on the sheet of the heap that smokes, and became columns of smoke. It has a sheet of its own now.
 - All sixteen of the first banners, and all eight of the second pot. They were as white as by day, first because they were drawn so, and then because the words said cream linen. Now the drawing and the words both tell the light of the hour, and `keep` brings the broad colours of both things back to those of the drawing.
+- Eighteen of the last twenty-four seated crowds. A second parson with field glasses sat behind the small boy, where a sheep looked out over his cap, and in most of the first eight of them a woman in violet had the parson's beard. The glasses were drawn on his palm like buns; now he holds them before his eyes, the sheep lies in the open, and the farmer has no beard.
+- The first sheets of the crowd on its feet: the rugs had red stripes, and in some the boy wore a skirt.
+- Four of the eight hats of the farmer and the parson, where both were of straw, and seven of the eight carried things, where the plain red flannel was a tartan.
 - All eight of the first bitten pie: it was nearly twice as large as the same pies on the table of the inn.

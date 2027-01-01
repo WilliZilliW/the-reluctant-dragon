@@ -153,7 +153,7 @@ export const crowdSits: Paint = (ctx) => {
   farRug(ctx);
   all(ctx, [
     ['green cap', 40, 748, 48],
-    ['grey dress', 158, 742, 40],
+    ['grey dress', 232, 742, 40],
   ]);
   middleRug(ctx);
   all(ctx, [
@@ -161,7 +161,7 @@ export const crowdSits: Paint = (ctx) => {
     ['bare parson', 172, 846, 46],
   ]);
   // They have got the second row.
-  lyingSheep(ctx, 356, 872);
+  lyingSheep(ctx, 600, 872);
   nearRug(ctx);
   all(ctx, [
     ['yellow dress', 62, 976, 44],
@@ -191,7 +191,7 @@ export const crowdBehind: Paint = (ctx) => {
     ['bare head', 74, 852, 40, 'one'],
     ['parson in straw', 246, 846, 46, 'claps'],
   ]);
-  lyingSheep(ctx, 356, 872);
+  lyingSheep(ctx, 600, 872);
 };
 export const crowdStands: Paint = (ctx) => {
   nearRug(ctx);

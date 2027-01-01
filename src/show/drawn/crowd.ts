@@ -14,7 +14,7 @@ import { cap, HAT, hat } from '../../engine/core/doll-hats';
 import { cheers, type Glad, hugsTheKnees, sitsInSkirts } from '../../engine/core/doll-stances';
 import { face, hands, sleeves } from '../../engine/core/doll-wear';
 import { FEELS, type Feeling } from '../../engine/core/person';
-import { cone, egg, joined, type Solid, shared, type Vec } from '../../engine/core/solid';
+import { cone, egg, joined, on, type Solid, shared } from '../../engine/core/solid';
 import { standIn } from '../../engine/view/doll-place';
 
 /**
@@ -35,11 +35,10 @@ interface Man {
   waistcoat?: string;
   breeches: string;
   hair: { colour: string; strands: string };
-  bearded?: true;
   belly?: number;
   wears: (bones: Bones) => DollPart[];
 }
-const man = ({ tall, wide = 1, skin, belly, bearded, ...of }: Man): DollOf => ({
+const man = ({ tall, wide = 1, skin, belly, ...of }: Man): DollOf => ({
   build: sized(GROWN, tall, wide),
   dressed: (bones, now) => [
     ...shirt(bones, {
@@ -56,7 +55,6 @@ const man = ({ tall, wide = 1, skin, belly, bearded, ...of }: Man): DollOf => ({
       now,
     ),
     croppedHair(bones, of.hair),
-    ...(bearded ? [beard(bones, of.hair, now)] : []),
     ...breeches(bones, { breeches: of.breeches, boots: '#5b3d28', soles: '#3f2a1b', wide: 0.9 }),
     ...sleeves(bones, { colour: of.shirt, cuff: of.shirt, wide: 5 }),
     ...hands(bones, { colour: skin, size: 1.05 }),
@@ -118,15 +116,29 @@ const parsonIn = (wears: (bones: Bones) => DollPart[]): DollOf => ({
 });
 const straw = (bones: Bones) => hat(bones, '#e2c677', { brim: 20 });
 const black = (bones: Bones) => hat(bones, '#4a4852', { brim: 18, band: '#2f2e36' });
-/** Field glasses of brass, in his right hand before his chest. */
-const glasses = ({ arms: [{ end, hand }], body }: Bones): DollPart[] => {
-  const [ox, oy, oz] = body.turn[0];
-  const middle: Vec = [end[0] + hand[0] * 8, end[1] + hand[1] * 8 + 3, end[2] + hand[2] * 8];
-  const tube = (side: number): Solid => {
-    const [x, y, z]: Vec = [middle[0] + ox * side, middle[1] + oy * side, middle[2] + oz * side];
-    return joined(cone([x, y, z - 5], [x, y, z + 1], 2, 2.2), cone([x, y, z + 1], [x, y, z + 7], 2.8, 3.4));
-  };
-  return [{ id: 'glasses', colour: '#d0a040', solid: joined(tube(-3.3), tube(3.3)), folds: 0.6 }];
+/** Field glasses of brass, before both his eyes. Held out on his palm they were painted as buns, and he as a woman. */
+const glasses = ({ head }: Bones): DollPart[] => {
+  const tube = (side: number): Solid =>
+    joined(
+      cone([side, 12.2, 10], [side, 12.2, 16], 2.1, 2.3),
+      cone([side, 12.2, 16], [side, 12.2, 23], 2.9, 3.6),
+    );
+  const bridge = cone([-3.4, 12.2, 15], [3.4, 12.2, 15], 1, 1);
+  return [
+    { id: 'glasses', colour: '#d0a040', solid: on(head, joined(tube(-3.7), tube(3.7), bridge)), folds: 0.6 },
+  ];
+};
+/** As the women sit, with both hands at the glasses. */
+const looksThroughThem: Stance = {
+  ...sitsInSkirts(1),
+  arms: ([-1, 1] as const).map((side) => ({
+    wrist: [side * 10 - 3.5, 74, 2],
+    elbow: [side, -0.7, 0.1],
+    hand: [
+      [side * -0.1, 0.95, 0.25],
+      [-side, 0, 0.1],
+    ],
+  })) as unknown as Stance['arms'],
 };
 
 const child = (girl: boolean, colours: { coat: string; hair: string; on: string }): DollOf => ({
@@ -180,7 +192,6 @@ const old = (wears: Man['wears']) =>
     waistcoat: '#b59a6c',
     breeches: '#6d5c48',
     hair: GREY,
-    bearded: true,
     wears,
   });
 const PEOPLE: Record<string, { who: DollOf; sits: Stance }> = {
@@ -219,10 +230,10 @@ const PEOPLE: Record<string, { who: DollOf; sits: Stance }> = {
   },
   'straw hat': { who: old(straw), sits: hugsTheKnees(0.98) },
   'bare head': { who: old(() => []), sits: hugsTheKnees(0.98) },
-  parson: { who: parsonIn(black), sits: sitsInSkirts(1, [-5, 74, 22]) },
+  parson: { who: parsonIn(black), sits: looksThroughThem },
   // All the hats have been in the air, and this one is not his.
-  'parson in straw': { who: parsonIn(straw), sits: sitsInSkirts(1, [-5, 74, 22]) },
-  'bare parson': { who: parsonIn(() => []), sits: sitsInSkirts(1, [-5, 74, 22]) },
+  'parson in straw': { who: parsonIn(straw), sits: looksThroughThem },
+  'bare parson': { who: parsonIn(() => []), sits: looksThroughThem },
   'yellow dress': {
     who: woman({
       tall: 164,
@@ -240,7 +251,7 @@ const PEOPLE: Record<string, { who: DollOf; sits: Stance }> = {
       wide: 1.08,
       skin: '#e3b08a',
       shirt: '#6b8568',
-      breeches: '#7d6a52',
+      breeches: '#5e4a37',
       hair: BROWN,
       wears: (bones) => cap(bones, '#8d6d45'),
     }),
