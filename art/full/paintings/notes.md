@@ -161,6 +161,7 @@ Still wrong:
 
 Thrown away, and why:
 
+- The badger in the box was told as one "with a black and white striped face", and had stripes all over his back in all eight. With "plain grey fur on his round back" he was grey in all of the next eight.
 - Eight pages of the horse with the words for one finished figure and its drawings: in six of them one of the steps was only begun. As "a group of equal white horses" all 24 pages were finished. As "a group of equal knights on equal white horses" all 48 pages of the knight were finished too, and were turned down for other things: brown bands round the legs of the horse, a paper on the saddle, a second head of a horse, a tail in pieces.
 - 24 pages of hens. The painter took them for a lesson in painting: the first hen as bare lines, the next one half coloured, the last one finished. It was so with six on a page and with three, on paper and on green. Since the words call them a flock of equal hens, all of them are finished, in every version.
 - All eight of the first knight on his horse. He had tall brown boots over his shins again, and the white horse stood on pale paper. Asked to change only the boots of the best one, the painter gave the horse steel legs. With the words that tell where the steel ends, one of the next eight had it right on both sides.
@@ -188,6 +189,7 @@ Every place was painted first in the light in which most of it is seen. The othe
 | `place-village-night` | the street by night | 11 | 8 |
 | `things-cottage-day-1` | the flannel, the bracken and the flags | 7 | 8 |
 | `things-cottage-day-2` | the smoke out of the hearth | 10 | 8 |
+| `things-cottage-day-3` | the dragon and St George on the hill outside the window. The only one without a helmet | 11 | 8 |
 | `things-downs-day-1` | the straw and the lance | 11 | 8 |
 | `things-downs-day-2` | the straw with wet fern over it | 5 | 8 |
 | `things-downs-day-3` | the sheep by day | 11 | 8 |
@@ -204,8 +206,11 @@ Every place was painted first in the light in which most of it is seen. The othe
 | `things-village-1` | the middle of the garland and the nosebag | 9 | 8 |
 | `things-village-2` | the garlands at both sides | 10 | 8 |
 | `things-village-3` | the forty pies | 10 | 8 |
+| `things-village-4` | the hen in the helmet | 5 | 8 |
 | `things-village-5` | the lace curtain | 11 | 8 |
+| `things-village-6` | the badger in the box | 4 | 16 |
 | `things-village-night-1` | the banner | 10 | 8 |
+| `things-village-night-2` | what is left on the table, lit as by day and darkened by `keep` | 10 | 8 |
 
 Still wrong:
 

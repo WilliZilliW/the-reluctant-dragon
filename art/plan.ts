@@ -53,6 +53,20 @@ import {
 } from '../src/show/drawn/village';
 import { figures } from '../src/show/figures';
 
+/** Whoever is on more than one page has the same words on each. Red is kept for the flannel, so the rugs are told as well. */
+const CROWD = {
+  olive: 'a young man with brown hair, an olive green shirt',
+  violet: 'a woman with a cream headcloth, a violet dress and a cream apron',
+  farmer: 'a man with grey hair, a grey beard, a blue shirt and a fawn waistcoat',
+  parson: 'an old parson with grey hair, a short grey beard and a long black coat with a small white collar',
+  ochre: 'a woman with a cream headcloth, an ochre dress and a cream apron',
+  green: 'a young man with a brown cap, a green shirt and brown breeches',
+  boy: 'a small boy with a blue cap, a brown shirt with a white collar, brown knee breeches and pale stockings',
+  girl: 'a small girl with a cream headcloth and a light blue dress',
+  strawRug: 'a straw-coloured rug with brown stripes',
+  blueRug: 'a pale blue rug with cream stripes',
+};
+
 /**
  * Everything that is painted for this game. The words are chosen with what the first paintings taught.
  * `face` is told with every expression as well: what is not told there gets lost there.
@@ -156,8 +170,7 @@ export const plan: ArtPlan = {
         // Alone on its sheet: beside so much smoke it would smoke as well.
         ready: { ...HEAPED, enlarged: 4 },
         crowd: {
-          words:
-            'eight village people of about the year 1500 who sit on three striped rugs in the grass and look to the right, calm and expectant. Behind a young man with brown hair, a green cap and an olive green shirt, and a woman with a cream headcloth and a violet dress. Then a man with grey hair, a grey beard and a blue shirt, and an old parson with grey hair, a short grey beard and a long black coat, who lifts small brass field glasses. In front a woman with a cream headcloth and an ochre dress, a young man with a brown cap and a green shirt, a small boy with a blue cap, and a small girl with a cream headcloth and a light blue dress. A white sheep with a dark face lies behind the boy, and beside the girl stands a wicker basket',
+          words: `eight village people of about the year 1500 who sit on three striped rugs in the grass and look to the right, calm and expectant. Behind, on ${CROWD.strawRug}, ${CROWD.olive} and a green cap, and ${CROWD.violet}. In the middle, on ${CROWD.blueRug}, ${CROWD.farmer}, and ${CROWD.parson}, who lifts small brass field glasses. In front, on ${CROWD.strawRug}, ${CROWD.ochre}, ${CROWD.green}, ${CROWD.boy}, and ${CROWD.girl}. A white sheep with a dark face lies behind the boy, and beside the girl stands a wicker basket`,
           paint: [crowdSits],
           foot: 900,
           enlarged: 2.1,
@@ -178,16 +191,14 @@ export const plan: ArtPlan = {
           alone: true,
         },
         'crowd behind': {
-          words:
-            'four village people of about the year 1500 who stand on two striped rugs, cheer and look to the right with open mouths. Behind a man with brown hair and an olive green shirt, and a woman with a cream headcloth and a violet dress, both with their arms in the air. In front a man with grey hair, a grey beard and a blue shirt, with one arm in the air, and an old parson with grey hair, a short grey beard, a yellow straw hat and a long black coat, who claps his hands. Beside them a white sheep with a dark face lies in the grass',
+          words: `four village people of about the year 1500 who stand on two striped rugs, cheer and look to the right with open mouths. Behind, on ${CROWD.strawRug}, ${CROWD.olive} and brown breeches, and ${CROWD.violet}, both with their arms in the air. In front, on ${CROWD.blueRug}, ${CROWD.farmer}, with one arm in the air, and ${CROWD.parson}, who wears a yellow straw hat and claps his hands. Beside them a white sheep with a dark face lies in the grass`,
           paint: [crowdBehind],
           foot: 899,
           enlarged: 1.8,
           alone: true,
         },
         'crowd up': {
-          words:
-            'four village people of about the year 1500 who stand on a striped rug, cheer and look to the right with open mouths: a woman with a cream headcloth and an ochre dress who claps her hands, a man with a brown cap and a green shirt, a small boy with a blue cap and a small girl with a cream headcloth and a light blue dress, both with their arms in the air. Beside the girl stands a wicker basket',
+          words: `four village people of about the year 1500 who stand on ${CROWD.strawRug}, cheer and look to the right with open mouths: ${CROWD.ochre}, who claps her hands, ${CROWD.green}, ${CROWD.boy}, and ${CROWD.girl}, both with their arms in the air. Beside the girl stands a wicker basket`,
           paint: [crowdStands],
           foot: 900,
           enlarged: 1.7,
@@ -323,7 +334,7 @@ export const plan: ArtPlan = {
         },
         box: {
           words:
-            'a wooden box with bars and a brass padlock in the dark stable, and in it a sleeping badger with a black and white striped face',
+            'a wooden box with bars and a brass padlock in the dark stable, and in it a sleeping badger with plain grey fur on his round back, and a white face with one broad black stripe over each shut eye',
           paint: [badgerBox],
           enlarged: 4,
         },
@@ -340,8 +351,10 @@ export const plan: ArtPlan = {
       things: {
         'left over': {
           words:
-            'crumbs, two empty plates, a crumpled green felt hat and a sleeping brown hen on the cream cloth of the table',
+            'crumbs, two empty plates, a crumpled dark green felt hat and a sleeping dark brown hen on the cloth of the table, all of it dim and bluish in the dark of the night, as dark as the wall behind it',
           paint: [leftOver],
+          // It was lit as by day, in every version.
+          keep: 1,
           enlarged: 4,
         },
         banner: {
