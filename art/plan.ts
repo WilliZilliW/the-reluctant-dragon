@@ -157,7 +157,7 @@ export const plan: ArtPlan = {
         ready: { ...HEAPED, enlarged: 4 },
         crowd: {
           words:
-            'eight village people of about the year 1500 who sit on three striped rugs in the grass and look to the right, calm and expectant. Behind a man with a green cap and a woman with a cream headcloth and a violet dress. Then a man with grey hair and a grey beard, and a grey-haired parson in a long black coat who lifts small brass field glasses. In front a woman with a cream headcloth and an ochre dress, a man with a brown cap and a green shirt, a small boy with a blue cap, and a small girl with a cream headcloth and a light blue dress. A white sheep with a dark face lies behind the boy, and beside the girl stands a wicker basket',
+            'eight village people of about the year 1500 who sit on three striped rugs in the grass and look to the right, calm and expectant. Behind a young man with brown hair, a green cap and an olive green shirt, and a woman with a cream headcloth and a violet dress. Then a man with grey hair, a grey beard and a blue shirt, and an old parson with grey hair, a short grey beard and a long black coat, who lifts small brass field glasses. In front a woman with a cream headcloth and an ochre dress, a young man with a brown cap and a green shirt, a small boy with a blue cap, and a small girl with a cream headcloth and a light blue dress. A white sheep with a dark face lies behind the boy, and beside the girl stands a wicker basket',
           paint: [crowdSits],
           foot: 900,
           enlarged: 2.1,
@@ -179,7 +179,7 @@ export const plan: ArtPlan = {
         },
         'crowd behind': {
           words:
-            'four village people of about the year 1500 who stand on two striped rugs, cheer and look to the right with open mouths. Behind a man with brown hair and an olive green shirt, and a woman with a cream headcloth and a violet dress, both with their arms in the air. In front a man with grey hair, a grey beard and a blue shirt, with one arm in the air, and a grey-haired parson in a long black coat with a yellow straw hat, who claps his hands. Beside them a white sheep with a dark face lies in the grass',
+            'four village people of about the year 1500 who stand on two striped rugs, cheer and look to the right with open mouths. Behind a man with brown hair and an olive green shirt, and a woman with a cream headcloth and a violet dress, both with their arms in the air. In front a man with grey hair, a grey beard and a blue shirt, with one arm in the air, and an old parson with grey hair, a short grey beard, a yellow straw hat and a long black coat, who claps his hands. Beside them a white sheep with a dark face lies in the grass',
           paint: [crowdBehind],
           foot: 899,
           enlarged: 1.8,
@@ -555,6 +555,7 @@ export const plan: ArtPlan = {
         'long white hair over the dark hooves of the horse',
       ],
       face: ['blue eyes'],
+      headOf: 'george',
       moves: { run: 4, points: 1 },
       moods: ['afraid'],
       mouths: ['a', 'e'],

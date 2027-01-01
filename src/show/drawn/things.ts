@@ -206,27 +206,39 @@ const bracken: Paint = (ctx) => {
     );
 };
 
-/** The good flannel, folded, with one end hanging down. */
+/** The good flannel, folded in four, with one end over the edge. */
 const flannel: Paint = (ctx) => {
-  shape(
-    ctx,
-    'M118 96 C150 96 168 110 166 140 C166 160 172 176 178 186 L128 190 C124 168 122 140 118 126 Z',
-    RED_DARK,
-    2.6,
-  );
-  for (let i = 0; i < 4; i++) {
-    const y = 134 - i * 24;
+  for (let i = 3; i >= 0; i--) {
+    const y = i * 19;
     shape(
       ctx,
-      `M26 ${y} C22 ${y + 8} 22 ${y + 18} 28 ${y + 26} C70 ${y + 32} 120 ${y + 32} 158 ${y + 24} C168 ${y + 18} 168 ${y + 6} 158 ${y} C120 ${y + 8} 70 ${y + 8} 26 ${y} Z`,
+      `M30 ${78 + y} C22 ${82 + y} 22 ${94 + y} 31 ${98 + y} C64 ${106 + y} 104 ${112 + y} 138 ${115 + y} C146 ${114 + y} 180 ${82 + y} 184 ${76 + y} L184 ${58 + y} L138 ${96 + y} Z`,
       i % 2 ? '#cf4238' : RED,
       2.6,
     );
-    line(ctx, `M34 ${y + 16} C72 ${y + 22} 118 ${y + 22} 152 ${y + 15}`, 1.6, RED_DARK);
+    line(ctx, `M138 ${96 + y} C140 ${102 + y} 140 ${109 + y} 138 ${115 + y}`, 2);
   }
-  shape(ctx, 'M26 62 C50 44 130 42 158 62 C120 72 70 72 26 62 Z', '#d95a4c', 2.4);
+  shape(
+    ctx,
+    'M30 78 C44 66 64 48 78 40 C112 42 152 48 184 58 C172 72 152 88 138 96 C104 94 64 86 30 78 Z',
+    '#d95a4c',
+    2.6,
+  );
+  line(ctx, 'M44 76 C72 82 106 88 134 90 C146 82 160 70 170 60', 1.8, RED_DARK);
   // A tape at the waist, because it was a petticoat this morning.
-  line(ctx, 'M60 56 C84 48 108 48 128 56', 3, '#f3e6cf');
+  line(ctx, 'M76 48 C106 50 136 54 160 60', 3, '#f3e6cf');
+  shape(
+    ctx,
+    'M70 86 C88 90 104 93 118 94 C122 120 120 150 126 176 C110 184 92 180 74 184 C78 152 76 118 70 86 Z',
+    '#b52f2a',
+    2.6,
+  );
+  line(
+    ctx,
+    'M76 172 C92 169 108 172 124 165 M88 98 C92 120 90 142 92 160 M106 100 C108 122 106 140 109 156',
+    1.8,
+    RED_DARK,
+  );
 };
 
 const lace: Paint = (ctx) => {
@@ -330,11 +342,14 @@ export const itemPlans: Record<string, ItemPlan> = {
     sheaf(['#e2b955', '#f1d584', '#c39434', '#d8ac48'], '#6b4a18', false),
   ),
   wetstraw: plan(
-    'a sheaf of dark, soaked, drooping straw, tied in the middle, with drops of water falling from it',
+    'a sheaf of brown straw, soaked and drooping, tied in the middle, with drops of water falling from it',
     sheaf(['#9c7a38', '#b8954c', '#7a5c26', '#8c6c30'], '#463210', true),
   ),
   bracken: plan('three dark green fronds of wet bracken fern with drops of water on them', bracken),
-  flannel: plan('a folded pile of thick bright red flannel, with one end hanging down', flannel),
+  flannel: plan(
+    'a thick bright red flannel blanket, folded in four, with one end hanging over the front',
+    flannel,
+  ),
   lace: plan('a small white lace curtain with a pattern of ferns, on a thin wooden rod', lace),
   badger: plan(
     'a sleeping grey badger who lies rolled together, with a white face and one broad black stripe over the shut eye, and one dark paw stretched out',

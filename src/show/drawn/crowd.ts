@@ -89,7 +89,7 @@ const woman = ({ tall, skin, dress, hair, cloth, apron }: Woman): DollOf => ({
     ...shoes(bones, { colour: '#5a3d2a', stockings: '#8b8478' }),
   ],
 });
-/** The parson: a long black coat with a small white collar, and a round black hat. */
+/** The parson: a short grey beard, a long black coat with a small white collar, and a round black hat. */
 const parsonIn = (wears: (bones: Bones) => DollPart[]): DollOf => ({
   build: sized(GROWN, 174, 1),
   dressed: (bones, now) => [
@@ -108,6 +108,7 @@ const parsonIn = (wears: (bones: Bones) => DollPart[]): DollOf => ({
       now,
     ),
     croppedHair(bones, { colour: '#cfc9bc', strands: '#a8a298' }),
+    beard(bones, { colour: '#cfc9bc' }, now),
     ...sleeves(bones, { colour: '#4a4852', cuff: '#4a4852', wide: 5.4 }),
     ...hands(bones, { colour: '#eebf9c', size: 1.02 }),
     ...shoes(bones, { colour: '#4a352a', stockings: '#3b3a44' }),
