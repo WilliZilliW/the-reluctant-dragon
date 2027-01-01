@@ -1938,5 +1938,25 @@
   "w": 1344,
   "h": 480,
   "seed": 4
+ },
+ {
+  "out": "paintings/film-bowing-look.webp",
+  "images": [
+   "sources/film-bowing-look.png"
+  ],
+  "prompt": "Repaint these simple dolls as a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges, in soft even light. One and the same figure is seen once: whole from the head to the feet, turned to the left and partly towards us. Every one of them has exactly the same head, body, skin, marks and colours. It is a very large, old, gentle, wingless dragon of the fairy tales, who bows deeply and politely. His chest is low and his forelegs are stretched out ahead, and he presses his long snout down against his chest, so that we see his forehead from above. Take great care of the marks. Each always looks the same: big amber eyes, half shut; scales from the snout to the tail, deep blue on the back, the sides, the legs and the head, turning into tender green on the throat and the belly; two long pointed ears, blue outside and pale pink inside; one row of ochre-yellow pointed plates from the nape over the neck and the back to the end of the tail; a tail that ends in one yellow spike; big soft paws, each with three pale claws; a piece of thick bright red flannel, wound four times round the lower part of the neck, with one short end that hangs over the back. Give the simple shapes real anatomy, with muscles under the skin. Keep every position, the direction in which each one looks, the size and the place exactly as they are. There are exactly as many figures as in the drawing. The background stays one flat even colour from edge to edge, clean and empty, also between the feet and right under the soles.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
+ },
+ {
+  "out": "paintings/film-shoulders-look.webp",
+  "images": [
+   "sources/film-shoulders-look.png"
+  ],
+  "prompt": "Repaint these simple dolls as a richly finished English storybook watercolour of about 1900: fine sepia pen lines and hatching under many glowing transparent layers of colour, soft edges in the distance, visible paper grain and brush marks, painted up to the edges, in soft even light. One and the same figure is seen once: from the side with the whole body, from the head to the feet, turned partly towards us, so that the chest, both shoulders and both eyes are seen. Every one of them has exactly the same clothes, with the same pockets, buttons, seams and colours wherever that side shows them, and the same hair, face and shoes. It is two children: Charlotte, a lively girl of nine, sits on the shoulders of a boy of ten years, who stands on the ground and holds her by both ankles. Her left fist is high in the air, and her right hand is in his hair. Take great care of the marks. Each always looks the same: the big green eyes of the girl; the freckles and the brown eyes of the boy; her smooth auburn hair with a parting in the middle, and two long auburn plaits, each with one yellow bow at its end; her broad round cream collar, and her dress of old rose with long sleeves and cream cuffs, that ends at her knees; her white pinafore with a cream band, her cream stockings and her brown leather shoes; his thick untidy mop of straw-coloured hair; his loose smock of dull ochre-brown linen, with long sleeves and cream cuffs, that ends a hand above the knee; one large patch pocket on the front of his smock, with a dark green book that looks out of it; his dark olive-grey breeches, grey stockings and warm brown ankle-high leather boots with brown laces. Give the simple shapes real anatomy, hands, folds of cloth and hair. Keep every position, the direction in which each one looks, the size and the place exactly as they are. There are exactly as many figures as in the drawing. The background stays the flat sage green of the drawing from edge to edge, clean and empty, also between the feet and right under the soles.",
+  "w": 1344,
+  "h": 752,
+  "seed": 4
  }
 ]

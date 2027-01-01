@@ -433,6 +433,22 @@ export const plan: ArtPlan = {
         },
       },
     },
+    // With his head, because that lies before the neck here. Painted beside the finished one (see paintings/notes.md).
+    bowing: {
+      bare: true,
+      words:
+        'It is a very large, old, gentle, wingless dragon of the fairy tales, who bows deeply and politely. His chest is low and his forelegs are stretched out ahead, and he presses his long snout down against his chest, so that we see his forehead from above.',
+      details: [
+        'scales from the snout to the tail, deep blue on the back, the sides, the legs and the head, turning into tender green on the throat and the belly',
+        'two long pointed ears, blue outside and pale pink inside',
+        'one row of ochre-yellow pointed plates from the nape over the neck and the back to the end of the tail',
+        'a tail that ends in one yellow spike',
+        'big soft paws, each with three pale claws',
+        'a piece of thick bright red flannel, wound four times round the lower part of the neck, with one short end that hangs over the back',
+      ],
+      face: ['big amber eyes, half shut'],
+      each: 1,
+    },
     george: {
       words:
         'It is St George, a young knight of about twenty-five, slim and polite, with a kind, a little tired face, clean-shaven.',
@@ -496,6 +512,23 @@ export const plan: ArtPlan = {
       moves: { walk: 4 },
       mouths: ['a', 'e'],
       each: 2,
+    },
+    // For the bell rope. The finished Boy and Charlotte go to the painter beside the drawing (see paintings/notes.md).
+    shoulders: {
+      pale: true,
+      words:
+        'It is two children: Charlotte, a lively girl of nine, sits on the shoulders of a boy of ten years, who stands on the ground and holds her by both ankles. Her left fist is high in the air, and her right hand is in his hair.',
+      details: [
+        'her smooth auburn hair with a parting in the middle, and two long auburn plaits, each with one yellow bow at its end',
+        'her broad round cream collar, and her dress of old rose with long sleeves and cream cuffs, that ends at her knees',
+        'her white pinafore with a cream band, her cream stockings and her brown leather shoes',
+        'his thick untidy mop of straw-coloured hair',
+        'his loose smock of dull ochre-brown linen, with long sleeves and cream cuffs, that ends a hand above the knee',
+        'one large patch pocket on the front of his smock, with a dark green book that looks out of it',
+        'his dark olive-grey breeches, grey stockings and warm brown ankle-high leather boots with brown laces',
+      ],
+      face: ['the big green eyes of the girl', 'the freckles and the brown eyes of the boy'],
+      each: 1,
     },
     mother: {
       words:

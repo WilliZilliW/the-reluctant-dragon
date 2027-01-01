@@ -1,3 +1,4 @@
+import type { Line } from '../engine/core/types';
 import { night } from './scenes';
 import {
   another,
@@ -162,11 +163,11 @@ function fallOut(turn: Doing): void {
   shout(turn);
 }
 
-/** The red is there, and cannot be seen. */
+/** The red is there, and cannot be seen. He bows to whoever comes, and does not rear. */
 function chin(turn: Doing): void {
-  turn.set({ trouble: true });
   turn.say('I point at my own neck. St George nods, and lowers his spear, and comes.');
-  turn.cue('charge');
+  turn.set({ trouble: true });
+  turn.cue('gallops past');
   turn.say(
     happens('And gallops past.'),
     george('I can’t *see* it!'),
@@ -176,13 +177,16 @@ function chin(turn: Doing): void {
   );
 }
 
-/** His head is up, and there it is, as red as anything on this hill. */
-function strike(turn: Doing): void {
+/** The people have shouted for him. His head goes up, and there it is, as red as anything on this hill. */
+function strike(turn: Doing, seen: Line): void {
+  turn.set({ trouble: false });
+  turn.cue('head up');
+  turn.say(seen);
   turn.cue('charge');
   turn.cue('strike');
   turn.say(happens('The spear goes in at one fold of the flannel and out at the next, like a needle.'));
   turn.cue('draws back');
-  turn.set({ round: 4, trouble: false });
+  turn.set({ round: 4 });
   turn.cue('falls');
   turn.say(happens('The dragon turns round twice, to get comfortable, and falls down dead.'));
   turn.cue('hats');
@@ -203,6 +207,9 @@ function strike(turn: Doing): void {
   );
   night(turn);
 }
+
+/** With his chin on the flannel, until somebody makes him look up. */
+const bows = at(3, true);
 
 /** The dragon, in all three rounds. */
 const inFight: Hotspot = {
@@ -269,6 +276,23 @@ const people = {
   },
 } satisfies Partial<Hotspot>;
 
+/** What St George is to hit. */
+const red: Omit<Hotspot, 'when' | 'area'> = {
+  id: 'spare place',
+  view: 'downs',
+  variants: ['fight'],
+  on: 'dragon',
+  label: 'red flannel',
+  kind: 'act',
+  click: (turn) => {
+    const { round, trouble } = turn.state.flags;
+    if (round === 2) turn.say(george('Already? They have only just opened the baskets.'));
+    else if (trouble)
+      turn.say('It’s there, under the chin. I can’t lift it. He weighs as much as the church.');
+    else chin(turn);
+  },
+};
+
 export const fight: Hotspot[] = [
   {
     id: 'crowd',
@@ -305,9 +329,11 @@ export const fight: Hotspot[] = [
           mother('With that throat? I should think not!'),
           happens('She stands up.'),
           mother('CHIN UP, DEAR! AND KEEP IT WARM!'),
+        );
+        strike(
+          turn,
           happens('He can’t hear me. He can hear my mother. Everybody can. His head goes up, and up.'),
         );
-        strike(turn);
       } else if (round === 1)
         turn.say(mother('Has he had any breakfast? He looks pale. I mean *both* of them.'));
       else if (round === 2)
@@ -340,11 +366,8 @@ export const fight: Hotspot[] = [
           happens('Nobody breathes. Then somebody at the back thinks it must be allowed.'),
         );
         turn.cue('hurrah');
-        turn.say(
-          everybody('HURRAH FOR THE DRAGON!'),
-          happens('He looks round to see who they mean. Then his head goes up, and up.'),
-        );
-        strike(turn);
+        turn.say(everybody('HURRAH FOR THE DRAGON!'));
+        strike(turn, happens('He looks round to see who they mean. Then his head goes up, and up.'));
       } else if (round === 1)
         turn.say(charlotte('Is that him, in there? Why doesn’t he come? Would *you* come?'));
       else if (round === 2)
@@ -473,7 +496,8 @@ export const fight: Hotspot[] = [
     area: box(-620, -325, 312, 345),
     label: 'the dragon, in the cave',
   },
-  { ...inFight, when: ({ flags }) => flags.round > 1 },
+  { ...inFight, when: (state) => state.flags.round > 1 && !bows(state) },
+  { ...inFight, when: bows, area: OUTLINE.bows },
   {
     id: 'fight george',
     view: 'downs',
@@ -511,24 +535,10 @@ export const fight: Hotspot[] = [
         );
     },
   },
-  {
-    id: 'spare place',
-    view: 'downs',
-    variants: ['fight'],
-    when: ({ flags }) => flags.round > 1,
-    on: 'dragon',
-    // All of it that is round his neck, and the bow.
-    area: box(-286, -540, 264, 204),
-    label: 'red flannel',
-    kind: 'act',
-    click: (turn) => {
-      const { round, trouble } = turn.state.flags;
-      if (round === 2) turn.say(george('Already? They have only just opened the baskets.'));
-      else if (trouble)
-        turn.say('It’s there, under the chin. I can’t lift it. He weighs as much as the church.');
-      else chin(turn);
-    },
-  },
+  // All of it that is round his neck, and the bow.
+  { ...red, when: (state) => state.flags.round > 1 && !bows(state), area: box(-286, -540, 264, 204) },
+  // What looks out between his ear and his back.
+  { ...red, when: bows, area: box(-196, -482, 160, 210) },
 ];
 
 /** The first evening once more: one listens to the other, and there is nobody else. */

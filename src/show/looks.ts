@@ -105,6 +105,17 @@ export function acting(puppet: DrawnPuppet, inRed: boolean): DrawnPuppet {
           [0.8, seen('red-stands')],
           [1, seen('red-stands')],
         ]),
+        // From the bow, as soon as there are cheers.
+        lifts: move(
+          1100,
+          [
+            [0, seen('red-stands', -9)],
+            [0.3, seen('red-stands', -9)],
+            [0.75, seen('red-stands', 8)],
+            [1, seen('red-stands', 4)],
+          ],
+          { stays: true },
+        ),
         // His head comes up from the ground, and then the rest of him.
         rises: move(
           1300,
@@ -135,6 +146,50 @@ export function acting(puppet: DrawnPuppet, inRed: boolean): DrawnPuppet {
     },
   };
 }
+
+/** Whoever is painted in one piece, and breathes, sways or pulls with all of it. The feet stay where they are. */
+const whole = (ms: number, frames: [at: number, turn: number, tall: number][], loop = false): Move => ({
+  ms,
+  ...(loop && { loop }),
+  frames: frames.map(([at, turn, tall]) => [at, { body: { shows: 'rest', turn, tall, wide: 2 - tall } }]),
+});
+const bowing = (puppet: DrawnPuppet): DrawnPuppet => ({
+  ...puppet,
+  moves: {
+    rest: whole(
+      4800,
+      [
+        [0, 0, 1],
+        [0.45, 0, 1.006],
+        [1, 0, 1],
+      ],
+      true,
+    ),
+  },
+});
+/** She says it herself: he is always this wobbly. At every stroke of the bell they go down with the rope. */
+const wobbly = (puppet: DrawnPuppet): DrawnPuppet => ({
+  ...puppet,
+  moves: {
+    rest: whole(
+      2600,
+      [
+        [0, 0, 1],
+        [0.2, 0.7, 1],
+        [0.45, -0.3, 0.998],
+        [0.7, 0.5, 1],
+        [1, 0, 1],
+      ],
+      true,
+    ),
+    pulls: whole(900, [
+      [0, 0, 1],
+      [0.25, 0.4, 0.965],
+      [0.5, 0.2, 0.97],
+      [1, 0, 1],
+    ]),
+  },
+});
 
 /** The lance stays where it has gone in for as long as it is talked about. */
 function striking(knight: DrawnPuppet): DrawnPuppet {
@@ -290,7 +345,7 @@ export const arts: Art<Facts>[] = [
     puppets: () => {
       if (people) return people;
       const all = watercolour.puppets?.() ?? {};
-      const { dragon, knight } = all;
+      const { dragon, knight, bowing: bow, shoulders } = all;
       if (!dragon) return all;
       people = cut.films?.dragon
         ? {
@@ -298,6 +353,8 @@ export const arts: Art<Facts>[] = [
             dragon: acting(dragon, false),
             'dragon in red': acting(dragon, true),
             ...(knight && { knight: striking(knight) }),
+            ...(bow && { bowing: bowing(bow) }),
+            ...(shoulders && { shoulders: wobbly(shoulders) }),
           }
         : all;
       return people;

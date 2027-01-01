@@ -38,6 +38,17 @@ function hats(stage: Show): void {
     .then(flight.over);
 }
 
+/** Up to the dragon, back past his place, and there again. */
+async function gallop(stage: Show): Promise<void> {
+  stage.sound.play('gallop');
+  const { y } = KNIGHT;
+  await stage.glide('knight', { x: 1320, y }, { ms: 500, move: 'run', faces: 'right' });
+  await stage.glide('knight', { x: 900, y }, { ms: 900, move: 'run', faces: 'left' });
+  await stage.glide('knight', KNIGHT, { ms: 400, move: 'run', faces: 'right' });
+  // On the ground again. Until then he has no shadow.
+  stage.figures.place('knight', KNIGHT, 'right');
+}
+
 /** He is as big as a barn. */
 const LARGE: PlayOptions = { rate: 0.65, pan: 0.4 };
 
@@ -76,9 +87,12 @@ export const cues: Record<string, Cue<Facts>> = {
   },
   // His head is at the rope then, and behind St George there is only his neck.
   'horse comes': (stage) => stage.walk('horse', { x: 500, y: 725 }, 'left'),
+  // Away from the wall, so that her farther hand is at the rope.
+  'turns round': async (stage) => stage.figures.place('boy', {}, 'right'),
   bell: async (stage) => {
     stage.describe('DONG');
     for (let i = 0; i < 3 && !stage.skipped; i++) {
+      if (stage.state.flags.up) void stage.move('boy', 'pulls');
       stage.sound.play('bell', { pan: -0.7 });
       stage.camera.shake(9, 500);
       await stage.wait(1150);
@@ -97,16 +111,12 @@ export const cues: Record<string, Cue<Facts>> = {
     await veil(stage, 'rgb(236 234 228)', 2800, true);
   },
   rises: (stage) => stage.move('dragon', 'rises'),
+  'head up': (stage) => stage.move('dragon', 'lifts'),
   charge: async (stage) => {
     void stage.move('dragon', 'rears');
-    stage.sound.play('gallop');
-    const { y } = KNIGHT;
-    await stage.glide('knight', { x: 1320, y }, { ms: 500, move: 'run', faces: 'right' });
-    await stage.glide('knight', { x: 900, y }, { ms: 900, move: 'run', faces: 'left' });
-    await stage.glide('knight', KNIGHT, { ms: 400, move: 'run', faces: 'right' });
-    // On the ground again. Until then he has no shadow.
-    stage.figures.place('knight', KNIGHT, 'right');
+    await gallop(stage);
   },
+  'gallops past': (stage) => gallop(stage),
   strike: async (stage) => {
     await stage.glide('knight', { x: 1450, y: KNIGHT.y }, { ms: 600, move: 'run', faces: 'right' });
     stage.camera.shake(14, 500);

@@ -31,7 +31,14 @@ describe('the game', () => {
   });
 
   it('has everybody and everything on the stage that the story asks for', () => {
-    expect(missingOnStage(game, presentation, all)).toEqual([]);
+    // Charlotte is on the shoulders of the Boy only while something happens, and nobody can click then.
+    const ringing = [...all.visited].filter(
+      ({ view, flags }) => view === 'village' && flags.niece && !flags.bell,
+    );
+    const up = ringing.map((state) => ({ ...state, flags: { ...state.flags, up: true } }));
+    expect(up.length).toBeGreaterThan(0);
+    const visited = [...all.visited, ...up];
+    expect(missingOnStage(game, presentation, { ...all, visited })).toEqual([]);
   });
 
   it('stands still when the mouse moves', () => {

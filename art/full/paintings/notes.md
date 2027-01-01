@@ -142,12 +142,27 @@ Each of them began with a page on which they are seen from all sides, eight vers
 | `film-dragon-1` | stands, with the flannel | 9 | 8 |
 | `film-dragon-2` | rears up, with the flannel | 9 | 8 |
 | `film-dragon-3` | asleep with his head on the ground | 10 | 8 |
+| `film-bowing-look` | the dragon bows, with his chin on the flannel. See "Two that were painted elsewhere" | 3 | 3 |
+| `film-shoulders-look` | Charlotte on the shoulders of the Boy, with the end of the bell rope | 4, her face 1 | 6, her face of 2 |
 | `film-dragon-face-…` | `a` 4, `e` 4, blink 4, glad 4, 4, 4, 4, hungry 8, 4, 4, 4, afraid 6, 4, 6, 6, sad 6, 4, 4, 6 | | 4, hungry of 8 |
 
 Whoever only stands in the game, as the Father does, has no other positions than those on the first page. Of a feeling the seeds are told in this order: the mouth shut, `a`, `e` if there is one, and the eyes shut.
 
+### Two that were painted elsewhere
+
+`film-bowing-look` and `film-shoulders-look` were painted later, on another computer: the same model and settings, but with the program diffusers (Apache-2.0) in bfloat16. Each is a figure of its own in the plan. The pages were laid out by hand, and not by `npm run art -- sources`. The words and the seeds are in `elsewhere.json`.
+
+- **The bow** is not a position of the dragon, because all of those have the same calm head laid on the neck, and here the head is before the neck and bent down. So he is painted whole, with his head. On the page the finished standing dragon stood on the left and the drawing on the right, 2000 x 656.
+- The words of the first two versions said that the blue turns into green, and he had green patches on his sides. Told that he is one even blue and only the belly is green, he had none.
+- The nearer ear hangs over the flannel in the drawing. In the first version it was a small folded one, until the words told that it is as long as the other one and hangs like the ear of a hound.
+- The painter's blue, red and green were a little off. Skin, belly, flannel, plates and ears were moved to the colours that the finished standing dragon has, each by itself, and a painted shadow was taken away. `film-bowing-look` is the picture after that, laid where the drawing is.
+- **Charlotte on the Boy's shoulders** are one figure, painted together: who sits on whom, and who holds what, is right only in one picture. The finished Boy stood on the left, the drawing in the middle and the finished Charlotte on the right, 1024 x 1024.
+- In all six something of the one went over to the other: green eyes for both, brown eyes for both, freckles for both, fair hair for both. More words only moved the mistake. The fourth had the right limbs, clothes and bow, and the right eyes and freckles for him. So only her face was painted once more, alone and large, with her finished head beside it, and laid back into the picture. His hair was too red, and got the colour that it has on the finished Boy. The dress, the smock, the breeches, the stockings and the shoes were moved a little in the same way.
+
 Still wrong:
 
+- The dragon who bows: a strip of the flannel is still seen between his ear and his back, and a thin one before his cheek. He is a figure of his own, so he has no face that speaks or shuts its eyes.
+- Charlotte on the Boy's shoulders: one of her two bows is hidden behind his head, and the other one is a yellow knot without loops. Her dress has a waist above the band of the pinafore, which nobody sees when she stands, and his hair is smoother than on all other paintings. They have no faces that speak either.
 - The dragon: the third claw of the near paw is thin, and the far paw shows only one. His scales come in patches, and standing he is a little lighter and smoother than lying down. The haunch is round as an egg. When he is afraid or sad the white tooth is not seen, and glad looks much like calm.
 - The dragon asleep: behind the corner of his jaw a small piece of the jaw of the painted position is seen. Only enlarged.
 - The Father: a sleek head, a long moustache that is thinner when he speaks, shiny boots, and the farther eye is pale.

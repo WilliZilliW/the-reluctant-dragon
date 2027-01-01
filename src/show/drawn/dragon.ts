@@ -56,7 +56,13 @@ interface Pose {
   tail: Ring[];
   trunk: Ring[];
   neck: Ring[];
-  head: { at: Vec; down: number };
+  /** `ears`: where the tips of the farther and the nearer one are, if they do not lie back over the neck. */
+  head: {
+    at: Vec;
+    down: number;
+    ears?: Pair<Vec> /** So far from the middle of it there are no plates. */;
+    bare?: number;
+  };
   fore: Pair<Limb>;
   hind: Pair<Limb>;
   now?: Feeling;
@@ -121,6 +127,33 @@ const STANDS: Pose = {
     joint: [s * 16, 34, -44],
     foot: [s * 16, 5.4, -50 + s * 7],
   })),
+};
+/** He bows as one bows at court: the chest goes down, and the chin lies on it, and on the flannel. */
+const BOWS: Pose = {
+  ...STANDS,
+  trunk: [
+    [60, -60, 22],
+    [56, -20, 26],
+    [48, 24, 26],
+  ],
+  // The neck comes a little towards us, so that the head is before the flannel and not beside it. The nearer ear hangs over
+  // what would still be seen of it.
+  neck: [
+    [61, 41, 22],
+    [78, 50, 18, 6],
+    [86, 58, 15, 13],
+    [81, 66, 13, 19],
+  ],
+  head: {
+    at: [20, 76, 70],
+    down: 110,
+    bare: 27,
+    ears: [
+      [-17, 23, -37],
+      [22, -24, 24],
+    ],
+  },
+  fore: pair((s) => ({ top: [s * 13, 40, 32], joint: [s * 19, 10, 24], foot: [s * 17, 5.4, 65 + s * 9] })),
 };
 /** The front of the body goes up round the hips. */
 const HIPS: Vec = [0, 46, -58];
@@ -315,6 +348,8 @@ function dragon(lies: Pose, { scarf = true, turned = 70 } = {}, feels: Feeling =
       let foot = plus(between(a, b, t), up, r * 0.8);
       while (smooth(...foot) < -1) foot = plus(foot, up, 0.5);
       if (last && long(minus(foot, last)) < size * 1.2) continue;
+      // Between the ears they look like horns.
+      if (long(minus(foot, pose.head.at)) < (pose.head.bare ?? 0)) continue;
       const back = unit(minus(a, b));
       // Where the neck rises out of the back there is no room for one.
       if (smooth(...plus(plus(foot, up, size), back, size * 0.42)) < size * 0.6) continue;
@@ -459,7 +494,7 @@ function dragon(lies: Pose, { scarf = true, turned = 70 } = {}, feels: Feeling =
   // Each ear is a leaf that is hollow to its own side and a little to the front. The farther one is turned to us, so that its pink is seen too.
   const ears = [-1, 1].map((s): { solid: Solid; frame: Frame } => {
     const root: Vec = [s * 8, 9, -4];
-    const tip: Vec = [s * 17, 23, -37];
+    const tip: Vec = pose.head.ears?.[s === aside ? 1 : 0] ?? [s * 17, 23, -37];
     const way = unit(minus(tip, root));
     const outside = unit(
       cross(way, s === aside * -1 ? unit([-s * 0.75, 0.1, 0.6]) : unit([s * 0.85, 0.05, 0.5])),
@@ -605,3 +640,12 @@ export const dragonDoll = () =>
       'red-sleeps': { ...held, shows: ['red-sleeps'] },
     },
   });
+
+/**
+ * The bow, which is a figure of its own. In every other position his head is the same painting, turned round the joint of the
+ * neck. Here it is seen from above, and lies before the neck, so it is painted together with the rest of him.
+ */
+export const bowingDoll = () => {
+  const { speaks: _, feels: __, ...whole } = same;
+  return beastFigure({ ...whole, positions: { rest: of(BOWS) } });
+};

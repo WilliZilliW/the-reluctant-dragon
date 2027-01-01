@@ -5,7 +5,7 @@ import { riding } from '../engine/core/ride';
 import type { Cast } from '../engine/view/figures';
 import type { Colours } from '../engine/view/plain';
 import type { Facts, State } from '../game/state';
-import { dragonBody, dragonInRed } from './dragon-body';
+import { dragonBody, dragonBowing, dragonInRed } from './dragon-body';
 
 /** Who is where, and how they are built. */
 
@@ -21,6 +21,9 @@ export const bodies: Record<string, Body> = {
   dragon: dragonBody,
   'dragon in red': dragonInRed,
   horse: beast(HORSE),
+  // The bow of the dragon, and Charlotte on the shoulders of the Boy: see `drawn/`. Nobody is built like that.
+  bowing: dragonBowing,
+  shoulders: person({ tall: 352, heads: 5.4 }),
   knight: riding(person({ tall: 330, heads: 5.9 }), beast(HORSE)),
   // The badger, in the lace curtain.
   princess: beast({ ...BEASTS.pig, tall: 92, tail: 0.3 }),
@@ -37,6 +40,8 @@ export const colours: Record<string, Partial<Colours>> = {
   charlotte: { skin: '#edc3a0', coat: '#c98a94', hair: '#a5522c' },
   dragon: { coat: '#3f86a8' },
   'dragon in red': { coat: '#3f86a8' },
+  bowing: { coat: '#3f86a8' },
+  shoulders: { skin: '#e8c39a', coat: '#7d8a4a', legs: '#6b5138', hair: '#a5522c' },
   horse: { coat: '#e6e1d6' },
   knight: {
     coat: '#e6e1d6',
@@ -131,7 +136,9 @@ function inFight(flags: Facts): Cast {
       y: 750,
       scale: 0.9,
       foot: 735,
-      move: round === 4 ? 'sleeps' : low ? 'low' : 'stands',
+      ...(round === 3 && trouble
+        ? { puppet: 'bowing' }
+        : { move: round === 4 ? 'sleeps' : low ? 'low' : 'stands' }),
     });
   const behind = { scale: 0.8, foot: 674 };
   return low
@@ -216,15 +223,25 @@ function inStreet({ flags }: State, from?: string): Cast[] {
     ];
   const early = flags.part === 2;
   return [
-    boy({ x: from === 'downs' ? 1700 : 230, y: 758, faces: from === 'downs' ? 'left' : 'right' }),
+    boy({
+      x: from === 'downs' ? 1700 : 230,
+      y: 758,
+      faces: from === 'downs' ? 'left' : 'right',
+      // The two of them are one picture, where he stands.
+      ...(flags.up && { puppet: 'shoulders', faces: 'right' }),
+    }),
     innkeeper({ x: 945, y: 715, faces: 'left' }),
-    // Behind the half-door for as long as she has been eaten.
-    !flags.niece
-      ? charlotte({ x: 1580, y: 512, scale: 0.75, foot: 600, faces: 'left' })
-      : early
-        ? // Between the bell rope and St George, so that she hides neither of them nor the Boy.
-          charlotte({ x: 385, y: 748, faces: 'right', walks: true })
-        : charlotte({ x: 1230, y: 704, faces: 'left', walks: true }),
+    ...(flags.up
+      ? []
+      : [
+          // Behind the half-door for as long as she has been eaten.
+          !flags.niece
+            ? charlotte({ x: 1580, y: 512, scale: 0.75, foot: 600, faces: 'left' })
+            : early
+              ? // Between the bell rope and St George, so that she hides neither of them nor the Boy.
+                charlotte({ x: 385, y: 748, faces: 'right', walks: true })
+              : charlotte({ x: 1230, y: 704, faces: 'left', walks: true }),
+        ]),
     ...hens(flags),
     ...(early
       ? [

@@ -50,6 +50,8 @@ export type Facts = {
   trouble: boolean;
   /** He has come out of the cave, and his head is still near the ground. Only while the smoke rolls down the hill. */
   low: boolean;
+  /** Charlotte sits on the shoulders of the Boy. Only while she rings the bell. */
+  up: boolean;
   /** Late at night in the street: he sleeps, one eye is open, his head is up, all of him is up. */
   sleep: 'deep' | 'one eye' | 'awake' | 'up';
 };
@@ -73,6 +75,7 @@ export const start = {
     round: 0,
     trouble: false,
     low: false,
+    up: false,
     sleep: 'deep',
   } satisfies Facts as Facts,
 };
@@ -92,8 +95,8 @@ export const box = (x: number, y: number, w: number, h: number): Area => ({ x, y
 export const body = (w: number, h: number): Area => ({ x: -w / 2, y: -h, w, h: h + 10 });
 
 /**
- * The outlines of the dragon as he is painted, lying with his head up, standing, and with his head on the ground, and of
- * St George on his horse. Measured like `body`. A test tells when a painting no longer lies inside.
+ * The outlines of the dragon as he is painted, lying with his head up, bowing, standing, and with his head on the ground,
+ * and of St George on his horse. Measured like `body`. A test tells when a painting no longer lies inside.
  */
 export const OUTLINE = {
   lies: {
@@ -124,6 +127,43 @@ export const OUTLINE = {
       [-300, -350],
       [-340, -388],
       [-410, -384],
+    ],
+  },
+  bows: {
+    points: [
+      [-492, -532],
+      [-352, -484],
+      [-345, -556],
+      [-270, -570],
+      [-180, -566],
+      [-70, -508],
+      [28, -500],
+      [146, -520],
+      [290, -510],
+      [396, -474],
+      [490, -378],
+      [640, -204],
+      [910, -88],
+      [922, -43],
+      [645, -40],
+      [328, -188],
+      [306, -157],
+      [356, -47],
+      [285, 12],
+      [81, -10],
+      [125, -85],
+      [112, -138],
+      [-25, -103],
+      [-16, -31],
+      [-52, 12],
+      [-454, 10],
+      [-466, -34],
+      [-404, -72],
+      [-235, -112],
+      [-235, -165],
+      [-302, -192],
+      [-368, -345],
+      [-450, -408],
     ],
   },
   stands: {

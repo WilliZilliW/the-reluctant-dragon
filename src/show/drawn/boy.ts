@@ -17,8 +17,9 @@ import { dollFigure } from '../../engine/view/doll';
  * the crown, freckles, a smock with a broad round collar, one pocket on his right hip with a green book in it, dark
  * breeches, grey stockings, brown boots. Nothing of his is red: that is kept for the flannel.
  */
-const [LINEN, CREAM, SKIN, SEAM] = ['#c4a165', '#f3ecd6', '#f1cdb2', '#9c7c48'];
-const boy: DollOf = {
+const [LINEN, CREAM, SEAM] = ['#c4a165', '#f3ecd6', '#9c7c48'];
+export const SKIN = '#f1cdb2';
+export const boy: DollOf = {
   build: CHILD,
   dressed: (bones, now) => {
     const worn = smock(bones, { colour: LINEN, placket: SEAM, buttons: '#6e502c' });

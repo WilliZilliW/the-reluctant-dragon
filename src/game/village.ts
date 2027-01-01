@@ -102,8 +102,10 @@ export const village: Hotspot[] = [
       else if (niece) {
         turn.say(
           charlotte('Is that where it’s tied up? Stand still. No, stiller. Are you always this wobbly?'),
-          happens('She climbs on my shoulders.'),
         );
+        turn.cue('turns round');
+        turn.set({ up: true });
+        turn.say(happens('She climbs on my shoulders.'));
         ring(turn);
       } else
         turn.vary('rope', [
@@ -402,7 +404,7 @@ export const village: Hotspot[] = [
   // Beside St George, and the next day before the inn.
   {
     ...niece,
-    when: ({ flags }) => flags.niece && flags.part === 2,
+    when: ({ flags }) => flags.niece && flags.part === 2 && !flags.up,
     stand: { x: 250, y: 752, face: 'right' },
   },
   {
@@ -448,6 +450,7 @@ function ring(turn: Doing): void {
     happens('It rings four times more. Then you can hear the innkeeper again, but he’s stopped.'),
     george('One bell. In very good health.'),
   );
+  turn.set({ up: false });
   struck(turn);
 }
 

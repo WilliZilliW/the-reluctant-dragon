@@ -188,3 +188,8 @@ export const dragonInRed: Body = {
     ]),
   ),
 };
+/** With his chin on his chest, and on the flannel. */
+export const dragonBowing: Body = {
+  ...plain,
+  moves: { ...plain.moves, rest: held('stands', 0, { ...red, neck: { turn: 40 }, head: { turn: 50 } }) },
+};
