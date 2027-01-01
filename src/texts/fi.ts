@@ -1407,8 +1407,8 @@ export const texts: Texts = {
   // Dragon:
   '…and I am up to here in clover.': '…ja minä leukaa myöten apilassa.',
   // Nobody with a name, or the hero:
-  'With every line he comes a little further out. By the moon he’s standing in front of the cave.':
-    'Joka säkeellä hän tulee vähän pidemmälle. Kuun kohdalla hän seisoo jo luolan edessä.',
+  'With every line he comes a little further out. By the moon he’s got his chin on the grass.':
+    'Joka säkeellä hän tulee vähän pidemmälle. Kuun kohdalla hänellä on jo leuka nurmikolla.',
   // Dragon:
   'It is only that the straw… the straw does ti… does tick…': 'Mutta kun nämä oljet… nämä ku… nämä kutit…',
   // Nobody with a name, or the hero:

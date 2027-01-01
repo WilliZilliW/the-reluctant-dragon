@@ -10,6 +10,7 @@ import {
   george,
   type Hotspot,
   happens,
+  OUTLINE,
   type State,
   type Talk,
 } from './state';
@@ -39,29 +40,6 @@ const says =
   (turn) =>
     turn.vary(`downs ${all[0]}`, all);
 
-/** The outline of him as he lies there, measured from the middle of him at his full size. */
-const HIM: [number, number][] = [
-  [-516, -462],
-  [-505, -375],
-  [-342, -375],
-  [-310, -207],
-  [-315, -87],
-  [-391, -5],
-  [-65, 16],
-  [185, 38],
-  [380, 43],
-  [560, 22],
-  [571, -250],
-  [446, -272],
-  [380, -228],
-  [272, -272],
-  [-65, -272],
-  [-207, -457],
-  [-179, -609],
-  [-283, -641],
-  [-391, -560],
-];
-
 /** The hill in the first three parts: the dragon, the view, and later St George. */
 export const downs: Hotspot[] = [
   {
@@ -75,12 +53,11 @@ export const downs: Hotspot[] = [
         [1880, 40],
         [1880, 240],
         [1560, 240],
-        [1310, 300],
-        [1250, 290],
-        [1235, 160],
-        [1130, 150],
-        [1020, 225],
-        [900, 290],
+        [1325, 300],
+        [1325, 140],
+        [1175, 130],
+        [1085, 172],
+        [950, 298],
         [250, 290],
       ],
     },
@@ -165,7 +142,24 @@ export const downs: Hotspot[] = [
     id: 'stone',
     view: 'downs',
     when: early,
-    area: box(560, 570, 275, 145),
+    // With room for the Princess on it. The horse that grazes behind it keeps his nose.
+    area: {
+      points: [
+        [557, 610],
+        [580, 582],
+        [638, 570],
+        [638, 502],
+        [722, 502],
+        [738, 560],
+        [765, 570],
+        [835, 580],
+        [850, 610],
+        [846, 690],
+        [800, 714],
+        [690, 728],
+        [565, 706],
+      ],
+    },
     stand: { x: 700, y: 750, face: 'back' },
     label: ({ flags }) => (flags.princess ? 'the Princess' : 'big flat stone'),
     kind: 'look',
@@ -248,9 +242,9 @@ export const downs: Hotspot[] = [
       else if (heap === 'ready')
         turn.say('Dry below and wet on top. One spark, and nobody up here will see their own feet.');
       else {
-        turn.set({ heap: 'bare' });
         turn.say('Shall we try it?', dragon('Stand back a little. Not that it matters.'));
         turn.cue('flash');
+        turn.set({ heap: 'bare' });
         turn.say(
           happens('It burns beautifully. It’s all over before I can say so.'),
           george('Very pretty. Was there meant to be any smoke?'),
@@ -278,7 +272,7 @@ export const downs: Hotspot[] = [
     view: 'downs',
     when: during(3),
     on: 'horse',
-    area: box(-230, -360, 430, 370),
+    area: box(-198, -308, 344, 318),
     stand: { x: 640, y: 750, face: 'back' },
     label: 'St George’s horse',
     kind: 'look',
@@ -293,7 +287,7 @@ export const downs: Hotspot[] = [
     view: 'downs',
     when: early,
     on: 'dragon',
-    area: { points: HIM },
+    area: OUTLINE.lies,
     // Not nearer: when he bows his head, his snout comes down as far as 840.
     stand: { x: 745, y: 750, face: 'right' },
     label: 'the dragon',
@@ -365,7 +359,7 @@ export const downs: Hotspot[] = [
     view: 'downs',
     when: during(3),
     on: 'george',
-    area: body(180, 380),
+    area: body(130, 384),
     label: 'St George',
     kind: 'act',
     person: true,
@@ -452,34 +446,34 @@ function zones(): Hotspot[] {
     click,
   });
   return [
-    zone('nose', 'his nose', box(-527, -478, 141, 120), [878, 750], (turn) => {
+    zone('nose', 'his nose', box(-440, -492, 150, 122), [878, 750], (turn) => {
       turn.cue('sneeze');
       turn.say(
         happens('He sneezes. Something small and hot goes past my ear.'),
         dragon('I beg your pardon! That is how it is done, you know. It comes of being tickled.'),
       );
     }),
-    zone('foreleg', 'behind his foreleg', box(-87, -120, 130, 125), [1240, 806], (turn) => {
+    zone('foreleg', 'behind his foreleg', box(-65, -135, 126, 140), [1240, 806], (turn) => {
       turn.cue('giggles');
       turn.say(
         dragon('…so that a rook, properly *speahahahaha!*'),
         happens('He giggles, and the hill giggles with him. Down in the vale somebody takes in the washing.'),
       );
     }),
-    zone('belly', 'his belly', box(54, -120, 130, 125), [1420, 806], (turn) => {
+    zone('belly', 'his belly', box(65, -180, 140, 185), [1420, 806], (turn) => {
       turn.cue('giggles');
       turn.say(
         happens('He stops in the middle of a word, rolls over on his back, and we have to wait for him.'),
         dragon('Not there. *Please* not there. Where was I? Rooks.'),
       );
     }),
-    zone('tail', 'his tail', box(402, -250, 174, 283), [1660, 806], (turn) =>
+    zone('tail', 'his tail', box(440, -316, 155, 322), [1660, 806], (turn) =>
       turn.say(
         happens('The tail gets up and goes and lies down somewhere else.'),
         dragon('Did you startle it? It lives such a long way off. It hears so little.'),
       ),
     ),
-    zone('neck', 'the folds of his neck', box(-293, -272, 196, 152), [1080, 806], (turn) => {
+    zone('neck', 'the folds of his neck', box(-293, -345, 192, 225), [1080, 806], (turn) => {
       turn.set({ place: true });
       turn.say(
         dragon(

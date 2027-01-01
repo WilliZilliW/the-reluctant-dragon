@@ -160,6 +160,10 @@ const POSITIONS: Record<string, Move> = {
   peeps: held('sleeps', 0, { eyes: { shows: 'open' } }),
   // The same with one eye open, when somebody has said a wrong word.
   'one eye': held('sleeps', 0, { eyes: { shows: 'wink' } }),
+  // The same in the fight: so many people, and then only one of them.
+  trembles: held('sleeps', 0, { eyes: { shows: 'open' } }),
+  low: held('sleeps', 0, { eyes: { shows: 'open' } }),
+  rises: held('rest', 0),
 };
 const red: Pose = { [FLANNEL]: { shows: 'on' } };
 /** The same with the flannel round his neck. */

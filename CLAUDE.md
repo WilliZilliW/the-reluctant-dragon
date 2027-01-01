@@ -52,6 +52,7 @@ By the maker:
 - 31 December 2026, during stage 10: **the Boy can walk about freely**, as in Monkey Island, without anything having to be done there. The floor reaches down to the buttons in every place (`src/show/presentation.ts`).
 - 31 December 2026, during stage 10: **the picture does not move with the mouse.** It was tiring (`lean` in `src/show/looks.ts`).
 - 31 December 2026, during stage 10: **a text waits for a click.** It goes on by itself only if the player turns that on in the settings. That is so in the engine from v0.12.0 on.
+- 1 January 2027: **this game worked really well as a point-and-click adventure for children.**
 
 What Claude has chosen stands in the plan under "Chosen by Claude", and the maker can turn any of it down.
 

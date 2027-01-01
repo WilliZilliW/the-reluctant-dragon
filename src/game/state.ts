@@ -48,6 +48,8 @@ export type Facts = {
   round: 0 | 1 | 2 | 3 | 4;
   /** Something has gone wrong in this round, and has to be mended. */
   trouble: boolean;
+  /** He has come out of the cave, and his head is still near the ground. Only while the smoke rolls down the hill. */
+  low: boolean;
   /** Late at night in the street: he sleeps, one eye is open, his head is up, all of him is up. */
   sleep: 'deep' | 'one eye' | 'awake' | 'up';
 };
@@ -70,6 +72,7 @@ export const start = {
     princess: false,
     round: 0,
     trouble: false,
+    low: false,
     sleep: 'deep',
   } satisfies Facts as Facts,
 };
@@ -87,6 +90,129 @@ export const box = (x: number, y: number, w: number, h: number): Area => ({ x, y
 
 /** A place that follows somebody. Measured from their feet, at their full size. */
 export const body = (w: number, h: number): Area => ({ x: -w / 2, y: -h, w, h: h + 10 });
+
+/**
+ * The outlines of the dragon as he is painted, lying with his head up, standing, and with his head on the ground, and of
+ * St George on his horse. Measured like `body`. A test tells when a painting no longer lies inside.
+ */
+export const OUTLINE = {
+  lies: {
+    points: [
+      [-436, -466],
+      [-290, -610],
+      [-205, -650],
+      [-175, -628],
+      [-80, -645],
+      [-74, -625],
+      [-170, -505],
+      [-110, -400],
+      [-90, -340],
+      [-45, -318],
+      [200, -320],
+      [350, -276],
+      [460, -300],
+      [550, -314],
+      [612, -294],
+      [645, -257],
+      [662, -175],
+      [605, -72],
+      [490, 5],
+      [145, 23],
+      [-315, 23],
+      [-430, 2],
+      [-285, -120],
+      [-300, -350],
+      [-340, -388],
+      [-410, -384],
+    ],
+  },
+  stands: {
+    points: [
+      [-410, -647],
+      [-259, -796],
+      [-178, -835],
+      [-149, -812],
+      [-52, -828],
+      [-48, -810],
+      [-150, -690],
+      [-108, -610],
+      [-95, -560],
+      [-28, -540],
+      [20, -505],
+      [140, -505],
+      [330, -442],
+      [640, -130],
+      [847, -57],
+      [756, -23],
+      [535, -58],
+      [303, -173],
+      [300, -59],
+      [263, 8],
+      [68, 8],
+      [68, -160],
+      [-3, -130],
+      [-45, 8],
+      [-150, 13],
+      [-260, -4],
+      [-180, -87],
+      [-174, -159],
+      [-268, -286],
+      [-285, -404],
+      [-276, -534],
+      [-311, -572],
+      [-382, -568],
+    ],
+  },
+  sleeps: {
+    points: [
+      [-597, -77],
+      [-438, -198],
+      [-354, -230],
+      [-312, -296],
+      [-228, -304],
+      [-166, -328],
+      [-49, -338],
+      [106, -335],
+      [216, -315],
+      [339, -280],
+      [452, -308],
+      [557, -319],
+      [611, -297],
+      [654, -242],
+      [663, -182],
+      [633, -107],
+      [571, -41],
+      [499, 2],
+      [127, 20],
+      [-259, 28],
+      [-400, 10],
+      [-562, 21],
+      [-594, -4],
+    ],
+  },
+  rides: {
+    points: [
+      [-68, -660],
+      [-52, -660],
+      [-22, -530],
+      [26, -480],
+      [52, -400],
+      [90, -365],
+      [139, -396],
+      [182, -388],
+      [192, -262],
+      [110, -171],
+      [104, 8],
+      [-114, 8],
+      [-153, -103],
+      [-147, -251],
+      [-62, -340],
+      [-62, -400],
+      [-66, -556],
+      [-94, -590],
+    ],
+  },
+} satisfies Record<string, Area>;
 
 /** Who says something. The Boy says what nobody else does. */
 const says =

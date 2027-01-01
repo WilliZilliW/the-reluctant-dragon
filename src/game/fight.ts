@@ -7,11 +7,13 @@ import {
   type Doing,
   dragon,
   everybody,
+  type Facts,
   george,
   type Hotspot,
   happens,
   keeper,
   mother,
+  OUTLINE,
   type State,
   type Talk,
   voice,
@@ -82,26 +84,27 @@ function shout(turn: Doing): void {
 
 /** The Boy gives the sign, and the dragon sees how many people there are. */
 function begin(turn: Doing): void {
-  turn.set({ trouble: true });
-  turn.cue('hides');
+  turn.say('Now!');
+  turn.cue('peers');
   turn.say(
-    'Now!',
     happens(
       'No spark. A nose and one eye come out of the cave. The eye goes from one end of the crowd to the other.',
     ),
     dragon('There are so *many* of them.', { mood: 'afraid' }),
-    happens('The nose goes in again.'),
   );
+  turn.cue('hides');
+  turn.set({ trouble: true });
+  turn.say(happens('The nose goes in again.'));
 }
 
-/** He has looked at the Boy and at nobody else. */
+/** He has looked at the Boy and at nobody else. Everything changes while the smoke hides it, and then his head goes up. */
 function smoke(turn: Doing): void {
-  turn.set({ round: 2, trouble: false });
   turn.say(
     dragon('It is only that the straw… the straw does ti… does tick…'),
     happens('He sneezes. There’s a spark in it, and it falls just where it should.'),
   );
   turn.cue('smoke');
+  turn.set({ round: 2, trouble: false });
   turn.say(
     happens('White smoke rolls down the hill, over the rugs, the baskets and the parson.'),
     dragon('I BEG YOUR PARDON!'),
@@ -109,10 +112,10 @@ function smoke(turn: Doing): void {
   turn.cue('roar');
   turn.say('In all that smoke, it sounds very like a roar.');
   turn.cue('ooh');
-  turn.say(
-    everybody('OOOH!'),
-    happens('At that his head goes up, and up. I never knew he had so much neck.'),
-  );
+  turn.say(everybody('OOOH!'));
+  turn.cue('rises');
+  turn.set({ low: false });
+  turn.say(happens('At that his head goes up, and up. I never knew he had so much neck.'));
   turn.cue('charge');
   turn.say(
     happens('St George gallops past, shouting. The dragon rears up. Somebody drops a pie.'),
@@ -123,11 +126,13 @@ function smoke(turn: Doing): void {
 
 /** Everybody sees the Princess. She smells the pies. */
 function unveil(turn: Doing): void {
-  turn.set({ trouble: true });
   turn.say(
     'Oh, look! The poor Princess!',
     happens('Everybody turns round. My mother gets out her handkerchief.'),
     keeper('So *that’s* what he’s after!'),
+  );
+  turn.set({ trouble: true });
+  turn.say(
     happens('Then the Princess smells the pies. She climbs down, and walks off towards them on all fours.'),
     voice('What’s the matter with her?'),
     charlotte('She’s fainting!'),
@@ -176,10 +181,12 @@ function strike(turn: Doing): void {
   turn.cue('charge');
   turn.cue('strike');
   turn.say(happens('The spear goes in at one fold of the flannel and out at the next, like a needle.'));
+  turn.cue('draws back');
   turn.set({ round: 4, trouble: false });
   turn.cue('falls');
+  turn.say(happens('The dragon turns round twice, to get comfortable, and falls down dead.'));
+  turn.cue('hats');
   turn.say(
-    happens('The dragon turns round twice, to get comfortable, and falls down dead.'),
     everybody('OH!'),
     mother('That’s my good *petticoat!*'),
     happens('They can hear her in all three parishes.'),
@@ -203,7 +210,7 @@ const inFight: Hotspot = {
   view: 'downs',
   variants: ['fight'],
   on: 'dragon',
-  area: box(-500, -640, 610, 650),
+  area: OUTLINE.stands,
   label: 'the dragon',
   kind: 'act',
   person: true,
@@ -248,28 +255,45 @@ const inFight: Hotspot = {
   },
 };
 
+/** In the second round and at the end they are on their feet. */
+const standing = ({ round }: Facts): boolean => round === 2 || round === 4;
+const people = {
+  label: 'everybody',
+  kind: 'act',
+  click: shout,
+  verbs: {
+    look: (turn) =>
+      turn.say(
+        'Three parishes, on rugs. The parson’s brought field glasses. My father’s sheep have got the second row.',
+      ),
+  },
+} satisfies Partial<Hotspot>;
+
 export const fight: Hotspot[] = [
   {
     id: 'crowd',
     view: 'downs',
     variants: ['fight'],
-    area: box(0, 570, 250, 400),
-    label: 'everybody',
-    kind: 'act',
-    click: shout,
-    verbs: {
-      look: (turn) =>
-        turn.say(
-          'Three parishes, on rugs. The parson’s brought field glasses. My father’s sheep have got the second row.',
-        ),
-    },
+    area: box(0, 552, 264, 448),
+    when: ({ flags }) => !standing(flags),
+    ...people,
   },
+  {
+    id: 'crowd',
+    view: 'downs',
+    variants: ['fight'],
+    area: box(0, 400, 290, 600),
+    when: ({ flags }) => standing(flags),
+    ...people,
+  },
+  // The children, and the sheep of the second row.
+  { id: 'second row', view: 'downs', variants: ['fight'], area: box(264, 776, 506, 224), ...people },
   {
     id: 'fight mother',
     view: 'downs',
     variants: ['fight'],
     on: 'mother',
-    area: body(180, 350),
+    area: body(130, 360),
     label: 'Mother',
     kind: 'act',
     person: true,
@@ -302,7 +326,7 @@ export const fight: Hotspot[] = [
     view: 'downs',
     variants: ['fight'],
     on: 'charlotte',
-    area: body(150, 270),
+    area: body(116, 274),
     label: 'Charlotte',
     kind: 'act',
     person: true,
@@ -342,7 +366,7 @@ export const fight: Hotspot[] = [
     view: 'downs',
     variants: ['fight'],
     on: 'keeper',
-    area: body(190, 340),
+    area: body(150, 336),
     label: 'the innkeeper and his pies',
     kind: 'act',
     person: true,
@@ -366,7 +390,22 @@ export const fight: Hotspot[] = [
     id: 'captive',
     view: 'downs',
     variants: ['fight'],
-    area: box(560, 560, 275, 155),
+    area: {
+      points: [
+        [557, 610],
+        [580, 582],
+        [638, 570],
+        [638, 502],
+        [765, 502],
+        [770, 575],
+        [835, 580],
+        [850, 610],
+        [846, 690],
+        [800, 714],
+        [690, 728],
+        [565, 706],
+      ],
+    },
     label: ({ flags }) => (flags.round === 2 && flags.trouble ? 'the stone' : 'the Princess on the stone'),
     kind: 'act',
     click: (turn) => {
@@ -393,7 +432,7 @@ export const fight: Hotspot[] = [
     variants: ['fight'],
     when: at(2, true),
     on: 'princess',
-    area: box(-140, -110, 280, 120),
+    area: box(-96, -106, 180, 116),
     label: 'the Princess, on all fours',
     kind: 'act',
     click: (turn) =>
@@ -431,7 +470,7 @@ export const fight: Hotspot[] = [
     ...inFight,
     id: 'dragon in the cave',
     when: at(1),
-    area: box(-740, -230, 500, 250),
+    area: box(-620, -325, 312, 345),
     label: 'the dragon, in the cave',
   },
   { ...inFight, when: ({ flags }) => flags.round > 1 },
@@ -440,7 +479,7 @@ export const fight: Hotspot[] = [
     view: 'downs',
     variants: ['fight'],
     on: 'knight',
-    area: box(-240, -480, 460, 490),
+    area: OUTLINE.rides,
     label: 'St George',
     kind: 'act',
     person: true,
@@ -478,7 +517,8 @@ export const fight: Hotspot[] = [
     variants: ['fight'],
     when: ({ flags }) => flags.round > 1,
     on: 'dragon',
-    area: box(-290, -400, 150, 140),
+    // All of it that is round his neck, and the bow.
+    area: box(-286, -540, 264, 204),
     label: 'red flannel',
     kind: 'act',
     click: (turn) => {
@@ -497,10 +537,11 @@ function recite(turn: Doing): void {
     begin(turn);
     return;
   }
+  turn.say('“The sun goes down, the rooks go over…”', dragon('…and I am up to here in clover.'));
+  turn.cue('comes out');
+  turn.set({ low: true });
   turn.say(
-    '“The sun goes down, the rooks go over…”',
-    dragon('…and I am up to here in clover.'),
-    happens('With every line he comes a little further out. By the moon he’s standing in front of the cave.'),
+    happens('With every line he comes a little further out. By the moon he’s got his chin on the grass.'),
   );
   smoke(turn);
 }
@@ -546,9 +587,10 @@ const fright: Talk = {
         {
           text: 'Don’t look at them. Look at me.',
           run: (turn) => {
+            turn.say(dragon('Only at you?'), 'As if I’d brought supper.');
+            turn.cue('comes out');
+            turn.set({ low: true });
             turn.say(
-              dragon('Only at you?'),
-              'As if I’d brought supper.',
               happens('He comes out of the cave, one foot at a time, and doesn’t look anywhere else.'),
             );
             smoke(turn);

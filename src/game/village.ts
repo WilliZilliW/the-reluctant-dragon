@@ -19,6 +19,59 @@ const flagged = during(2);
 /** There is still something to be made that smokes. */
 const needsStraw = ({ flags }: State): boolean => flags.part === 3 && flags.heap !== 'ready';
 
+const hens: Omit<Hotspot, 'area'> = {
+  id: 'hens',
+  view: 'village',
+  on: 'hen2',
+  stand: { x: 1120, y: 772 },
+  label: 'hens',
+  kind: 'look',
+  click: (turn) => {
+    const { hens, part } = turn.state.flags;
+    if (hens === 'loose')
+      turn.vary('hens', [
+        'One, two, three, two again… They won’t stand still. It’s like counting soup.',
+        'I make it five, and then I make it nine. If only they’d all do the same thing at once. Dinner, for instance.',
+      ]);
+    else if (hens === 'six')
+      turn.say('Six, and not one more. But somebody clucked, and it wasn’t any of these.');
+    else
+      turn.say(
+        part === 2
+          ? 'Six here, and one on the bench. Nobody’s been eaten like a pea.'
+          : 'They’ve gone back to not standing still.',
+      );
+  },
+  use: {
+    oats: (turn) => {
+      turn.drop('oats');
+      turn.set({ hens: 'six' });
+      turn.say(
+        happens('All at once they’re standing in a row, heads down, like people at a counter.'),
+        'One, two, three, four, five, six.',
+        keeper('Six! Ha! And the *seventh?* Where’s the seventh? Gone! Like a pea!'),
+        george('One hen is still a hen. I am sorry.'),
+      );
+      turn.cue('tock');
+      turn.say(happens('Somewhere quite near something says *tock*.'));
+    },
+  },
+};
+
+const niece: Omit<Hotspot, 'when'> = {
+  id: 'charlotte',
+  view: 'village',
+  on: 'charlotte',
+  area: body(116, 274),
+  label: 'Charlotte',
+  kind: 'act',
+  person: true,
+  click: (turn) => turn.talk('charlotte'),
+  verbs: {
+    look: (turn) => turn.say('Charlotte. She’s got crumbs down her front, and two hundred questions.'),
+  },
+};
+
 /** The street before the inn, on the afternoon when St George has come. */
 export const village: Hotspot[] = [
   {
@@ -26,7 +79,7 @@ export const village: Hotspot[] = [
     view: 'village',
     when: daytime,
     area: box(180, 50, 186, 222),
-    stand: { x: 280, y: 725, face: 'back' },
+    stand: { x: 240, y: 725, face: 'back' },
     label: 'church tower',
     kind: 'look',
     click: (turn) =>
@@ -40,7 +93,7 @@ export const village: Hotspot[] = [
     view: 'village',
     when: daytime,
     area: box(274, 282, 94, 194),
-    stand: { x: 330, y: 725, face: 'back' },
+    stand: { x: 300, y: 725, face: 'back' },
     label: 'bell rope',
     kind: 'act',
     click: (turn) => {
@@ -243,7 +296,7 @@ export const village: Hotspot[] = [
     view: 'village',
     when: flagged,
     on: 'horse',
-    area: box(-230, -360, 430, 370),
+    area: box(-182, -394, 322, 402),
     stand: { x: 1040, y: 770, face: 'right' },
     label: 'St George’s horse',
     kind: 'look',
@@ -302,53 +355,16 @@ export const village: Hotspot[] = [
       struck(turn);
     },
   },
-  {
-    id: 'hens',
-    view: 'village',
-    when: daytime,
-    // Wherever they are: one of those in the middle has the place of all of them.
-    on: 'hen2',
-    area: box(-178, -80, 380, 122),
-    stand: { x: 1120, y: 772 },
-    label: 'hens',
-    kind: 'look',
-    click: (turn) => {
-      const { hens, part } = turn.state.flags;
-      if (hens === 'loose')
-        turn.vary('hens', [
-          'One, two, three, two again… They won’t stand still. It’s like counting soup.',
-          'I make it five, and then I make it nine. If only they’d all do the same thing at once. Dinner, for instance.',
-        ]);
-      else if (hens === 'six')
-        turn.say('Six, and not one more. But somebody clucked, and it wasn’t any of these.');
-      else
-        turn.say(
-          part === 2
-            ? 'Six here, and one on the bench. Nobody’s been eaten like a pea.'
-            : 'They’ve gone back to not standing still.',
-        );
-    },
-    use: {
-      oats: (turn) => {
-        turn.drop('oats');
-        turn.set({ hens: 'six' });
-        turn.say(
-          happens('All at once they’re standing in a row, heads down, like people at a counter.'),
-          'One, two, three, four, five, six.',
-          keeper('Six! Ha! And the *seventh?* Where’s the seventh? Gone! Like a pea!'),
-          george('One hen is still a hen. I am sorry.'),
-        );
-        turn.cue('tock');
-        turn.say(happens('Somewhere quite near something says *tock*.'));
-      },
-    },
-  },
+  // Wherever they are: one of those in the middle has the place of all of them.
+  { ...hens, when: flagged, area: box(-180, -92, 412, 136) },
+  // On the day of the feast they are at the haystack, close together.
+  { ...hens, when: during(3), area: box(-78, -86, 188, 152) },
   {
     id: 'keeper',
     view: 'village',
     when: daytime,
     on: 'keeper',
-    area: body(190, 340),
+    area: body(150, 336),
     // High up in the street: with five answers and five things to carry the text comes up to their knees.
     stand: { x: 1100, y: 716, face: 'left' },
     label: 'the innkeeper',
@@ -369,7 +385,7 @@ export const village: Hotspot[] = [
     view: 'village',
     when: flagged,
     on: 'george',
-    area: body(180, 380),
+    area: body(130, 384),
     stand: { x: 640, y: 758, face: 'left' },
     label: 'St George',
     kind: 'act',
@@ -383,20 +399,16 @@ export const village: Hotspot[] = [
         ]),
     },
   },
+  // Beside St George, and the next day before the inn.
   {
-    id: 'charlotte',
-    view: 'village',
-    when: ({ flags }) => flags.niece && (flags.part === 2 || flags.part === 3),
-    on: 'charlotte',
-    area: body(150, 270),
+    ...niece,
+    when: ({ flags }) => flags.niece && flags.part === 2,
+    stand: { x: 250, y: 752, face: 'right' },
+  },
+  {
+    ...niece,
+    when: ({ flags }) => flags.niece && flags.part === 3,
     stand: { x: 1120, y: 716, face: 'right' },
-    label: 'Charlotte',
-    kind: 'act',
-    person: true,
-    click: (turn) => turn.talk('charlotte'),
-    verbs: {
-      look: (turn) => turn.say('Charlotte. She’s got crumbs down her front, and two hundred questions.'),
-    },
   },
   {
     id: 'home from the village',
@@ -605,7 +617,6 @@ const eaten: Talk = {
 
 /** She has read the poem, and believes it. */
 function comesOut(turn: Doing): void {
-  turn.set({ niece: true });
   turn.say(
     happens('She reads it with her finger.'),
     charlotte('“Up to here in *clover*.” Did he do that with a claw?'),
@@ -614,6 +625,9 @@ function comesOut(turn: Doing): void {
       'If they’d made him up, it’d be bones. Nobody makes up *clover.* Can I meet him? Does he mind questions?',
     ),
     'He’s been waiting for some.',
+  );
+  turn.set({ niece: true });
+  turn.say(
     happens('She climbs over the half-door and goes straight across the street.'),
     george('Are you the niece?'),
     charlotte('Yes. Is that a real spear? Is it heavy? Do you *have* to do it?'),

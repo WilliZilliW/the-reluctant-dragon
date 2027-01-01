@@ -466,7 +466,8 @@ const TOUCHED = ['nose', 'foreleg', 'belly', 'tail', 'neck'];
 
 /** The reply for whatever has none of its own at the place. */
 export function wrong(turn: Doing, item: string, { id, kind, click }: Hotspot): void {
-  const own = WRONG[item]?.[id];
+  // The people on the rugs are one crowd, wherever one points at them.
+  const own = WRONG[item]?.[id === 'second row' ? 'crowd' : id];
   if (own !== undefined) {
     turn.say(...(Array.isArray(own) ? own : [own]));
     return;

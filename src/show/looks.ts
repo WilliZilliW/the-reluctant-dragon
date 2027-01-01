@@ -1,6 +1,7 @@
 import type { Move, Pose } from '../engine/core/puppet';
 import type { Art } from '../engine/play';
 import type { DrawnPuppet } from '../engine/view/figures';
+import type { Layer } from '../engine/view/layers';
 import type { Picture } from '../engine/view/look';
 import { type Cut, iconsOf, painted } from '../engine/view/painted';
 import { game } from '../game/game';
@@ -28,8 +29,25 @@ const seen = (shows: string, lifted = 0, ...face: string[]): Pose => ({
   head: { turn: lifted, ...(face.length > 0 && { adds: face }) },
 });
 
+/** A little to one side of there. */
+const beside = ({ body, head }: Pose, x: number): Pose => ({ body: { ...body, x }, ...(head && { head }) });
+
+/**
+ * On his hind legs he is taller than the picture. So he comes a step nearer, out from under the button in the corner, and
+ * is a little smaller than on all fours. The joint of the neck is where it is painted, and has to come down with the rest.
+ */
+const REARS = { size: 0.85, step: { x: -110, y: 50 }, neck: { x: -85, y: -885 } };
+function reared(lifted: number): Pose {
+  const { size, step, neck } = REARS;
+  const { body, head } = seen('red-rears', lifted, 'afraid', 'a');
+  return {
+    body: { ...body, wide: size, tall: size, ...step },
+    head: { ...head, wide: size, tall: size, x: neck.x * (size - 1), y: neck.y * (size - 1) },
+  };
+}
+
 /** What the dragon does, put together out of the few positions in which he is painted. He looks to the left. */
-function acting(puppet: DrawnPuppet, inRed: boolean): DrawnPuppet {
+export function acting(puppet: DrawnPuppet, inRed: boolean): DrawnPuppet {
   const rest = inRed ? 'red-rest' : 'rest';
   const move = (ms: number, frames: [number, Pose][], more: Partial<Move> = {}): Move => ({
     ms,
@@ -77,20 +95,51 @@ function acting(puppet: DrawnPuppet, inRed: boolean): DrawnPuppet {
       ]),
       ...(inRed && {
         stands: breath('red-stands'),
+        // From one position to the next at once: while they change, his size would be seen to change as well.
         rears: move(1700, [
           [0, seen('red-stands')],
-          [0.12, seen('red-rears', 0, 'afraid', 'a')],
-          [0.45, seen('red-rears', 5, 'afraid', 'a')],
+          [0.12, seen('red-stands')],
+          [0.121, reared(0)],
+          [0.45, reared(5)],
+          [0.799, reared(0)],
           [0.8, seen('red-stands')],
           [1, seen('red-stands')],
         ]),
+        // His head comes up from the ground, and then the rest of him.
+        rises: move(
+          1300,
+          [
+            [0, seen('red-sleeps')],
+            [0.2, seen('red-rest', 6)],
+            [0.6, seen('red-rest', -6)],
+            [0.7, seen('red-stands')],
+            [1, seen('red-stands', -3)],
+          ],
+          { stays: true },
+        ),
         sleeps: breath('red-sleeps', 'blink'),
         // With his head on the ground, and awake: in the mouth of the cave, and at night with one eye on the banner.
         peeps: breath('red-sleeps', 'afraid'),
+        low: breath('red-sleeps'),
+        // So many people. He shakes, and holds his breath, and shakes again.
+        trembles: move(
+          2600,
+          [0, 4, -4, 4, -4, 3, -3, 0, 0].map((x, i, { length }): [number, Pose] => [
+            i === length - 1 ? 1 : i * 0.045,
+            beside(seen('red-sleeps', 0, 'afraid'), x),
+          ]),
+          { loop: true },
+        ),
         'one eye': breath('red-sleeps', 'hungry'),
       }),
     },
   };
+}
+
+/** The lance stays where it has gone in for as long as it is talked about. */
+function striking(knight: DrawnPuppet): DrawnPuppet {
+  const { points } = knight.moves;
+  return points ? { ...knight, moves: { ...knight.moves, strikes: { ...points, stays: true } } } : knight;
 }
 
 const watercolour = painted<Facts>({
@@ -186,6 +235,34 @@ function isSeen({ view, variant, flags, had, talk }: State, thing: string): bool
   }
 }
 
+/**
+ * How far below the top of their flight the two hats are. They are thrown by a cue, and nobody sees them before and
+ * afterwards: hats that hang in the sky for a whole round are no hats.
+ */
+const GONE = -500;
+export const flight = { below: GONE, over: () => (flight.below = GONE) };
+const flown = new WeakMap<Layer, Layer>();
+function thrown(layer: Layer): Layer {
+  const known = flown.get(layer);
+  if (known || !layer.id.endsWith('hats in the air') || !layer.box) return known ?? layer;
+  const { box } = layer;
+  const made: Layer = {
+    ...layer,
+    box: {
+      ...box,
+      get y() {
+        return box.y + flight.below;
+      },
+    },
+    paint: layer.paint.map((paint) => (ctx) => {
+      ctx.translate(0, flight.below);
+      paint(ctx);
+    }),
+  };
+  flown.set(layer, made);
+  return made;
+}
+
 /** The sign of the last night, with its words in the language of the player. */
 const signed = new Map<string, Picture>();
 
@@ -195,6 +272,8 @@ export const arts: Art<Facts>[] = [
     ...watercolour,
     paint: (state, changes, spoken) => {
       const picture = watercolour.paint(state, changes, spoken);
+      if (picture && isSeen(state, 'hats in the air'))
+        return { ...picture, ...(picture.layers && { layers: picture.layers.map(thrown) }) };
       if (!picture || !isSeen(state, 'banner')) return picture;
       const key = `${picture.key} ${spoken.language}`;
       const known = signed.get(key);
@@ -211,10 +290,15 @@ export const arts: Art<Facts>[] = [
     puppets: () => {
       if (people) return people;
       const all = watercolour.puppets?.() ?? {};
-      const { dragon } = all;
+      const { dragon, knight } = all;
       if (!dragon) return all;
       people = cut.films?.dragon
-        ? { ...all, dragon: acting(dragon, false), 'dragon in red': acting(dragon, true) }
+        ? {
+            ...all,
+            dragon: acting(dragon, false),
+            'dragon in red': acting(dragon, true),
+            ...(knight && { knight: striking(knight) }),
+          }
         : all;
       return people;
     },

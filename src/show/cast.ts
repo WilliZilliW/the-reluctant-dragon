@@ -115,6 +115,30 @@ function onHill({ flags, variant }: State): Cast[] {
   ];
 }
 
+/** St George's place on the morning of the fight. He comes back to it from every gallop. */
+export const KNIGHT = { x: 1090, y: 740 };
+
+/** In the cave, where one sees no more of him than his head, and halfway out of it. */
+export const IN_CAVE = { x: 2136, y: 674 };
+export const HALF_OUT = { x: 1940, y: 674 };
+
+function inFight(flags: Facts): Cast {
+  const { round, trouble, low } = flags;
+  // So far behind St George that the lance goes in front of him, and before the edge of the cave.
+  if (round > 1)
+    return dragon(flags, {
+      x: 1800,
+      y: 750,
+      scale: 0.9,
+      foot: 735,
+      move: round === 4 ? 'sleeps' : low ? 'low' : 'stands',
+    });
+  const behind = { scale: 0.8, foot: 674 };
+  return low
+    ? dragon(flags, { ...HALF_OUT, ...behind, move: 'low' })
+    : dragon(flags, { ...IN_CAVE, ...behind, mood: 'afraid', move: trouble ? 'trembles' : 'peeps' });
+}
+
 function atFight(flags: Facts): Cast[] {
   const { round, trouble } = flags;
   return [
@@ -125,19 +149,16 @@ function atFight(flags: Facts): Cast[] {
     {
       id: 'knight',
       name: 'St George',
-      x: 1090,
-      y: 740,
+      ...KNIGHT,
       faces: 'right',
     },
+    // On the way to the pies she comes round the sheep. Nearer to the people they would all stand in front of her.
     princess(
       round === 2 && trouble
-        ? { walks: true, x: 740, y: 780, foot: 780, scale: 1, move: 'rest' }
+        ? { walks: true, x: 822, y: 806, foot: 806, scale: 1, move: 'rest' }
         : { walks: true },
     ),
-    // In the first round one sees no more of him than has come out of the cave.
-    round < 2
-      ? dragon(flags, { x: 2136, y: 674, scale: 0.8, foot: 674, mood: 'afraid', move: 'peeps' })
-      : dragon(flags, { x: 1800, y: 750, scale: 0.9, move: round === 4 ? 'sleeps' : 'stands' }),
+    inFight(flags),
   ];
 }
 
@@ -201,7 +222,8 @@ function inStreet({ flags }: State, from?: string): Cast[] {
     !flags.niece
       ? charlotte({ x: 1580, y: 512, scale: 0.75, foot: 600, faces: 'left' })
       : early
-        ? charlotte({ x: 310, y: 742, faces: 'right', walks: true })
+        ? // Between the bell rope and St George, so that she hides neither of them nor the Boy.
+          charlotte({ x: 385, y: 748, faces: 'right', walks: true })
         : charlotte({ x: 1230, y: 704, faces: 'left', walks: true }),
     ...hens(flags),
     ...(early
