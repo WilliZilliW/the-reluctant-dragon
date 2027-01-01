@@ -217,7 +217,7 @@ Every place was painted first in the light in which most of it is seen. The othe
 | `things-village-6` | the badger in the box | 4 | 16 |
 | `things-village-night-1` | the banner | 10 | 8 |
 | `things-village-night-2` | what is left on the table. Lit by day until the words told the night; most of the colours are still those of the drawing (`keep`) | 9 | 16 |
-| `items-1` | the twelve things that are carried | 4 | 8 |
+| `items-1` | the twelve things that are carried | 7 | 16 |
 
 Still wrong:
 
@@ -229,7 +229,7 @@ Still wrong:
 - The street by day: the mug is grey instead of brown.
 - The street by night: a pattern of diamonds in the dark opening of the stable, as if there were a window, one half of the small window is lit and the other is not, and a pale patch on the lower part of the path.
 - The crowd: a little yellower and darker than those who stand among them, and with round mouths they look as much frightened as glad. The young man in green has grey hair under his cap when he sits and brown hair when he stands, and the parson has an open coat over a fawn waistcoat when he sits and a closed one when he stands.
-- The carried things: the sleeping badger has little of a badger's stripes, there are tatters under the chin of the one in lace, and the wet straw drips brown.
+- The carried things: the scratches on the slate are straight lines, where the drawing has letters that wave, and the red flannel has a fringe that it does not have round the dragon's neck.
 
 Thrown away, and why:
 
@@ -243,5 +243,5 @@ Thrown away, and why:
 - All sixteen of the first banners, and all eight of the second pot. They were as white as by day, first because they were drawn so, and then because the words said cream linen. Now the drawing and the words both tell the light of the hour, and `keep` brings the broad colours of both things back to those of the drawing.
 - Eighteen of the last twenty-four seated crowds. A second parson with field glasses sat behind the small boy, where a sheep looked out over his cap, and in most of the first eight of them a woman in violet had the parson's beard. The glasses were drawn on his palm like buns; now he holds them before his eyes, the sheep lies in the open, and the farmer has no beard.
 - The first sheets of the crowd on its feet: the rugs had red stripes, and in some the boy wore a skirt.
-- Four of the eight hats of the farmer and the parson, where both were of straw, and seven of the eight carried things, where the plain red flannel was a tartan.
+- Four of the eight hats of the farmer and the parson, where both were of straw, and seven of the first eight sheets of carried things, where the plain red flannel was a tartan.
 - All eight of the first bitten pie: it was nearly twice as large as the same pies on the table of the inn.
